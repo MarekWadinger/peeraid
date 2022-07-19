@@ -1,0 +1,14 @@
+[build-system]
+requires = ["flit_core >=2,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.flit.metadata]
+module = "seanomalydetection"
+author = "Marek Wadinger"
+author-email = "marekwadinger5506@gmail.com"
+home-page = "https://github.com/MarekWadinger/seanomalydetection"
+classifiers = [ "License :: OSI Approved :: MIT License",]
+description-file = "README.md"
+
+[tool.black]
+line-length = 100

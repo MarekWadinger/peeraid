@@ -1,0 +1,11 @@
+/.pypirc
+/src/seanomalydetection/se_api_download.py
+# Setuptools distribution folder.
+/dist/
+**.idea
+*/.idea
+**.DS_Store
+**/__pycache__/
+*.csv
+*.json
+*.joblib
