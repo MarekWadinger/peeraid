@@ -1,11 +1,19 @@
-# -*- coding: utf-8 -*-
+"""
+-*- coding: utf-8 -*-
+Copyright (c) 2021 Marek Wadinger
+"""
 
 import json
 import pandas as pd
 
 
 def get_se_as_df(filename):
-    with open(filename) as my_file:
+    """
+
+    :param filename:
+    :return:
+    """
+    with open(filename, encoding='utf-8') as my_file:
         data = json.loads(my_file.read())
     for record in data:
         for key, value in record.items():
@@ -22,5 +30,5 @@ def get_se_as_df(filename):
 
 if __name__ == "__main__":
     FILENAME = "../se_daily.json"
-    df = get_se_as_df(FILENAME)
-    print(df.head)
+    df_ = get_se_as_df(FILENAME)
+    print(df_.head)

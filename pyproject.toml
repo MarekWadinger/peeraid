@@ -3,12 +3,22 @@ requires = ["flit_core >=2,<4"]
 build-backend = "flit_core.buildapi"
 
 [tool.flit.metadata]
-module = "seanomalydetection"
+module = "anomalydetection"
 author = "Marek Wadinger"
 author-email = "marekwadinger5506@gmail.com"
-home-page = "https://github.com/MarekWadinger/seanomalydetection"
+home-page = "https://github.com/MarekWadinger/anomalydetection"
 classifiers = [ "License :: OSI Approved :: MIT License",]
 description-file = "README.md"
 
 [tool.black]
 line-length = 100
+
+[tool.pylint."messages control"]
+disable = ["import-error", "invalid-name", "too-many-locals",
+    "too-many-arguments", "too-few-public-methods", "fixme"]
+
+[tool.mypy]
+ignore_missing_imports = 1
+
+[tool.mypy-pytz."*"]
+ignore_missing_imports = 1

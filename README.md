@@ -2,13 +2,8 @@
 
 A package for detection of anomalies in photovoltaic energy production.
 
-Having an issue? Report it on [GitHub](https://github.com/MarekWadinger/seanomalydetection)
+Having an issue? Report it on [GitHub](https://github.com/MarekWadinger/anomalydetection)
 
-
-## Installation
-```sh
-pip install seanomalydetection
-```
 
 ## Usage
 ### 1. Preprocessing and feature engineering on input data.
@@ -22,7 +17,7 @@ Optional parameters:
 *  weight_yields: float = 10  
     multiplies yield values. 
 ```python
-from seanomalydetection.anomaly_detection import json_to_df
+from anomalydetection.anomaly_detection import json_to_df
 
 df = json_to_df("se_daily.json")
 ```
@@ -30,10 +25,10 @@ df = json_to_df("se_daily.json")
 Works with pd.DataFrame too!
 
 ```python
-from seanomalydetection import se_api_process
-from seanomalydetection.anomaly_detection import json_to_df
+from anomalydetection import se_api_process
+from anomalydetection.anomaly_detection import json_to_df
 
-data = se_api_process.get_se_as_df("src/seanomalydetection/se_daily.json")
+data = se_api_process.get_se_as_df("src/anomalydetection/se_daily.json")
 df = json_to_df(data)
 ```
 ### 2. Split the dataset into train set and test set.
@@ -46,7 +41,7 @@ int, random seed used to initialize generator.
 *  shuffle: bool = True  
 bool, shuffle the data before splitting.  
 ```python
-from seanomalydetection.anomaly_detection import train_test_split
+from anomalydetection.anomaly_detection import train_test_split
 
 df_train, df_test = train_test_split(df)
 ```
@@ -62,7 +57,7 @@ random seed used to initialize generator.
 * plot_est_heatmap: bool = False  
 plots 2d contourf of estimators detection scores.
 ```python
-from seanomalydetection.anomaly_detection import train_model
+from anomalydetection.anomaly_detection import train_model
 
 clf_models = train_model(df_train)
 ```
@@ -73,7 +68,7 @@ whether to differentiate between positive/negative deviation of anomaly.
 * weight_yields: float = 10  
 multiplies yield values. Must be the same as in json_to_df.
 ```python
-from seanomalydetection.anomaly_detection import evaluate_model
+from anomalydetection.anomaly_detection import evaluate_model
 
 df_outliers, df_scores = evaluate_model(clf_models, df_test)
 ```
@@ -83,7 +78,7 @@ Optional parameters:
 * min_anomalies: int = 10  
 minimum number of outliers in column to be displayed.
 ```python
-from seanomalydetection.anomaly_detection import list_most_anomalous
+from anomalydetection.anomaly_detection import list_most_anomalous
 
 most_anomalous = list_most_anomalous(df_outliers, min_anomalies=10)
 ```
@@ -96,26 +91,26 @@ minimum number of outliers in column to be displayed.
 * scale: Union[str, None] = None  
 specifies scaling option ("min", "max", "minmax", "minmin", "maxmax")
 ```python
-from seanomalydetection.anomaly_detection import plot_anomaly
+from anomalydetection.anomaly_detection import plot_anomaly
 
 plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10)
 ```
 ### Report printout
 ```python
-from seanomalydetection.anomaly_detection import report_anomaly
+from anomalydetection.anomaly_detection import report_anomaly
 
 report_anomaly(df_outliers)
 ```
 ## Keep the model ensemble
 ### Save model ensemble
 ```python
-from seanomalydetection.anomaly_detection import save_model
+from anomalydetection.anomaly_detection import save_model
 
 save_model(clf_models, "clf_models.joblib")
 ```
 ### Load model ensemble
 ```python
-from seanomalydetection.anomaly_detection import load_model
+from anomalydetection.anomaly_detection import load_model
 
 clf_models = load_model("clf_models.joblib")
 ```
@@ -123,7 +118,7 @@ clf_models = load_model("clf_models.joblib")
 Too much programming? We have you covered. Any optional args from before
 are legit.
 ```python
-from seanomalydetection.anomaly_detection import tidy_detection
+from anomalydetection.anomaly_detection import tidy_detection
 
 df_outliers, df_scores = tidy_detection("se_daily.json")
 ```

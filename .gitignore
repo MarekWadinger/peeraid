@@ -1,5 +1,5 @@
 /.pypirc
-/src/seanomalydetection/se_api_download.py
+/src/anomalydetection/se_api_download.py
 # Setuptools distribution folder.
 /dist/
 **.idea

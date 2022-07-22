@@ -6,3 +6,7 @@ scipy
 pyod
 sklearn
 joblib
+
+# stubs
+types-pytz==2022.1
+types-requests==2.28.1
