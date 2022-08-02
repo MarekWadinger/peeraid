@@ -185,10 +185,11 @@ def plot_outlier_detection_plotly(
         -------
         Contourf plot.
     """
+    # TODO: Add support to multiple variables
     if df_floats.shape[1] != 2:
         print("Sorry can plot only two variables.")
         return
-
+    # For Google Colab
     # plotly.offline.init_notebook_mode(connected=True)
 
     # predict raw anomaly score

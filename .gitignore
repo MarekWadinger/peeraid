@@ -1,11 +1,17 @@
-/.pypirc
+
 /src/anomalydetection/se_api_download.py
 # Setuptools distribution folder.
 /dist/
+/.pypirc
 **.idea
 */.idea
 **.DS_Store
-**/__pycache__/
+
 *.csv
 *.json
 *.joblib
+
+**/__pycache__/
+/.*_cache/
+/.tox
+.coverage

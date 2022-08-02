@@ -116,8 +116,8 @@ def drop_faulty_telemetry(df: pd.DataFrame):
     df_strings = filter_cols_by_level(df, 2)
     df_inverters = filter_cols_by_level(df, 1)
 
-    df_diffs = np.divide(df_strings.sum(axis=1), df_inverters.squeeze())
-
+    df_diffs: pd.Series = np.divide(df_strings.sum(axis=1),
+                                    df_inverters.squeeze())
     df = df[
         df_diffs.between(
             (df_diffs.dropna().mean() - 3 * df_diffs.dropna().std()),
@@ -369,7 +369,7 @@ def train_test_split(
     if train_size >= 1:
         train_size = train_size / 100
     if random_state_num:
-        random_state = np.random.RandomState(random_state_num)
+        random_state = np.random.seed(random_state_num)
     else:
         random_state = None
 
@@ -404,7 +404,7 @@ def pick_model(
         outliers_rate = outliers_rate / 100
 
     if random_state_num:
-        random_state = np.random.RandomState(random_state_num)
+        random_state = np.random.seed(random_state_num)
     else:
         random_state = None
 
@@ -537,13 +537,13 @@ def estimate_outliers_rate(
     # outlier_rates = pd.Series(index=df_scores_temp.columns)
     outlier_rates = {}
 
-    for i in df_scores_temp.columns.values:
-        mean_score = df_scores_temp[i].mean()
+    for entity in df_scores_temp.columns.values:
+        mean_score = df_scores_temp[entity].mean()
         std_score_all = df_scores_temp.std().mean()
-        outs = df_scores_temp[i][
-            df_scores_temp[i] < mean_score - 3 * std_score_all].count()
-        outs = outs + df_scores_temp[i][
-            df_scores_temp[i] > mean_score + 3 * std_score_all].count()
+        outs = df_scores_temp[entity][
+            df_scores_temp[entity] < mean_score - 3 * std_score_all].count()
+        outs = outs + df_scores_temp[entity][
+            df_scores_temp[entity] > mean_score + 3 * std_score_all].count()
         outs = outs / len(df_scores_temp)
 
         # Upper and lower bound handling.
@@ -552,7 +552,7 @@ def estimate_outliers_rate(
         elif outs == 0:
             outs = 0.00001
 
-        outlier_rates[i] = outs
+        outlier_rates[entity] = outs
 
     return outlier_rates
 
@@ -584,7 +584,7 @@ def train_model(
 
     Returns
         -------
-        pd.Series containing colassifiers assigned to entity.
+        pd.Series containing classifiers assigned to entity.
     """
 
     outs = estimate_outliers_rate(
@@ -621,7 +621,7 @@ def evaluate_model(
         df_test:
             pd.DataFrame.
         negative_aware:
-            bool whether or not to differentiate between positive/negative
+            bool whether to differentiate between positive/negative
             deviation of anomaly.
         weight_yields:
             float that multiplies yield values.
@@ -856,7 +856,7 @@ def load_model(file_path):
 
     Returns
         -------
-        dict representing the models ensemble.
+        dict representing the models' ensemble.
     """
     return load(file_path)
 
@@ -910,7 +910,7 @@ def tidy_detection(
         plot_est_heatmap:
             plots 2d contourf of estimators detection scores.
         report:
-            bool that specifies whether or not to print out report.
+            bool that specifies whether to print out report.
         plot:
             plots 2d contourf of anomaly detection scores.
         window:

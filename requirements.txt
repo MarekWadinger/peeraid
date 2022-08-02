@@ -7,6 +7,9 @@ pyod
 sklearn
 joblib
 
+# web
+streamlit
+
 # stubs
 types-pytz==2022.1
 types-requests==2.28.1

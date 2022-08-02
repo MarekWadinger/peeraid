@@ -15,7 +15,7 @@ line-length = 100
 
 [tool.pylint."messages control"]
 disable = ["import-error", "invalid-name", "too-many-locals",
-    "too-many-arguments", "too-few-public-methods", "fixme"]
+    "too-many-arguments", "too-few-public-methods", "fixme", "no-member"]
 
 [tool.mypy]
 ignore_missing_imports = 1
