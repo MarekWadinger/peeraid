@@ -155,6 +155,33 @@ def update_layout(fig, title: str = None):
     )
 
 
+def get_lim_delta(ser_floats):
+    """
+    # Specifies interval over which the np.linspace will be created
+    :param ser_floats:
+    :return:
+    """
+    x_lim_min, x_lim_max = ser_floats.min(), ser_floats.max()
+    x_delta = 0.05 * (x_lim_max - x_lim_min)
+    return x_lim_min, x_lim_max, x_delta
+
+
+def make_linspace(x_lim_min, x_lim_max, x_delta, num):
+    return np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, num)
+
+
+def build_meshgrid(
+        df_floats: pd.DataFrame,
+        num: int = 100):
+    # coordinate array for vectorized evaluation of raw anomaly scores
+    # TODO: Coarser grid sometimes returns error when plotting (threshold out of
+    #  [zz_.min();zz_.max()]).
+
+    return np.meshgrid(
+        *[make_linspace(*get_lim_delta(df_floats.iloc[:, col]), num) for col
+          in range(df_floats.shape[1])])
+
+
 def plot_outlier_detection_plotly(
         df_floats: pd.DataFrame,
         y_pred: np.ndarray,
@@ -185,83 +212,69 @@ def plot_outlier_detection_plotly(
         -------
         Contourf plot.
     """
+    fig = go.Figure()
+
     # TODO: Add support to multiple variables
-    if df_floats.shape[1] != 2:
-        print("Sorry can plot only two variables.")
-        return
+    if df_floats.shape[1] == 2:
+        two_dim = True
+    else:
+        two_dim = False
+        print("Plotting first two variables.")
+
     # For Google Colab
     # plotly.offline.init_notebook_mode(connected=True)
 
-    # predict raw anomaly score
-    scores_pred = clf.decision_function(df_floats) * -1
-    # threshold value to consider a datapoint inlier or outlier
-    threshold = stats.scoreatpercentile(scores_pred,
-                                        100 * len(y_pred[y_pred == 1]) / len(
-                                            y_pred))
+    if two_dim:
+        # predict raw anomaly score
+        scores_pred = clf.decision_function(df_floats) * -1
+        # threshold value to consider a datapoint inlier or outlier
+        threshold = stats.scoreatpercentile(scores_pred,
+                                            100 * len(y_pred[y_pred == 1]) /
+                                            len(y_pred))
 
-    # Specifies interval over which the np.linspace will be created
-    x_lim_min, x_lim_max = df_floats.iloc[:, 0].min(), \
-        df_floats.iloc[:, 0].max()
-    x_delta = 0.05 * (x_lim_max - x_lim_min)
-    y_lim_min, y_lim_max = df_floats.iloc[:, 1].min(), \
-        df_floats.iloc[:, 1].max()
-    y_delta = 0.05 * (y_lim_max - y_lim_min)
-    # coordinate array for vectorized evaluation of raw anomaly scores
-    # TODO: Coarser grid sometimes returns error when plotting (threshold out of
-    #  [zz_.min();zz_.max()]).
-    xx_, yy_ = np.meshgrid(
-        np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, 100),
-        np.linspace(y_lim_min - y_delta, y_lim_max + y_delta, 100),
-    )
-    xx_, yy_ = np.meshgrid(np.linspace(0.5, 5, 100), np.linspace(7, 11, 100))
-    # decision function calculates the raw anomaly score for every point
-    zz_ = clf.decision_function(np.c_[xx_.ravel(), yy_.ravel()]) * -1
-    zz_ = zz_.reshape(xx_.shape)
+        # Build meshgrid to plot heatmap
+        grid_ = build_meshgrid(df_floats, num=10)
+        xx_, yy_ = grid_[0:2]
+        # decision function calculates the raw anomaly score for every point
+        # NOTE: CClass implementation is faster for big number of samples
+        #  (>10 000). It lacks the possibility to use starred expression.
+        # zz_ = clf.decision_function(np.c_[xx_.ravel(), yy_.ravel()]) * -1
+        zz_ = clf.decision_function(
+            np.column_stack([*map(np.ravel, grid_)])
+        ) * -1
 
-    # undo the scaling so the plot is in the same scale as input data
-    if scaler:
-        df_floats.iloc[:, [0, 1]] = scaler.inverse_transform(
-            df_floats.iloc[:, [0, 1]])
-        x_lim_min, x_lim_max = df_floats.iloc[:, 0].min(), \
-            df_floats.iloc[:, 0].max()
-        x_delta = 0.05 * (x_lim_max - x_lim_min)
-        y_lim_min, y_lim_max = df_floats.iloc[:, 1].min(), \
-            df_floats.iloc[:, 1].max()
-        y_delta = 0.05 * (y_lim_max - y_lim_min)
-        xx_, yy_ = np.meshgrid(
-            np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, 100),
-            np.linspace(y_lim_min - y_delta, y_lim_max + y_delta, 100),
+        # undo the scaling so the plot is in the same scale as input data
+        if scaler:
+            df_floats.iloc[:, [0, 1]] = scaler.inverse_transform(
+                df_floats.iloc[:, [0, 1]])
+            xx_, yy_ = build_meshgrid(df_floats, num=10)
+
+        scaler = MinMaxScaler(feature_range=(0, 1))
+        threshold_scaled = scaler.fit_transform(
+            np.array([zz_.min(), threshold, zz_.max()]).reshape(-1, 1)
+        ).item(1)
+        # Background fill
+        fig.add_trace(
+            go.Contour(
+                z=zz_.ravel(),
+                x=xx_.ravel(),
+                y=yy_.ravel(),
+                colorscale=[
+                    [0, "rgb(8,48,107)"],
+                    [threshold_scaled, "rgb(255,255,255)"],
+                    [threshold_scaled, "rgb(255,163,0)"],
+                    [1, "rgb(255,163,0)"],
+                ],
+                line=dict(width=0),
+                ncontours=600,
+                zmin=zz_.min(),
+                zmax=zz_.max(),
+            )
         )
-
-    scaler = MinMaxScaler(feature_range=(0, 1))
-    threshold_scaled = scaler.fit_transform(
-        np.array([zz_.min(), threshold, zz_.max()]).reshape(-1, 1)
-    ).item(1)
-
-    fig = go.Figure()
-    fig.add_trace(
-        go.Contour(
-            z=zz_.ravel(),
-            x=xx_.ravel(),
-            y=yy_.ravel(),
-            colorscale=[
-                [0, "rgb(8,48,107)"],
-                [threshold_scaled, "rgb(255,255,255)"],
-                [threshold_scaled, "rgb(255,163,0)"],
-                [1, "rgb(255,163,0)"],
-            ],
-            line=dict(width=0),
-            ncontours=600,
-            zmin=zz_.min(),
-            zmax=zz_.max(),
-        )
-    )
-
-    # fig1 = px.scatter(df_floats,
-    #                   x='value', y='weighted_yields', color='variable')
-    # for i in range(0,len(fig2.data)):
-    #  fig.add_trace(fig2.data[i])
-
+    # Makes it possible to turn on/off time shifting feature
+    if "Time Shift" in df_floats.columns.names:
+        df_floats = df_floats[0]
+    # Outliers
     fig2 = px.scatter(
         df_floats[y_pred == 1].reset_index(),
         x="Values",
@@ -270,7 +283,7 @@ def plot_outlier_detection_plotly(
         color_discrete_sequence=["black"],
         hover_name="_time",
     )
-
+    # Inliers
     fig3 = px.scatter(
         df_floats[y_pred == 0].reset_index(),
         x="Values",
@@ -281,11 +294,11 @@ def plot_outlier_detection_plotly(
     )
     fig3.update_traces(marker=dict(line=dict(width=0.2)),
                        selector=dict(mode="markers"))
-    for i, _ in enumerate(fig3.data):
-        fig.add_trace(fig3.data[i])
     for i, _ in enumerate(fig2.data):
         fig.add_trace(fig2.data[i])
-
+    for i, _ in enumerate(fig3.data):
+        fig.add_trace(fig3.data[i])
+    # Vertical Histogram
     fig.add_trace(
         go.Histogram(
             y=df_floats.iloc[:, 1].values,
@@ -294,6 +307,7 @@ def plot_outlier_detection_plotly(
             marker=dict(color="rgba(0,0,0,1)"),
         )
     )
+    # Horizontal Histogram
     fig.add_trace(
         go.Histogram(
             x=df_floats.iloc[:, 0].values,
@@ -307,7 +321,9 @@ def plot_outlier_detection_plotly(
         layout=go.Layout(plot_bgcolor="#1f77b4"))
     pio.templates.default = "simple_white"
 
-    fig = update_layout(fig, clf_name)
+    fig = update_layout(fig,
+                        title=f"Outliers estimate by {clf_name} on whole "
+                              f"population")
     fig.update_layout(
         yaxis_range=[7, 11],
         xaxis_range=[0.5, 5],
@@ -388,37 +404,18 @@ def plot_outlier_detection(
     threshold = stats.scoreatpercentile(
         y_scores, 100 * len(y_labels[y_labels == 1]) / len(y_labels)
     )
-
     # Specifies interval over which the np.linspace will be created
-    x_lim_min, x_lim_max = df_floats.iloc[:, 0].min(), \
-        df_floats.iloc[:, 0].max()
-    x_delta = 0.05 * (x_lim_max - x_lim_min)
-    y_lim_min, y_lim_max = df_floats.iloc[:, 1].min(), \
-        df_floats.iloc[:, 1].max()
-    y_delta = 0.05 * (y_lim_max - y_lim_min)
-    # coordinate array for vectorized evaluation of raw anomaly scores
-    xx_, yy_ = np.meshgrid(
-        np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, 100),
-        np.linspace(y_lim_min - y_delta, y_lim_max + y_delta, 100),
-    )
+    xx_, yy_ = build_meshgrid(df_floats)
+    x_lim_min, x_lim_max, x_delta = get_lim_delta(df_floats.iloc[:, 0])
+    y_lim_min, y_lim_max, y_delta = get_lim_delta(df_floats.iloc[:, 1])
     # decision function calculates the raw anomaly score for every point
     zz_ = clf.decision_function(np.c_[xx_.ravel(), yy_.ravel()]) * -1
-    zz_ = zz_.reshape(xx_.shape)
 
     # undo the scaling so the plot is in the same scale as input data
     if scaler:
         df_floats.iloc[:, [0, 1]] = scaler.inverse_transform(
             df_floats.iloc[:, [0, 1]])
-        x_lim_min, x_lim_max = df_floats.iloc[:, 0].min(), \
-            df_floats.iloc[:, 0].max()
-        x_delta = 0.05 * (x_lim_max - x_lim_min)
-        y_lim_min, y_lim_max = df_floats.iloc[:, 1].min(), \
-            df_floats.iloc[:, 1].max()
-        y_delta = 0.05 * (y_lim_max - y_lim_min)
-        xx_, yy_ = np.meshgrid(
-            np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, 100),
-            np.linspace(y_lim_min - y_delta, y_lim_max + y_delta, 100),
-        )
+        xx_, yy_ = build_meshgrid(df_floats)
 
     # inliers_1 - inlier feature 1,  inliers_2 - inlier feature 2
     inliers_1 = (df_floats.iloc[:, 0][y_labels == 0]).values.reshape(-1, 1)
@@ -432,14 +429,16 @@ def plot_outlier_detection(
     plt.contourf(xx_, yy_, zz_, levels=np.linspace(zz_.min(), threshold, 50),
                  cmap=plt.cm.Blues_r)
     plt.colorbar(
-        plt.contourf(xx_, yy_, zz_, levels=np.linspace(zz_.min(), threshold, 50),
+        plt.contourf(xx_, yy_, zz_,
+                     levels=np.linspace(zz_.min(), threshold, 50),
                      cmap=plt.cm.Blues_r)
     )
     # fill orange contour lines where range of anomaly score is
     # from threshold to maximum anomaly score
     plt.contourf(xx_, yy_, zz_, levels=[threshold, zz_.max()], colors="orange")
     # draw red contour line where anomaly score is equal to threshold
-    a = plt.contour(xx_, yy_, zz_, levels=[threshold], linewidths=2, colors="red")
+    a = plt.contour(xx_, yy_, zz_, levels=[threshold], linewidths=2,
+                    colors="red")
     # draw inliers as white dots
     b = plt.scatter(inliers_1, inliers_2, c="white", s=20, edgecolor="k")
     # draw outliers as black dots

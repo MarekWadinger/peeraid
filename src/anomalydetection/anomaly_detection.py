@@ -595,7 +595,7 @@ def train_model(
     # TODO: Redefine i and j
     for i, j in outs.items():
         # id_num = i.replace("Module ", "")
-        clf = fit_model(df_train.xs(i, level=1, axis=1), classifier, j,
+        clf = fit_model(df_train.xs(i, level=-1, axis=1), classifier, j,
                         random_state_num)
 
         models[i] = clf
@@ -634,7 +634,9 @@ def evaluate_model(
             pd.DataFrame containing outlier scores.
     """
 
-    list_columns = df_test["Values"].columns.values
+    # TODO: Test Hotfix
+    # list_columns = df_test["Values"].columns.values
+    list_columns = set(df_test.columns.levels[-1])
 
     df_outliers = pd.DataFrame(index=df_test.index, columns=list_columns)
     df_scores = pd.DataFrame(index=df_test.index, columns=list_columns)
@@ -642,21 +644,22 @@ def evaluate_model(
     for i in list_columns:
         # id_num = i.replace("Module ", "")
 
-        y_labels = models[i].predict(df_test.xs(i, level=1, axis=1))
+        y_labels = models[i].predict(df_test.xs(i, level=-1, axis=1))
 
-        y_scores = models[i].decision_function(df_test.xs(i, level=1, axis=1))
+        y_scores = models[i].decision_function(df_test.xs(i, level=-1, axis=1))
 
         df_outliers[i] = y_labels
         df_scores[i] = y_scores
 
     if negative_aware:
-        df_scores[df_test["Yields"] < weight_yields] = -df_scores
+        # TODO: Test and Replace Hotfix for reshaped time data
+        df_scores[df_test[0, "Yields"] < weight_yields] = -df_scores
 
     return df_outliers, df_scores
 
 
 def list_most_anomalous(df_outliers: pd.DataFrame,
-                        min_anomalies: int = 10) -> list:
+                        min_anomalies: float | int = 10) -> list:
     """
 
     :param df_outliers:
@@ -665,6 +668,8 @@ def list_most_anomalous(df_outliers: pd.DataFrame,
     """
     df_anomaly = df_outliers.sum()[df_outliers.sum() > 0]
     most_anomalous = []
+    if min_anomalies < 1:
+        df_anomaly = df_anomaly/len(df_outliers)
     for i in df_anomaly.index.values:
         if df_anomaly[i] > min_anomalies:
             most_anomalous.append(i)
@@ -792,11 +797,38 @@ def plot_daily_anomaly(
     fig.show()
 
 
+def plot_daily_anomaly_count(
+        df_scores: pd.DataFrame,
+):
+    """
+
+    :param df_scores:
+    :return:
+    """
+    df_daily_scores = df_scores.sum(axis=1).reset_index()
+    fig = px.line(
+        df_daily_scores.rename(columns={0: "Outliers Count"}).dropna(),
+        x="_time",
+        y="Outliers Count",
+        title="Daily Overview of Outliers",
+        labels={"_time": "Date of observation"},
+        line_shape='hv',
+    )
+
+    fig.update_layout(
+        legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01))
+
+    fig.add_hline(0)
+
+    # plotly.offline.plot(fig)
+    fig.show()
+
+
 def plot_anomaly(
         df_outliers: pd.DataFrame,
         df_scores: pd.DataFrame,
         window: int = 7,
-        min_anomalies: int = 10,
+        min_anomalies: float | int = 10,
         scale: str | None = None,
 ):
     """Return timeline plot containing modules with at last 5 anomalous
@@ -956,28 +988,36 @@ def main(report=True):
 
     df = json_to_df(data)
 
+    df = pd.concat({key: df.shift(key) for key in range(0, 10)},
+                   names=['Time Shift'], axis=1).dropna()
+
     df_train, df_test = train_test_split(df, train_size=0.5, random_state_num=1)
 
     clf_models = train_model(df_train, plot_est_heatmap=True,
-                             outliers_rate=0.025)
+                             outliers_rate=0.020)
 
     df_outliers, df_scores = evaluate_model(
-        clf_models, df_test, negative_aware=True, weight_yields=10
+        clf_models, df_test, negative_aware=False, weight_yields=10
     )
 
-    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10)
+    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10,
+                 scale='min')
 
-    df_outliers, df_scores = evaluate_model(clf_models, df, negative_aware=True,
+    df_outliers, df_scores = evaluate_model(clf_models, df,
+                                            negative_aware=False,
                                             weight_yields=10)
 
-    plot_daily_anomaly(df_scores)
+    # plot_daily_anomaly(df_scores)
 
-    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=15)
+    plot_daily_anomaly_count(df_outliers)
+
+    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=0.50,
+                 scale='minmin')
 
     if report:
         report_anomaly(df_outliers)
 
-    print(f"Execution time: {time() - tic} seconds")
+    print(f"Execution time: {time() - tic:.2f} seconds")
 
 
 if __name__ == "__main__":
