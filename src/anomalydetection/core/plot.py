@@ -94,7 +94,9 @@ def get_plot_anomaly(
         fig.show()
 
 
-def update_layout(fig, title: str = None):
+def update_layout(
+        fig,
+        title: str = None):
     """
     Figure layout defaults.
 
@@ -155,31 +157,55 @@ def update_layout(fig, title: str = None):
     )
 
 
-def get_lim_delta(ser_floats):
+def get_lim_delta(
+        ser_floats: pd.Series | pd.DataFrame
+) -> (int | float, int | float, int | float):
     """
-    # Specifies interval over which the np.linspace will be created
-    :param ser_floats:
-    :return:
+    Specifies interval over which the np.linspace will be created
+
+    :param pd.Series | pd.DataFrame ser_floats:
+        Series of values for which min and max will be evaluated.
+    :return: (int | float, int | float, int | float)
     """
     x_lim_min, x_lim_max = ser_floats.min(), ser_floats.max()
     x_delta = 0.05 * (x_lim_max - x_lim_min)
     return x_lim_min, x_lim_max, x_delta
 
 
-def make_linspace(x_lim_min, x_lim_max, x_delta, num):
+def make_linspace(
+        x_lim_min: np.ndarray | int | float,
+        x_lim_max: np.ndarray | int | float,
+        x_delta: np.ndarray | int | float,
+        num: int = 50):
+    """
+    Return evenly spaced numbers over a specified interval.
+    :param array_like x_lim_min:
+        The starting value of the sequence.
+    :param array_like x_lim_max:
+        The end value of the sequence
+    :param array_like x_delta:
+        Value to resize range with.
+    :param int, optional num:
+        Number of samples to generate. Default is 50. Must be non-negative.
+    :return: ndarray
+    """
     return np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, num)
 
 
 def build_meshgrid(
         df_floats: pd.DataFrame,
         num: int = 100):
+    """
+    Return coordinate matrices of compatible size with DataFrame.
+    :param pd.DataFrame df_floats:
+    :param int, optional num:
+    :return: ndarray
+    """
     # coordinate array for vectorized evaluation of raw anomaly scores
     # TODO: Coarser grid sometimes returns error when plotting (threshold out of
     #  [zz_.min();zz_.max()]).
-
-    return np.meshgrid(
-        *[make_linspace(*get_lim_delta(df_floats.iloc[:, col]), num) for col
-          in range(df_floats.shape[1])])
+    lims = get_lim_delta(df_floats)
+    return np.meshgrid(*make_linspace(*lims, num).T)
 
 
 def plot_outlier_detection_plotly(
@@ -214,7 +240,7 @@ def plot_outlier_detection_plotly(
     """
     fig = go.Figure()
 
-    # TODO: Add support to multiple variables
+    # TODO: Add core to multiple variables
     if df_floats.shape[1] == 2:
         two_dim = True
     else:
@@ -228,9 +254,10 @@ def plot_outlier_detection_plotly(
         # predict raw anomaly score
         scores_pred = clf.decision_function(df_floats) * -1
         # threshold value to consider a datapoint inlier or outlier
-        threshold = stats.scoreatpercentile(scores_pred,
-                                            100 * len(y_pred[y_pred == 1]) /
-                                            len(y_pred))
+        threshold = stats.scoreatpercentile(
+            scores_pred,
+            100 * len(y_pred[y_pred == 1]) / len(y_pred)
+        )
 
         # Build meshgrid to plot heatmap
         grid_ = build_meshgrid(df_floats, num=10)
@@ -358,8 +385,6 @@ def plot_outlier_detection_plotly(
 
     fig.show()
     # plotly.offline.plot(fig)
-
-    return
 
 
 def plot_outlier_detection(

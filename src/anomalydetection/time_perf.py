@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 from src.anomalydetection.anomaly_detection import json_to_df
 from src.anomalydetection.anomaly_detection import train_model
 from src.anomalydetection.anomaly_detection import evaluate_model
-from src.anomalydetection.se_api_process import get_se_as_df
+from src.anomalydetection.core.load import get_se_as_df
 
 data = get_se_as_df("../../tests/se_daily.json")
 df = json_to_df(data)

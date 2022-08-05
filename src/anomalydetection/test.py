@@ -5,7 +5,7 @@ Copyright (c) 2021 Marek Wadinger
 Serves for modules integrity testing
 """
 
-from src.anomalydetection.anomaly_plot import plot_outlier_detection_plotly
+from src.anomalydetection.core.plot import plot_outlier_detection_plotly
 
 
 def get_plot(df, df_outliers, clf_models, num):
