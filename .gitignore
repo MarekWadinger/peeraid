@@ -6,7 +6,6 @@
 *.json
 *.joblib
 
-**/__pycache__/
 /.*_cache/
 /.tox
 .coverage

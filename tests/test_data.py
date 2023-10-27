@@ -1,8 +1,9 @@
-from src.anomalydetection.anomaly_detection import json_to_df
-from src.anomalydetection.anomaly_detection import train_test_split
-from src.anomalydetection.anomaly_detection import train_model
-from src.anomalydetection.anomaly_detection import evaluate_model
-
+from anomalydetection.anomaly_detection import (
+    evaluate_model,
+    json_to_df,
+    train_model,
+    train_test_split,
+)
 
 df = json_to_df("src/anomalydetection/se_daily.json")
 
