@@ -1,15 +1,17 @@
-from src.anomalydetection.anomaly_detection import json_to_df
-from src.anomalydetection.anomaly_detection import train_test_split
-from src.anomalydetection.anomaly_detection import train_model
-from src.anomalydetection.anomaly_detection import evaluate_model
-from src.anomalydetection.anomaly_detection import plot_anomaly
-from src.anomalydetection.anomaly_detection import report_anomaly
-from src.anomalydetection.anomaly_detection import save_model
-from src.anomalydetection.anomaly_detection import load_model
-from src.anomalydetection.anomaly_detection import tidy_detection
 import pandas as pd
 
-df = json_to_df("../src/anomalydetection/se_daily.json")
+from anomalydetection.anomaly_detection import (
+    evaluate_model,
+    json_to_df,
+    plot_anomaly,
+    report_anomaly,
+    tidy_detection,
+    train_model,
+    train_test_split,
+)
+from anomalydetection.core.model import load_model, save_model
+
+df = json_to_df("data/se_daily.json")
 
 pd.concat({key: df.shift(key) for key in range(0, 5)}, names=['Shift'],
           axis=1)
@@ -28,4 +30,4 @@ save_model(clf_models, "clf_models.joblib")
 
 clf_models = load_model("clf_models.joblib")
 
-df_outliers, df_scores = tidy_detection("../src/anomalydetection/se_daily.json")
+df_outliers, df_scores = tidy_detection("data/se_daily.json")
