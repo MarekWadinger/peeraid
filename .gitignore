@@ -1,11 +1,6 @@
-
-/src/anomalydetection/se_api_download.py
 # Setuptools distribution folder.
 /dist/
 /.pypirc
-**.idea
-*/.idea
-**.DS_Store
 
 *.csv
 *.json
@@ -16,3 +11,32 @@
 /.tox
 .coverage
 *coverage.xml
+
+# Hidden
+.*
+
+# MacOS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# PyCharm
+.idea
+
+# VSC
+.vscode/
