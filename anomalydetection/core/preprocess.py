@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split as tt_split
 
-from src.anomalydetection.core.util import get_idx_regex
+from anomalydetection.core.util import get_idx_regex
 
 
 def list_na_columns(

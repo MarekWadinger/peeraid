@@ -17,7 +17,7 @@ from pyod.models.pca import PCA
 from pyod.models.ocsvm import OCSVM
 from pyod.models.rod import ROD
 
-from src.anomalydetection.core.plot import plot_outlier_detection_plotly
+from anomalydetection.core.plot import plot_outlier_detection_plotly
 
 
 def pick_model(
@@ -137,7 +137,7 @@ def fit_model(
 
 
 def estimate_outliers_rate(
-        df_floats,
+        df_floats: pd.DataFrame,
         classifier: str = "K Nearest Neighbors",
         outliers_rate: float = 0.0046,
         random_state_num: int | None = 42,
@@ -172,7 +172,8 @@ def estimate_outliers_rate(
 
     df_modules_l = df_modules_l.assign(outlier_score=y_scores).reset_index()
 
-    df_scores_temp = df_modules_l.pivot("_time", "level_1", "outlier_score")
+    df_scores_temp = df_modules_l.pivot(
+        index="_time", columns="level_1", values="outlier_score")
 
     # outlier_rates = pd.Series(index=df_scores_temp.columns)
     outlier_rates = {}
@@ -232,13 +233,12 @@ def train_model(
     )
 
     models = {}
-    # TODO: Redefine i and j
-    for i, j in outs.items():
+    for entity, outlier_rate in outs.items():
         # id_num = i.replace("Module ", "")
-        clf = fit_model(df_train.xs(i, level=-1, axis=1), classifier, j,
-                        random_state_num)
+        clf = fit_model(df_train.xs(entity, level=-1, axis=1), classifier,
+                        outlier_rate, random_state_num)
 
-        models[i] = clf
+        models[entity] = clf
 
     return models
 
@@ -276,7 +276,7 @@ def evaluate_model(
 
     # TODO: Test Hotfix
     # list_columns = df_test["Values"].columns.values
-    list_columns = set(df_test.columns.get_level_values(-1))
+    list_columns = list(df_test.columns.get_level_values(-1))
 
     df_outliers = pd.DataFrame(index=df_test.index, columns=list_columns)
     df_scores = pd.DataFrame(index=df_test.index, columns=list_columns)
@@ -292,8 +292,7 @@ def evaluate_model(
         df_scores[i] = y_scores
 
     if negative_aware:
-        # TODO: Test and Replace Hotfix for reshaped time data
-        df_scores[df_test[0, "Yields"] < weight_yields] = -df_scores
+        df_scores.loc[(df_test.xs("Yields", level=0, axis=1) < weight_yields).values] = -df_scores
 
     return df_outliers, df_scores
 

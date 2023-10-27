@@ -14,13 +14,13 @@ import plotly.express as px
 from pandas.core.frame import DataFrame
 from sklearn.preprocessing import MinMaxScaler
 
-from src.anomalydetection.core.util import get_idx_regex
-from src.anomalydetection.core.load import get_se_as_df
-from src.anomalydetection.core.preprocess import filter_cols_by_name, \
+from anomalydetection.core.util import get_idx_regex
+from anomalydetection.core.load import get_se_as_df
+from anomalydetection.core.preprocess import filter_cols_by_name, \
     filter_cols_by_level, drop_faulty_telemetry, drop_missing, train_test_split
-from src.anomalydetection.core.model import train_model, evaluate_model
-from src.anomalydetection.core.plot import get_plot_anomaly
-from src.anomalydetection.core.reporting import report_anomaly
+from anomalydetection.core.model import train_model, evaluate_model
+from anomalydetection.core.plot import get_plot_anomaly
+from anomalydetection.core.reporting import report_anomaly
 
 
 def get_yield(
@@ -132,12 +132,12 @@ def json_to_df(
         df = get_se_as_df(data)
     else:
         raise TypeError("Wrong data type.")
-
+    '''
     if sum(df.columns.str.contains(get_idx_regex(1) + "$")) and sum(
             df.columns.str.contains(get_idx_regex(2) + "$")
     ):
         df = drop_faulty_telemetry(df)
-
+    '''
     df.index.name = "_time"
 
     if len(set(df.columns.values)) == 0:
@@ -188,7 +188,7 @@ def list_most_anomalous(df_outliers: pd.DataFrame,
     if min_anomalies < 1:
         df_anomaly = df_anomaly / len(df_outliers)
     for i in df_anomaly.index.values:
-        if df_anomaly[i] > min_anomalies:
+        if any(df_anomaly[i] > min_anomalies):
             most_anomalous.append(i)
 
     return most_anomalous
@@ -476,8 +476,9 @@ def main(report=True):
 
     df_train, df_test = train_test_split(df, train_size=0.5, random_state_num=1)
 
+    # TODO:
     clf_models = train_model(df_train, plot_est_heatmap=True,
-                             outliers_rate=0.020)
+                             outliers_rate=0.020, classifier="IForest")
 
     df_outliers, df_scores = evaluate_model(
         clf_models, df_test, negative_aware=False, weight_yields=10
@@ -490,12 +491,12 @@ def main(report=True):
                                             negative_aware=False,
                                             weight_yields=10)
 
-    # plot_daily_anomaly(df_scores)
+    plot_daily_anomaly(df_scores)
 
     plot_daily_anomaly_count(df_outliers)
 
-    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=0.50,
-                 scale='minmin')
+    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10,
+                 scale='min')
 
     if report:
         report_anomaly(df_outliers)
