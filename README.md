@@ -1,4 +1,4 @@
-# Anomaly Detection for Photovoltaics with Contamination Self-Tuning
+# Anomaly Detection for PV Systems with Contamination Self-Tuning
 
 Our framework provides robust anomaly detection capabilities tailored for photovoltaic (PV) systems, addressing both abrupt and gradual changes while dynamically adjusting for contamination.
 
