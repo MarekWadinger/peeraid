@@ -1,8 +1,15 @@
-# SEAnomalyDetection
+# Anomaly Detection for Photovoltaics with Contamination Self-Tuning
 
-A package for detection of anomalies in photovoltaic energy production.
+Our framework provides robust anomaly detection capabilities tailored for photovoltaic (PV) systems, addressing both abrupt and gradual changes while dynamically adjusting for contamination.
 
-Having an issue? Report it on [GitHub](https://github.com/MarekWadinger/anomalydetection)
+An accurate estimation of contamination rates is crucial for effective anomaly detection, yet often challenging to obtain. To overcome this challenge, our framework adopts a two-tiered approach:
+
+1. Global Modeling: We first establish a global model of the PV system's behavior, enabling the assessment of individual panel deviations from this overarching pattern.
+2. Local Estimation: Next, we delve into the specific behavior of individual PV panels, incorporating estimated contamination levels. This approach enhances detection accuracy while mitigating biases.
+
+Our framework is versatile, suitable for various scenarios where uniform signal behavior and consistent measurement are expected. 
+
+Having an issue? Report an [Issue](https://github.com/MarekWadinger/pv-containation-tuning-ad) or feel free to contribute.
 
 
 ## Usage
