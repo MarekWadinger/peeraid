@@ -3,6 +3,15 @@
 This changelog is maintained automatically by [commitizen](https://commitizen-tools.github.io/commitizen/) on version bumps.
 Entries above `v0.1.0` are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## v0.2.0 (2026-10-20)
+
+### Feat
+
+- add a pydantic-validated, git-traced experiment scaffold
+- validate public API arguments with pydantic validate_call
+- load SE_API_URL through pydantic-settings
+- validate SolarEdge input data with pydantic on load
+
 ## v0.1.2 (2026-10-20)
 
 ### Fix
