@@ -1,0 +1,304 @@
+% 06 - SPC lineage (Shewhart / pooled sigma / multiple-stream / funnel plots / learned-score charts / robust sigma)
+% Verified 2026-10-20: every DOI resolved via the Crossref REST API (api.crossref.org/works/<doi>);
+% title, authors, venue, volume, issue and pages taken from Crossref metadata.
+% montgomery2020introduction (textbook, no DOI) is kept out per the CLAUDE.md rule; see literature/06 (UNVERIFIED).
+% Cross-referenced but NOT duplicated here (owned by other themes): benjamini1995controlling, efron2004large,
+% leys2013detecting (01); cambron2018control, papatheou2015performance, zhao2017fault, schmid2021datadriven,
+% shekhar2003unified (02).
+
+% ---------- A. Foundations, pooled sigma, Phase I / II ----------
+
+@article{shewhart1926quality,
+  author  = {Shewhart, Walter A.},
+  title   = {Quality Control Charts},
+  journal = {Bell System Technical Journal},
+  year    = {1926},
+  volume  = {5},
+  number  = {4},
+  pages   = {593--603},
+  doi     = {10.1002/j.1538-7305.1926.tb00125.x},
+}
+
+@article{jensen2006effects,
+  author  = {Jensen, Willis A. and Jones-Farmer, L. Allison and Champ, Charles W. and Woodall, William H.},
+  title   = {Effects of Parameter Estimation on Control Chart Properties: A Literature Review},
+  journal = {Journal of Quality Technology},
+  year    = {2006},
+  volume  = {38},
+  number  = {4},
+  pages   = {349--364},
+  doi     = {10.1080/00224065.2006.11918623},
+}
+
+@article{jonesfarmer2014overview,
+  author  = {Jones-Farmer, L. Allison and Woodall, William H. and Steiner, Stefan H. and Champ, Charles W.},
+  title   = {An Overview of Phase {I} Analysis for Process Improvement and Monitoring},
+  journal = {Journal of Quality Technology},
+  year    = {2014},
+  volume  = {46},
+  number  = {3},
+  pages   = {265--280},
+  doi     = {10.1080/00224065.2014.11917969},
+}
+
+@article{mahmoud2010estimating,
+  author  = {Mahmoud, Mahmoud A. and Henderson, G. Robin and Epprecht, Eugenio K. and Woodall, William H.},
+  title   = {Estimating the Standard Deviation in Quality-Control Applications},
+  journal = {Journal of Quality Technology},
+  year    = {2010},
+  volume  = {42},
+  number  = {4},
+  pages   = {348--357},
+  doi     = {10.1080/00224065.2010.11917832},
+}
+
+% ---------- B. Multiple-stream processes / group control charts ----------
+
+@article{nelson1986control,
+  author  = {Nelson, Lloyd S.},
+  title   = {Control Chart for Multiple Stream Processes},
+  journal = {Journal of Quality Technology},
+  year    = {1986},
+  volume  = {18},
+  number  = {4},
+  pages   = {255--256},
+  doi     = {10.1080/00224065.1986.11979020},
+}
+
+@article{mortell1995statistical,
+  author  = {Mortell, Robert R. and Runger, George C.},
+  title   = {Statistical Process Control of Multiple Stream Processes},
+  journal = {Journal of Quality Technology},
+  year    = {1995},
+  volume  = {27},
+  number  = {1},
+  pages   = {1--12},
+  doi     = {10.1080/00224065.1995.11979554},
+}
+
+@article{lanning2002monitoring,
+  author  = {Lanning, Jeffrey W. and Montgomery, Douglas C. and Runger, George C.},
+  title   = {Monitoring a Multiple Stream Filling Operation Using Fractional Samples},
+  journal = {Quality Engineering},
+  year    = {2002},
+  volume  = {15},
+  number  = {2},
+  pages   = {183--195},
+  doi     = {10.1081/QEN-120015851},
+}
+
+@article{meneces2008statistical,
+  author  = {Meneces, Nora S. and Olivera, Silvino A. and Saccone, Carlos D. and Tessore, Julio},
+  title   = {Statistical Control of Multiple-Stream Processes: A {Shewhart} Control Chart for Each Stream},
+  journal = {Quality Engineering},
+  year    = {2008},
+  volume  = {20},
+  number  = {2},
+  pages   = {185--194},
+  doi     = {10.1080/08982110701241608},
+}
+
+@article{epprecht2011spc,
+  author  = {Epprecht, Eugenio Kahn and Barbosa, Laura Fran{\c{c}}a Marques and Sim{\~o}es, Bruno Francisco Teixeira},
+  title   = {{SPC} of Multiple Stream Processes: A Chart for Enhanced Detection of Shifts in One Stream},
+  journal = {Produ{\c{c}}{\~a}o},
+  year    = {2011},
+  volume  = {21},
+  number  = {2},
+  pages   = {242--253},
+  doi     = {10.1590/S0103-65132011005000022},
+}
+
+@incollection{epprecht2015statistical,
+  author    = {Epprecht, Eugenio K.},
+  title     = {Statistical Control of Multiple-Stream Processes: A Literature Review},
+  booktitle = {Frontiers in Statistical Quality Control 11},
+  editor    = {Knoth, Sven and Schmid, Wolfgang},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2015},
+  pages     = {49--64},
+  doi       = {10.1007/978-3-319-12355-4_4},
+}
+
+@article{mei2010efficient,
+  author  = {Mei, Yajun},
+  title   = {Efficient Scalable Schemes for Monitoring a Large Number of Data Streams},
+  journal = {Biometrika},
+  year    = {2010},
+  volume  = {97},
+  number  = {2},
+  pages   = {419--433},
+  doi     = {10.1093/biomet/asq010},
+}
+
+% ---------- C. Profiles, institutional comparison (funnel plots), over-dispersion, multiplicity ----------
+
+@article{woodall2004using,
+  author  = {Woodall, William H. and Spitzner, Dan J. and Montgomery, Douglas C. and Gupta, Shilpa},
+  title   = {Using Control Charts to Monitor Process and Product Quality Profiles},
+  journal = {Journal of Quality Technology},
+  year    = {2004},
+  volume  = {36},
+  number  = {3},
+  pages   = {309--320},
+  doi     = {10.1080/00224065.2004.11980276},
+}
+
+@article{laney2002improved,
+  author  = {Laney, David B.},
+  title   = {Improved Control Charts for Attributes},
+  journal = {Quality Engineering},
+  year    = {2002},
+  volume  = {14},
+  number  = {4},
+  pages   = {531--537},
+  doi     = {10.1081/QEN-120003555},
+}
+
+@article{spiegelhalter2005funnel,
+  author  = {Spiegelhalter, David J.},
+  title   = {Funnel Plots for Comparing Institutional Performance},
+  journal = {Statistics in Medicine},
+  year    = {2005},
+  volume  = {24},
+  number  = {8},
+  pages   = {1185--1202},
+  doi     = {10.1002/sim.1970},
+}
+
+@article{spiegelhalter2005handling,
+  author  = {Spiegelhalter, David J.},
+  title   = {Handling Over-Dispersion of Performance Indicators},
+  journal = {Quality and Safety in Health Care},
+  year    = {2005},
+  volume  = {14},
+  number  = {5},
+  pages   = {347--351},
+  doi     = {10.1136/qshc.2005.013755},
+}
+
+@article{ohlssen2007hierarchical,
+  author  = {Ohlssen, David I. and Sharples, Linda D. and Spiegelhalter, David J.},
+  title   = {A Hierarchical Modelling Framework for Identifying Unusual Performance in Health Care Providers},
+  journal = {Journal of the Royal Statistical Society: Series A (Statistics in Society)},
+  year    = {2007},
+  volume  = {170},
+  number  = {4},
+  pages   = {865--890},
+  doi     = {10.1111/j.1467-985X.2007.00487.x},
+}
+
+@article{jones2008use,
+  author  = {Jones, Hayley E. and Ohlssen, David I. and Spiegelhalter, David J.},
+  title   = {Use of the False Discovery Rate When Comparing Multiple Health Care Providers},
+  journal = {Journal of Clinical Epidemiology},
+  year    = {2008},
+  volume  = {61},
+  number  = {3},
+  pages   = {232--240.e2},
+  doi     = {10.1016/j.jclinepi.2007.04.017},
+}
+
+% ---------- D. Control charts on learned models / ML anomaly scores / nonparametric ----------
+
+@article{macgregor1995statistical,
+  author  = {MacGregor, John F. and Kourti, Theodora},
+  title   = {Statistical Process Control of Multivariate Processes},
+  journal = {Control Engineering Practice},
+  year    = {1995},
+  volume  = {3},
+  number  = {3},
+  pages   = {403--414},
+  doi     = {10.1016/0967-0661(95)00014-L},
+}
+
+@article{montgomery1991some,
+  author  = {Montgomery, Douglas C. and Mastrangelo, Christina M.},
+  title   = {Some Statistical Process Control Methods for Autocorrelated Data},
+  journal = {Journal of Quality Technology},
+  year    = {1991},
+  volume  = {23},
+  number  = {3},
+  pages   = {179--193},
+  doi     = {10.1080/00224065.1991.11979321},
+}
+
+@article{sun2003kernel,
+  author  = {Sun, Ruixiang and Tsung, Fugee},
+  title   = {A Kernel-Distance-Based Multivariate Control Chart Using Support Vector Methods},
+  journal = {International Journal of Production Research},
+  year    = {2003},
+  volume  = {41},
+  number  = {13},
+  pages   = {2975--2989},
+  doi     = {10.1080/1352816031000075224},
+}
+
+@article{sukchotrat2010oneclass,
+  author  = {Sukchotrat, Thuntee and Kim, Seoung Bum and Tsung, Fugee},
+  title   = {One-Class Classification-Based Control Charts for Multivariate Process Monitoring},
+  journal = {IIE Transactions},
+  year    = {2010},
+  volume  = {42},
+  number  = {2},
+  pages   = {107--120},
+  doi     = {10.1080/07408170903019150},
+}
+
+@article{chakraborti2001nonparametric,
+  author  = {Chakraborti, S. and Van der Laan, P. and Bakir, S. T.},
+  title   = {Nonparametric Control Charts: An Overview and Some Results},
+  journal = {Journal of Quality Technology},
+  year    = {2001},
+  volume  = {33},
+  number  = {3},
+  pages   = {304--315},
+  doi     = {10.1080/00224065.2001.11980081},
+}
+
+@article{weese2016statistical,
+  author  = {Weese, Maria and Martinez, Waldyn and Megahed, Fadel M. and Jones-Farmer, L. Allison},
+  title   = {Statistical Learning Methods Applied to Process Monitoring: An Overview and Perspective},
+  journal = {Journal of Quality Technology},
+  year    = {2016},
+  volume  = {48},
+  number  = {1},
+  pages   = {4--24},
+  doi     = {10.1080/00224065.2016.11918148},
+}
+
+% ---------- E. Robust Phase I estimation of sigma ----------
+
+@article{rocke1989robust,
+  author  = {Rocke, David M.},
+  title   = {Robust Control Charts},
+  journal = {Technometrics},
+  year    = {1989},
+  volume  = {31},
+  number  = {2},
+  pages   = {173--184},
+  doi     = {10.1080/00401706.1989.10488511},
+}
+
+@article{tatum1997robust,
+  author  = {Tatum, Lawrence G.},
+  title   = {Robust Estimation of the Process Standard Deviation for Control Charts},
+  journal = {Technometrics},
+  year    = {1997},
+  volume  = {39},
+  number  = {2},
+  pages   = {127--141},
+  doi     = {10.1080/00401706.1997.10485078},
+}
+
+@article{schoonhoven2012robust,
+  author  = {Schoonhoven, Marit and Does, Ronald J. M. M.},
+  title   = {A Robust Standard Deviation Control Chart},
+  journal = {Technometrics},
+  year    = {2012},
+  volume  = {54},
+  number  = {1},
+  pages   = {73--82},
+  doi     = {10.1080/00401706.2012.648869},
+}
