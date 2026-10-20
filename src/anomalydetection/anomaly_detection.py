@@ -67,7 +67,7 @@ def get_yield(
     else:
         raise ValueError("Specify either name_subset and name_set or level_subset.")
 
-    df_supersets = df_sets.groupby(df_sets.columns.str.replace(r"\d+$", "", regex=True), axis=1).sum()
+    df_supersets = df_sets.T.groupby(df_sets.columns.str.replace(r"\d+$", "", regex=True)).sum().T
     df_supersets.columns = df_supersets.columns.str.replace(r".*\s", "", regex=True).values
 
     yields_sets: list[float] = []
@@ -139,7 +139,7 @@ def json_to_df(
     df.index.name = "_time"
 
     if len(set(df.columns.values)) == 0:
-        df.set_axis(["1.1." + str(i) for i, _ in enumerate(df.columns)], axis="columns", inplace=True)
+        df = df.set_axis(["1.1." + str(i) for i, _ in enumerate(df.columns)], axis="columns")
 
     # All NaN values shall be removed
     df = drop_missing(df, max_na_fraction)
