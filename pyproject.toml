@@ -104,6 +104,8 @@ omit = [
 ]
 
 [tool.coverage.report]
+# Ratchet: raise when coverage grows, never lower it (make test-cov / CI fail below this)
+fail_under = 88
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",
