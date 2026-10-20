@@ -1,0 +1,5 @@
+# Parameters for experiments/smoke.py; validated against its Config (unknown keys are errors).
+seeds = [42]
+data = "data/se_daily.json"
+classifier = "K Nearest Neighbors"
+outliers_rate = 0.0046

@@ -8,7 +8,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 .PHONY: help install lint format typecheck test test-cov security validate \
-        bump pre-commit build clean worktree
+        bump pre-commit build clean worktree experiment
 
 # Main checkout, also when make runs inside a linked worktree
 REPO_ROOT := $(patsubst %/.git,%,$(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null))
@@ -66,6 +66,12 @@ validate: lint typecheck test security ## Run all checks (lint + typecheck + tes
 
 pre-commit: ## Run pre-commit hooks on all files
 	uv run --group dev pre-commit run --all-files
+
+# ─── Experiments ──────────────────────────────────────────
+
+experiment: ## Run experiments/<EXP>.py with <EXP>.toml into results/<EXP>/<run>/: make experiment EXP=smoke
+	@test -n "$(EXP)" || { echo "usage: make experiment EXP=<name>"; exit 1; }
+	uv run python -m anomalydetection.experiment experiments/$(EXP).toml
 
 # ─── Release ──────────────────────────────────────────────
 
