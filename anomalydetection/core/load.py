@@ -4,6 +4,7 @@ Copyright (c) 2021 Marek Wadinger
 """
 
 import json
+
 import pandas as pd
 
 
@@ -13,7 +14,7 @@ def get_se_as_df(filename):
     :param filename:
     :return:
     """
-    with open(filename, encoding='utf-8') as my_file:
+    with open(filename, encoding="utf-8") as my_file:
         data = json.loads(my_file.read())
     for record in data:
         for key, value in record.items():

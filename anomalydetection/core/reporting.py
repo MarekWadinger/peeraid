@@ -10,13 +10,14 @@ class Report:
     """
     Report object.
     """
+
     def __init__(
-            self,
-            anomaly_rate=None,
-            bad_module=None,
-            bad_module_rate=None,
-            bad_day=None,
-            bad_day_rate=None,
+        self,
+        anomaly_rate=None,
+        bad_module=None,
+        bad_module_rate=None,
+        bad_day=None,
+        bad_day_rate=None,
     ):
         self.anomaly_rate = anomaly_rate
         self.bad_module = bad_module
@@ -39,14 +40,12 @@ def report_anomaly(df_outliers: pd.DataFrame) -> Report:
     """
     if df_outliers.astype(bool).sum().sum() > 0:
         report = Report()
-        report.anomaly_rate = round(
-            (df_outliers.values == 1).sum() / df_outliers.size * 100, 2)
+        report.anomaly_rate = round((df_outliers.values == 1).sum() / df_outliers.size * 100, 2)
 
         report.bad_module = df_outliers.astype(bool).sum().idxmax()
         sum_bad_module_anomaly = df_outliers[report.bad_module].sum()[0]
         sum_bad_module = df_outliers[report.bad_module].count()[0]
-        report.bad_module_rate = round(
-            sum_bad_module_anomaly / sum_bad_module * 100, 2)
+        report.bad_module_rate = round(sum_bad_module_anomaly / sum_bad_module * 100, 2)
 
         report.bad_day = df_outliers.astype(bool).sum(axis=1).idxmax()
         sum_bad_day_anomaly = df_outliers.loc[report.bad_day].sum()
@@ -54,17 +53,17 @@ def report_anomaly(df_outliers: pd.DataFrame) -> Report:
         report.bad_day_rate = round(sum_bad_day_anomaly / sum_bad_day * 100, 2)
 
         print(
-            f'REPORT\n'
-            f'{"="*43}\n'
-            f'{"Health of grid":25s}{"":7s}\t'
-            f'{100-report.anomaly_rate:>6.2f}%\n'
-            f'{"Health most anomalous":25s}{report.bad_module:7s}\t'
-            f'{100-report.bad_module_rate:>6.2f}%\n'
-            f'{"Worst day health":25s}'
-            f'{report.bad_day.strftime("%Y-%m-%d"):7s}\t'
-            f'{100-report.bad_day_rate:>6.2f}%\n\n'
-            f'Check returned dataframes with anomalies.\n'
-            f'{"="*43}\n'
+            f"REPORT\n"
+            f"{'=' * 43}\n"
+            f"{'Health of grid':25s}{'':7s}\t"
+            f"{100 - report.anomaly_rate:>6.2f}%\n"
+            f"{'Health most anomalous':25s}{report.bad_module:7s}\t"
+            f"{100 - report.bad_module_rate:>6.2f}%\n"
+            f"{'Worst day health':25s}"
+            f"{report.bad_day.strftime('%Y-%m-%d'):7s}\t"
+            f"{100 - report.bad_day_rate:>6.2f}%\n\n"
+            f"Check returned dataframes with anomalies.\n"
+            f"{'=' * 43}\n"
         )
 
     else:

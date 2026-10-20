@@ -6,11 +6,11 @@ Copyright (c) 2021 Marek Wadinger
 # Download most recent data using API
 import datetime
 import json
+
 import pytz
 import requests
 
-URL = 'https://tbp-ems-api.deepcontrol.sk/v1/se_telemetry/' \
-      '<SE_API_TOKEN_REMOVED>'
+URL = "https://tbp-ems-api.deepcontrol.sk/v1/se_telemetry/<SE_API_TOKEN_REMOVED>"
 # ku ktoremu casu nacitat denne data (v lokalnej casovej zone)
 BASE_TIME = datetime.time(hour=23, minute=59)
 FIRST_DATE = datetime.date(year=2021, month=6, day=17)
@@ -45,20 +45,19 @@ def get_se_daily(url=URL):
     :param url:
     :return:
     """
-    daterange = [FIRST_DATE + datetime.timedelta(days=x)
-                 for x in range(0, (TODAY_DATE - FIRST_DATE).days)]
+    daterange = [FIRST_DATE + datetime.timedelta(days=x) for x in range(0, (TODAY_DATE - FIRST_DATE).days)]
     results = []
     for d in daterange:
         before = to_utc(combine_date_time(d, BASE_TIME))
         print(before)
-        r = requests.get(url, {'before': before.isoformat()})
-        data = json.loads(r.text.replace('Panel', 'Module'))
+        r = requests.get(url, {"before": before.isoformat()})
+        data = json.loads(r.text.replace("Panel", "Module"))
         results.append(data)
     return results
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     se = get_se_daily()
-    with open('se_daily1.json', 'w', encoding='utf-8') as f:
+    with open("se_daily1.json", "w", encoding="utf-8") as f:
         f.write(json.dumps(se))
     print('Data written to "se_daily.json"')

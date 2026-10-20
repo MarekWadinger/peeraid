@@ -10,10 +10,7 @@ from sklearn.model_selection import train_test_split as tt_split
 from anomalydetection.core.util import get_idx_regex
 
 
-def list_na_columns(
-        df: pd.DataFrame,
-        max_na_fraction: float = 0.1
-) -> np.ndarray:
+def list_na_columns(df: pd.DataFrame, max_na_fraction: float = 0.1) -> np.ndarray:
     """List invalid columns due to number of NAs over given threshold.
 
     Parameters
@@ -35,8 +32,7 @@ def list_na_columns(
     return sum_na_cols[sum_na_cols / df.shape[0] > max_na_fraction].index.values
 
 
-def dropna_columns(df: pd.DataFrame,
-                   max_na_fraction: float = 0.1) -> pd.DataFrame:
+def dropna_columns(df: pd.DataFrame, max_na_fraction: float = 0.1) -> pd.DataFrame:
     """Drop invalid columns due to number of NAs over given threshold.
 
     Parameters
@@ -55,8 +51,7 @@ def dropna_columns(df: pd.DataFrame,
     return df.drop(columns=cols_to_drop)
 
 
-def drop_missing(df: pd.DataFrame,
-                 max_na_fraction: float = 0.1) -> pd.DataFrame:
+def drop_missing(df: pd.DataFrame, max_na_fraction: float = 0.1) -> pd.DataFrame:
     """Drop invalid columns given max number of NAs allowed and rows with NAs.
 
     Parameters
@@ -131,8 +126,7 @@ def drop_faulty_telemetry(df: pd.DataFrame):
     df_strings = filter_cols_by_level(df, 2)
     df_inverters = filter_cols_by_level(df, 1)
 
-    df_diffs: pd.Series = np.divide(df_strings.sum(axis=1),
-                                    df_inverters.squeeze())
+    df_diffs: pd.Series = np.divide(df_strings.sum(axis=1), df_inverters.squeeze())
     df = df[
         df_diffs.between(
             (df_diffs.dropna().mean() - 3 * df_diffs.dropna().std()),
@@ -144,10 +138,10 @@ def drop_faulty_telemetry(df: pd.DataFrame):
 
 
 def train_test_split(
-        df: pd.DataFrame,
-        train_size: float = 0.8,
-        random_state_num: int = 42,
-        shuffle: bool = True,
+    df: pd.DataFrame,
+    train_size: float = 0.8,
+    random_state_num: int = 42,
+    shuffle: bool = True,
 ):
     """Performs train, test split on dataset.
 
@@ -169,13 +163,8 @@ def train_test_split(
     """
     if train_size >= 1:
         train_size = train_size / 100
-    if random_state_num:
-        random_state = np.random.seed(random_state_num)
-    else:
-        random_state = None
+    random_state = np.random.seed(random_state_num) if random_state_num else None
 
-    df_train, df_test = tt_split(
-        df, train_size=train_size, random_state=random_state, shuffle=shuffle
-    )
+    df_train, df_test = tt_split(df, train_size=train_size, random_state=random_state, shuffle=shuffle)
 
     return df_train, df_test
