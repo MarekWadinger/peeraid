@@ -8,10 +8,11 @@ from time import time
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from src.anomalydetection.anomaly_detection import evaluate_model, json_to_df, train_model
-from src.anomalydetection.core.load import get_se_as_df
 
-data = get_se_as_df("../../tests/se_daily.json")
+from anomalydetection.anomaly_detection import evaluate_model, json_to_df, train_model
+from anomalydetection.core.load import get_se_as_df
+
+data = get_se_as_df("data/se_daily.json")
 df = json_to_df(data)
 
 a = pd.DataFrame()
