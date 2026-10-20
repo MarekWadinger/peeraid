@@ -51,7 +51,7 @@ def get_se_daily(url: str | None = None):
     for d in daterange:
         before = to_utc(combine_date_time(d, BASE_TIME))
         print(before)
-        r = requests.get(url, {"before": before.isoformat()})
+        r = requests.get(url, {"before": before.isoformat()}, timeout=30)
         data = json.loads(r.text.replace("Panel", "Module"))
         results.append(data)
     return results
