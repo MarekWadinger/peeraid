@@ -3,6 +3,12 @@
 This changelog is maintained automatically by [commitizen](https://commitizen-tools.github.io/commitizen/) on version bumps.
 Entries above `v0.1.0` are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## v0.1.2 (2026-10-20)
+
+### Fix
+
+- test research-bib checker in tests/ and run it via uv
+
 ## v0.1.1 (2026-10-20)
 
 ### Fix
