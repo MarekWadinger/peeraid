@@ -158,7 +158,13 @@ make help       # list all targets
 make validate   # lint + typecheck + test + security
 make test-cov   # tests with coverage report
 make pre-commit # run every hook on all files
+make worktree NAME=feat/x  # new branch from origin/main in its own worktree (one per parallel session)
+make experiment EXP=smoke  # run experiments/smoke.py with smoke.toml into results/smoke/<run_id>/
 ```
+
+Public functions validate their arguments with pydantic (`@validated`), so a bad call fails fast with a
+`ValidationError` naming the argument. Experiments live in `experiments/<name>.py` (`Config`, `Result`,
+`run`) with parameters in `<name>.toml`; every run records its config, git commit and package versions.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (enforced by a commitizen hook).
 On every push to `main`, the bump workflow versions the package and updates [CHANGELOG.md](CHANGELOG.md).
