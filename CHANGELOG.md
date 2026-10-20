@@ -3,6 +3,25 @@
 This changelog is maintained automatically by [commitizen](https://commitizen-tools.github.io/commitizen/) on version bumps.
 Entries above `v0.1.0` are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## v0.1.1 (2026-10-20)
+
+### Fix
+
+- explain a missing SE_API_URL instead of raising KeyError
+- point get_yield FutureWarning at the user's call site
+- correct type annotations so ty passes
+- add timeout to SolarEdge API requests
+- make matplotlib decision-boundary plot run on matplotlib 3.10
+- use positional iloc in report_anomaly for pandas 3
+- read SolarEdge API URL from SE_API_URL instead of hard-coding it
+- support pandas 3 and current scipy
+
+### Refactor
+
+- move anomaly_panels smoke script out of tests/
+- move package to src layout
+- move timing benchmark to scripts/
+
 ## v0.1.0 (2024-02-22)
 
 Baseline release, tagged retroactively on the last commit before the project adopted
