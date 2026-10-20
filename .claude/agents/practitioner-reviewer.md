@@ -43,5 +43,6 @@ Search for newer or more specific ones (e.g. IEA PVPS Task 13 reports on PV moni
 
 Write `reviews/practice_<target>.md`: verdict (deployable / pilot-ready / research-only), alarm-budget
 table, standards table (standard, edition, clause/KPI, how we comply or don't, VERIFIED/UNVERIFIED),
-top 5 required changes, and suggested paper sentences linking the method to the standards. Add verified
+top 5 required changes, and the points the paper should make about the standards, as bullets for the
+authors to write up. Never draft paper text (see `research/AI_USE.md`). Add verified
 standards to `research/bib/standards.bib` (BibTeX `@techreport` / `@misc` with organisation, number, year).
