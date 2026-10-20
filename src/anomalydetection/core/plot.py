@@ -12,7 +12,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import plotly.io as pio
 from matplotlib import pyplot as plt
-from scipy.stats import stats
+from scipy import stats
 from sklearn.preprocessing import MinMaxScaler
 
 
