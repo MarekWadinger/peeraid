@@ -124,6 +124,8 @@ repos:
         language_version: python3.13
       - id: doc-check-trees # stale paths in ASCII project-trees
         language_version: python3.13
+      - id: doc-check-env-vars # required pydantic Settings fields missing from .env.example
+        language_version: python3.13
       - id: doc-check-mermaid # broken mermaid syntax (needs mmdc, else skipped)
         language_version: python3.13
   # ---------------------------------------------------------------------------
