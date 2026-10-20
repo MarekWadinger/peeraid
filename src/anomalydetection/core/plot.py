@@ -5,13 +5,13 @@ Copyright (c) 2021 Marek Wadinger
 
 # Functions for plotting
 # pylint: disable=import-error
-import matplotlib
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import plotly.io as pio
 from matplotlib import pyplot as plt
+from matplotlib.font_manager import FontProperties
 from scipy import stats
 from sklearn.preprocessing import MinMaxScaler
 
@@ -408,7 +408,7 @@ def plot_outlier_detection(
     x_lim_min, x_lim_max, x_delta = get_lim_delta(df_floats.iloc[:, 0])
     y_lim_min, y_lim_max, y_delta = get_lim_delta(df_floats.iloc[:, 1])
     # decision function calculates the raw anomaly score for every point
-    zz_ = clf.decision_function(np.c_[xx_.ravel(), yy_.ravel()]) * -1
+    zz_ = clf.decision_function(np.c_[xx_.ravel(), yy_.ravel()]).reshape(xx_.shape) * -1
 
     # undo the scaling so the plot is in the same scale as input data
     if scaler:
@@ -439,9 +439,9 @@ def plot_outlier_detection(
     plt.axis("tight")
     # loc=2 is used for the top left corner
     plt.legend(
-        [a.collections[0], b, c],
+        [a.legend_elements()[0][0], b, c],
         ["learned decision function", "inliers", "outliers"],
-        prop=matplotlib.font_manager.FontProperties(size=20),
+        prop=FontProperties(size=20),
         loc=2,
     )
 
