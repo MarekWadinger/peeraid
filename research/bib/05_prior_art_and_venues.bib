@@ -1,0 +1,506 @@
+% 05_prior_art_and_venues.bib
+% Prior-art hunt (C1-C4) and venue examples. Every DOI checked against Crossref (api.crossref.org/works/<doi>)
+% or arXiv abstract pages on 2026-10-20. NeurIPS/ICML/AISTATS entries use the arXiv DOI (10.48550/arXiv.*),
+% because PMLR/NeurIPS proceedings do not issue DOIs.
+
+% ===================== A. Contamination-factor estimation =====================
+@inproceedings{Perini2022TRADE,
+  author    = {Perini, Lorenzo and Vercruyssen, Vincent and Davis, Jesse},
+  title     = {Transferring the Contamination Factor between Anomaly Detection Domains by Shape Similarity},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2022},
+  volume    = {36},
+  number    = {4},
+  pages     = {4128--4136},
+  doi       = {10.1609/aaai.v36i4.20331},
+  note      = {Closest prior art for C1. Explicitly motivated by fleets of related entities whose contamination factors differ; transfers a known source contamination to an unlabeled target.},
+}
+
+@inproceedings{Perini2023GammaGMM,
+  author    = {Perini, Lorenzo and B{\"u}rkner, Paul-Christian and Klami, Arto},
+  title     = {Estimating the Contamination Factor's Distribution in Unsupervised Anomaly Detection},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {27668--27679},
+  year      = {2023},
+  doi       = {10.48550/arXiv.2210.10487},
+  note      = {Bayesian posterior over the contamination factor of a single unlabeled dataset (mixture over several detectors). Overlaps C3.},
+}
+
+% ===================== B. Fleet / wisdom-of-the-crowd monitoring =====================
+@article{Byttner2011COSMO,
+  author  = {Byttner, Stefan and R{\"o}gnvaldsson, Thorsteinn and Svensson, Magnus},
+  title   = {Consensus Self-Organized Models for Fault Detection ({COSMO})},
+  journal = {Engineering Applications of Artificial Intelligence},
+  year    = {2011},
+  volume  = {24},
+  number  = {5},
+  pages   = {833--839},
+  doi     = {10.1016/j.engappai.2011.03.002},
+}
+
+@article{Rognvaldsson2018SelfMonitoring,
+  author  = {R{\"o}gnvaldsson, Thorsteinn and Nowaczyk, S{\l}awomir and Byttner, Stefan and Prytz, Rune and Svensson, Magnus},
+  title   = {Self-Monitoring for Maintenance of Vehicle Fleets},
+  journal = {Data Mining and Knowledge Discovery},
+  year    = {2018},
+  volume  = {32},
+  number  = {2},
+  pages   = {344--384},
+  doi     = {10.1007/s10618-017-0538-6},
+  note    = {On-board agents send compact models to a back office; leave-one-out, conformal-like z-values against the fleet's most central model; fixed p-value threshold (1e-5), chosen empirically because independence fails.},
+}
+
+@article{Farouq2020ReferenceGroup,
+  author  = {Farouq, Shiraz and Byttner, Stefan and Bouguelia, Mohamed-Rafik and Nord, Natasa and Gadd, Henrik},
+  title   = {Large-Scale Monitoring of Operationally Diverse District Heating Substations: A Reference-Group Based Approach},
+  journal = {Engineering Applications of Artificial Intelligence},
+  year    = {2020},
+  volume  = {90},
+  pages   = {103492},
+  doi     = {10.1016/j.engappai.2020.103492},
+}
+
+@article{Farouq2021Mondrian,
+  author  = {Farouq, Shiraz and Byttner, Stefan and Bouguelia, Mohamed-Rafik and Gadd, Henrik},
+  title   = {Mondrian Conformal Anomaly Detection for Fault Sequence Identification in Heterogeneous Fleets},
+  journal = {Neurocomputing},
+  year    = {2021},
+  volume  = {462},
+  pages   = {591--606},
+  doi     = {10.1016/j.neucom.2021.08.016},
+}
+
+@article{Farouq2022ConformalFleet,
+  author  = {Farouq, Shiraz and Byttner, Stefan and Bouguelia, Mohamed-Rafik and Gadd, Henrik},
+  title   = {A Conformal Anomaly Detection Based Industrial Fleet Monitoring Framework: A Case Study in District Heating},
+  journal = {Expert Systems with Applications},
+  year    = {2022},
+  volume  = {201},
+  pages   = {116864},
+  doi     = {10.1016/j.eswa.2022.116864},
+}
+
+@article{Hendrickx2020FleetFramework,
+  author  = {Hendrickx, Kilian and Meert, Wannes and Mollet, Yves and Gyselinck, Johan and Cornelis, Bram and Gryllias, Konstantinos and Davis, Jesse},
+  title   = {A General Anomaly Detection Framework for Fleet-Based Condition Monitoring of Machines},
+  journal = {Mechanical Systems and Signal Processing},
+  year    = {2020},
+  volume  = {139},
+  pages   = {106585},
+  doi     = {10.1016/j.ymssp.2019.106585},
+}
+
+@article{Michau2021TransferFleet,
+  author  = {Michau, Gabriel and Fink, Olga},
+  title   = {Unsupervised Transfer Learning for Anomaly Detection: Application to Complementary Operating Condition Transfer},
+  journal = {Knowledge-Based Systems},
+  year    = {2021},
+  volume  = {216},
+  pages   = {106816},
+  doi     = {10.1016/j.knosys.2021.106816},
+}
+
+@inproceedings{Vercruyssen2023MultiDomain,
+  author    = {Vercruyssen, Vincent and Perini, Lorenzo and Meert, Wannes and Davis, Jesse},
+  title     = {Multi-domain Active Learning for Semi-supervised Anomaly Detection},
+  booktitle = {Machine Learning and Knowledge Discovery in Databases (ECML PKDD 2022)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  year      = {2023},
+  pages     = {485--501},
+  doi       = {10.1007/978-3-031-26412-2_30},
+}
+
+@article{Calikus2022WisdomContexts,
+  author  = {Calikus, Ece and Nowaczyk, S{\l}awomir and Bouguelia, Mohamed-Rafik and Dikmen, Onur},
+  title   = {Wisdom of the Contexts: Active Ensemble Learning for Contextual Anomaly Detection},
+  journal = {Data Mining and Knowledge Discovery},
+  year    = {2022},
+  volume  = {36},
+  number  = {6},
+  pages   = {2410--2458},
+  doi     = {10.1007/s10618-022-00868-7},
+}
+
+% ===================== C. Hierarchical / population-based =====================
+@article{Dhada2020HierFleet,
+  author  = {Dhada, Maharshi and Girolami, Mark and Parlikad, Ajith Kumar},
+  title   = {Anomaly Detection in a Fleet of Industrial Assets with Hierarchical Statistical Modeling},
+  journal = {Data-Centric Engineering},
+  year    = {2020},
+  volume  = {1},
+  pages   = {e21},
+  doi     = {10.1017/dce.2020.19},
+}
+
+@article{Bull2021PBSHM1,
+  author  = {Bull, L. A. and Gardner, P. A. and Gosliga, J. and Rogers, T. J. and Dervilis, N. and Cross, E. J. and Papatheou, E. and Maguire, A. E. and Campos, C. and Worden, K.},
+  title   = {Foundations of Population-Based {SHM}, Part {I}: Homogeneous Populations and Forms},
+  journal = {Mechanical Systems and Signal Processing},
+  year    = {2021},
+  volume  = {148},
+  pages   = {107141},
+  doi     = {10.1016/j.ymssp.2020.107141},
+}
+
+@article{Bull2023HierMultitask,
+  author  = {Bull, Lawrence A. and Di Francesco, Daniel and Dhada, Maharshi and Steinert, Olof and Lindgren, Tony and Parlikad, Ajith Kumar and Duncan, Andrew B. and Girolami, Mark},
+  title   = {Hierarchical {B}ayesian Modeling for Knowledge Transfer across Engineering Fleets via Multitask Learning},
+  journal = {Computer-Aided Civil and Infrastructure Engineering},
+  year    = {2023},
+  volume  = {38},
+  number  = {7},
+  pages   = {821--848},
+  doi     = {10.1111/mice.12901},
+}
+
+@misc{Smith2024OffshoreHB,
+  author        = {Smith, Simon M. and Hughes, Aidan J. and Dardeno, Tina A. and Bull, Lawrence A. and Dervilis, Nikolaos and Worden, Keith},
+  title         = {Anomaly Detection in Offshore Wind Turbine Structures using Hierarchical {B}ayesian Modelling},
+  year          = {2024},
+  eprint        = {2402.19295},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2402.19295},
+}
+
+% ===================== D. Statistics: empirical null, pi0, FDR =====================
+@article{Benjamini1995FDR,
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  title   = {Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  year    = {1995},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x},
+}
+
+@article{Storey2002Direct,
+  author  = {Storey, John D.},
+  title   = {A Direct Approach to False Discovery Rates},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  year    = {2002},
+  volume  = {64},
+  number  = {3},
+  pages   = {479--498},
+  doi     = {10.1111/1467-9868.00346},
+}
+
+@article{Efron2004EmpiricalNull,
+  author  = {Efron, Bradley},
+  title   = {Large-Scale Simultaneous Hypothesis Testing: The Choice of a Null Hypothesis},
+  journal = {Journal of the American Statistical Association},
+  year    = {2004},
+  volume  = {99},
+  number  = {465},
+  pages   = {96--104},
+  doi     = {10.1198/016214504000000089},
+}
+
+@article{Bates2023ConformalOutliers,
+  author  = {Bates, Stephen and Cand{\`e}s, Emmanuel and Lei, Lihua and Romano, Yaniv and Sesia, Matteo},
+  title   = {Testing for Outliers with Conformal p-Values},
+  journal = {The Annals of Statistics},
+  year    = {2023},
+  volume  = {51},
+  number  = {1},
+  pages   = {149--178},
+  doi     = {10.1214/22-AOS2244},
+}
+
+@article{Marandon2024AdaDetect,
+  author  = {Marandon, Ariane and Lei, Lihua and Mary, David and Roquain, Etienne},
+  title   = {Adaptive Novelty Detection with False Discovery Rate Guarantee},
+  journal = {The Annals of Statistics},
+  year    = {2024},
+  volume  = {52},
+  number  = {1},
+  pages   = {157--183},
+  doi     = {10.1214/23-AOS2338},
+}
+
+@inproceedings{Rebjock2021OnlineFDR,
+  author    = {Rebjock, Quentin and Kurt, Bar{\i}{\c{s}} and Januschowski, Tim and Callot, Laurent},
+  title     = {Online False Discovery Rate Control for Anomaly Detection in Time Series},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS 2021)},
+  year      = {2021},
+  doi       = {10.48550/arXiv.2112.03196},
+}
+
+@misc{Kronert2023FDROnlineAD,
+  author        = {Kr{\"o}nert, Etienne and C{\'e}lisse, Alain and Hattab, Dalila},
+  title         = {{FDR} Control for Online Anomaly Detection},
+  year          = {2023},
+  eprint        = {2312.01969},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2312.01969},
+}
+
+@inproceedings{Hennhofer2024CrossConformalAD,
+  author    = {Hennh{\"o}fer, Oliver and Preisach, Christine},
+  title     = {Leave-One-Out-, Bootstrap- and Cross-Conformal Anomaly Detectors},
+  booktitle = {2024 IEEE International Conference on Knowledge Graph (ICKG)},
+  year      = {2024},
+  pages     = {110--119},
+  doi       = {10.1109/ICKG63256.2024.00022},
+}
+
+@article{Laxhammar2015ICAD,
+  author  = {Laxhammar, Rikard and Falkman, G{\"o}ran},
+  title   = {Inductive Conformal Anomaly Detection for Sequential Detection of Anomalous Sub-Trajectories},
+  journal = {Annals of Mathematics and Artificial Intelligence},
+  year    = {2015},
+  volume  = {74},
+  pages   = {67--94},
+  number  = {1-2},
+  doi     = {10.1007/s10472-013-9381-7},
+  note    = {Online first 2013; issue 2015.},
+}
+
+@article{Xie2013MultiSensor,
+  author  = {Xie, Yao and Siegmund, David},
+  title   = {Sequential Multi-Sensor Change-Point Detection},
+  journal = {The Annals of Statistics},
+  year    = {2013},
+  volume  = {41},
+  number  = {2},
+  pages   = {670--692},
+  doi     = {10.1214/13-AOS1094},
+}
+
+@article{Wang2015ShrinkageMultiStream,
+  author  = {Wang, Yuan and Mei, Yajun},
+  title   = {Large-Scale Multi-Stream Quickest Change Detection via Shrinkage Post-Change Estimation},
+  journal = {IEEE Transactions on Information Theory},
+  year    = {2015},
+  volume  = {61},
+  number  = {12},
+  pages   = {6926--6938},
+  doi     = {10.1109/TIT.2015.2495361},
+}
+
+% ===================== E. Distributed / federated calibration =====================
+@inproceedings{Nouretdinov2016DistributedCAD,
+  author    = {Nouretdinov, Ilia},
+  title     = {Distributed Conformal Anomaly Detection},
+  booktitle = {2016 15th IEEE International Conference on Machine Learning and Applications (ICMLA)},
+  year      = {2016},
+  doi       = {10.1109/ICMLA.2016.0049},
+}
+
+@inproceedings{Lu2023FCP,
+  author    = {Lu, Charles and Yu, Yaodong and Karimireddy, Sai Praneeth and Jordan, Michael and Raskar, Ramesh},
+  title     = {Federated Conformal Predictors for Distributed Uncertainty Quantification},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {22942--22964},
+  year      = {2023},
+  doi       = {10.48550/arXiv.2305.17564},
+}
+
+@inproceedings{Humbert2023OneShotFCP,
+  author    = {Humbert, Pierre and Le Bars, Batiste and Bellet, Aur{\'e}lien and Arlot, Sylvain},
+  title     = {One-Shot Federated Conformal Prediction},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {14153--14177},
+  year      = {2023},
+  doi       = {10.48550/arXiv.2302.06322},
+}
+
+@inproceedings{Kang2024RobFCP,
+  author    = {Kang, Mintong and Lin, Zhen and Sun, Jimeng and Xiao, Cao and Li, Bo},
+  title     = {Certifiably {B}yzantine-Robust Federated Conformal Prediction},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML 2024)},
+  year      = {2024},
+  doi       = {10.48550/arXiv.2406.01960},
+}
+
+@article{Laridi2024FedThreshold,
+  author  = {Laridi, Sofiane and Palmer, Gregory and Tam, Kam-Ming Mark},
+  title   = {Enhanced Federated Anomaly Detection through Autoencoders Using Summary Statistics-Based Thresholding},
+  journal = {Scientific Reports},
+  year    = {2024},
+  volume  = {14},
+  pages   = {26704},
+  doi     = {10.1038/s41598-024-76961-2},
+}
+
+@article{Jenkel2023FedWind,
+  author  = {Jenkel, Lorin and Jonas, Stefan and Meyer, Angela},
+  title   = {Privacy-Preserving Fleet-Wide Learning of Wind Turbine Conditions with Federated Learning},
+  journal = {Energies},
+  year    = {2023},
+  volume  = {16},
+  number  = {17},
+  pages   = {6377},
+  doi     = {10.3390/en16176377},
+}
+
+@misc{Alnegheimish2025M2AD,
+  author        = {Alnegheimish, Sarah and He, Zelin and Reimherr, Matthew and Chandrayan, Akash and Pradhan, Abhinav and D'Angelo, Luca},
+  title         = {{M$^2$AD}: Multi-Sensor Multi-System Anomaly Detection through Global Scoring and Calibrated Thresholding},
+  year          = {2025},
+  eprint        = {2504.15225},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2504.15225},
+  note          = {Accepted at AISTATS 2025 (per arXiv comments).},
+}
+
+@article{Ding2023DistCollabFDI,
+  author  = {Ding, Shuyu and Liang, Dingguo and Chen, Xiaolu and Yang, Ying},
+  title   = {Data-Driven Distributed Collaborative Fault Detection and Isolation for Large-Scale Dynamic Processes in Simultaneous-Fault Cases},
+  journal = {Control Engineering Practice},
+  year    = {2023},
+  volume  = {141},
+  pages   = {105718},
+  doi     = {10.1016/j.conengprac.2023.105718},
+}
+
+% ===================== F. PV peer comparison =====================
+@inproceedings{Zhao2013PVOutlierRules,
+  author    = {Zhao, Ye and Lehman, Brad and Ball, Roy and Mosesian, Jerry and de Palma, Jean-Fran{\c{c}}ois},
+  title     = {Outlier Detection Rules for Fault Detection in Solar Photovoltaic Arrays},
+  booktitle = {2013 Twenty-Eighth Annual IEEE Applied Power Electronics Conference and Exposition (APEC)},
+  year      = {2013},
+  pages     = {2913--2920},
+  doi       = {10.1109/APEC.2013.6520712},
+}
+
+@inproceedings{Iyengar2018SolarClique,
+  author    = {Iyengar, Srinivasan and Lee, Stephen and Sheldon, Daniel and Shenoy, Prashant},
+  title     = {{SolarClique}: Detecting Anomalies in Residential Solar Arrays},
+  booktitle = {Proceedings of the 1st ACM SIGCAS Conference on Computing and Sustainable Societies (COMPASS)},
+  year      = {2018},
+  pages     = {1--10},
+  doi       = {10.1145/3209811.3209860},
+}
+
+@article{Park2020PVFleetClustering,
+  author  = {Park, Sunme and Park, Soyeong and Kim, Myungsun and Hwang, Euiseok},
+  title   = {Clustering-Based Self-Imputation of Unlabeled Fault Data in a Fleet of Photovoltaic Generation Systems},
+  journal = {Energies},
+  year    = {2020},
+  volume  = {13},
+  number  = {3},
+  pages   = {737},
+  doi     = {10.3390/en13030737},
+}
+
+@article{Bolton2002FraudReview,
+  author  = {Bolton, Richard J. and Hand, David J.},
+  title   = {Statistical Fraud Detection: A Review},
+  journal = {Statistical Science},
+  year    = {2002},
+  volume  = {17},
+  number  = {3},
+  pages   = {235--255},
+  doi     = {10.1214/ss/1042727940},
+}
+
+@article{Weston2008PeerGroup,
+  author  = {Weston, David J. and Hand, David J. and Adams, Niall M. and Whitrow, Christopher and Juszczak, Piotr},
+  title   = {Plastic Card Fraud Detection Using Peer Group Analysis},
+  journal = {Advances in Data Analysis and Classification},
+  year    = {2008},
+  volume  = {2},
+  number  = {1},
+  pages   = {45--62},
+  doi     = {10.1007/s11634-008-0021-8},
+}
+
+% ===================== G. Venue exemplars =====================
+@inproceedings{Wadinger2023DynamicLimits,
+  author    = {Wadinger, Marek and Kvasnica, Michal},
+  title     = {Real-Time Outlier Detection with Dynamic Process Limits},
+  booktitle = {2023 24th International Conference on Process Control (PC)},
+  year      = {2023},
+  pages     = {138--143},
+  doi       = {10.1109/PC58330.2023.10217717},
+}
+
+@article{Wadinger2024SCADA,
+  author  = {Wadinger, Marek and Kvasnica, Michal},
+  title   = {Adaptable and Interpretable Framework for Anomaly Detection in {SCADA}-Based Industrial Systems},
+  journal = {Expert Systems with Applications},
+  year    = {2024},
+  volume  = {246},
+  pages   = {123200},
+  doi     = {10.1016/j.eswa.2024.123200},
+}
+
+@article{Yang2022UnsupBNFDD,
+  author  = {Yang, Wei-Ting and Reis, Marco S. and Borodin, Valeria and Juge, Michel and Roussy, Agn{\`e}s},
+  title   = {An Interpretable Unsupervised {B}ayesian Network Model for Fault Detection and Diagnosis},
+  journal = {Control Engineering Practice},
+  year    = {2022},
+  volume  = {127},
+  pages   = {105304},
+  doi     = {10.1016/j.conengprac.2022.105304},
+}
+
+@article{Meneghetti2020ArtificialPancreas,
+  author  = {Meneghetti, Lorenzo and Terzi, Matteo and Del Favero, Simone and Susto, Gian Antonio and Cobelli, Claudio},
+  title   = {Data-Driven Anomaly Recognition for Unsupervised Model-Free Fault Detection in Artificial Pancreas},
+  journal = {IEEE Transactions on Control Systems Technology},
+  year    = {2020},
+  volume  = {28},
+  number  = {1},
+  pages   = {33--47},
+  doi     = {10.1109/TCST.2018.2885963},
+}
+
+@article{Peng2024FleetBattery,
+  author  = {Peng, Xiaomeng and Duan, Shiming and Sankavaram, Chaitanya and Jin, Xiaoning},
+  title   = {Unsupervised Adaptive Fleet Battery Pack Fault Detection with Concept Drift under Evolving Environments},
+  journal = {IEEE Transactions on Automation Science and Engineering},
+  year    = {2024},
+  volume  = {21},
+  number  = {3},
+  pages   = {2276--2288},
+  doi     = {10.1109/TASE.2024.3363002},
+}
+
+@article{Frey2024HybridBatch,
+  author  = {Frey, Christian W.},
+  title   = {Hybrid Unsupervised Learning Strategy for Monitoring Industrial Batch Processes},
+  journal = {IFAC-PapersOnLine},
+  year    = {2024},
+  volume  = {58},
+  number  = {4},
+  pages   = {634--639},
+  doi     = {10.1016/j.ifacol.2024.07.290},
+}
+
+@article{Dion2024AlarmMetric,
+  author  = {Dion, Rapha{\"e}l and Alamir, Mazen and Le Magueresse, Thibaut},
+  title   = {Anticipation, Earliness, Alarm Cardinality: A New Metric for Industrial Time-Series Anomaly Detection},
+  journal = {IFAC-PapersOnLine},
+  year    = {2024},
+  volume  = {58},
+  number  = {4},
+  pages   = {192--197},
+  doi     = {10.1016/j.ifacol.2024.07.216},
+}
+
+@inproceedings{Ren2019MicrosoftTSAD,
+  author    = {Ren, Hansheng and Xu, Bixiong and Wang, Yujing and Yi, Chao and Huang, Congrui and Kou, Xiaoyu and Xing, Tony and Yang, Mao and Tong, Jie and Zhang, Qi},
+  title     = {Time-Series Anomaly Detection Service at {M}icrosoft},
+  booktitle = {Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining},
+  year      = {2019},
+  pages     = {3009--3017},
+  doi       = {10.1145/3292500.3330680},
+}
+
+@inproceedings{Vercruyssen2018WaterAD,
+  author    = {Vercruyssen, Vincent and Meert, Wannes and Verbruggen, Gust and Maes, Koen and B{\"a}umer, Ruben and Davis, Jesse},
+  title     = {Semi-Supervised Anomaly Detection with an Application to Water Analytics},
+  booktitle = {2018 IEEE International Conference on Data Mining (ICDM)},
+  year      = {2018},
+  pages     = {527--536},
+  doi       = {10.1109/ICDM.2018.00068},
+}

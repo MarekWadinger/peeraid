@@ -1,0 +1,464 @@
+% 01_contamination_thresholds.bib -- contamination estimation, thresholding,
+% unsupervised model selection, conformal/FDR AD, contaminated training.
+% All entries verified 2026-10-20 via Crossref / proceedings / arXiv / Zenodo.
+% Entries without a publisher DOI (PMLR, NeurIPS 2021, JMLR, ICLR, TMLR) carry
+% the arXiv DOI where one exists, else a url + note.
+
+% ---------------- A. Contamination estimation & transfer ----------------
+@inproceedings{perini2023estimating,
+  author    = {Perini, Lorenzo and B{\"u}rkner, Paul-Christian and Klami, Arto},
+  title     = {Estimating the Contamination Factor's Distribution in Unsupervised Anomaly Detection},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {27668--27679},
+  publisher = {PMLR},
+  year      = {2023},
+  url       = {https://proceedings.mlr.press/v202/perini23a.html},
+  doi       = {10.48550/arXiv.2210.10487},
+}
+
+@inproceedings{perini2022transferring,
+  author    = {Perini, Lorenzo and Vercruyssen, Vincent and Davis, Jesse},
+  title     = {Transferring the Contamination Factor between Anomaly Detection Domains by Shape Similarity},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {36},
+  number    = {4},
+  pages     = {4128--4136},
+  year      = {2022},
+  doi       = {10.1609/aaai.v36i4.20331},
+}
+
+@inproceedings{perini2020class,
+  author    = {Perini, Lorenzo and Vercruyssen, Vincent and Davis, Jesse},
+  title     = {Class Prior Estimation in Active Positive and Unlabeled Learning},
+  booktitle = {Proceedings of the Twenty-Ninth International Joint Conference on Artificial Intelligence ({IJCAI})},
+  pages     = {2915--2921},
+  year      = {2020},
+  doi       = {10.24963/ijcai.2020/403},
+}
+
+@inproceedings{perini2020quantifying,
+  author    = {Perini, Lorenzo and Vercruyssen, Vincent and Davis, Jesse},
+  title     = {Quantifying the Confidence of Anomaly Detectors in Their Example-Wise Predictions},
+  booktitle = {Machine Learning and Knowledge Discovery in Databases ({ECML PKDD} 2020)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {227--243},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-67664-3_14},
+}
+
+@inproceedings{perini2023rejection,
+  author    = {Perini, Lorenzo and Davis, Jesse},
+  title     = {Unsupervised Anomaly Detection with Rejection},
+  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},
+  pages     = {69673--69691},
+  year      = {2023},
+  doi       = {10.52202/075280-3052},
+}
+
+@article{duplessis2017class,
+  author  = {du Plessis, Marthinus Christoffel and Niu, Gang and Sugiyama, Masashi},
+  title   = {Class-prior estimation for learning from positive and unlabeled data},
+  journal = {Machine Learning},
+  year    = {2017},
+  volume  = {106},
+  number  = {4},
+  pages   = {463--492},
+  doi     = {10.1007/s10994-016-5604-6},
+}
+
+@article{storey2002direct,
+  author  = {Storey, John D.},
+  title   = {A Direct Approach to False Discovery Rates},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  year    = {2002},
+  volume  = {64},
+  number  = {3},
+  pages   = {479--498},
+  doi     = {10.1111/1467-9868.00346},
+}
+
+@article{efron2004large,
+  author  = {Efron, Bradley},
+  title   = {Large-Scale Simultaneous Hypothesis Testing: The Choice of a Null Hypothesis},
+  journal = {Journal of the American Statistical Association},
+  year    = {2004},
+  volume  = {99},
+  number  = {465},
+  pages   = {96--104},
+  doi     = {10.1198/016214504000000089},
+}
+
+@misc{masakuna2024impact,
+  author        = {Masakuna, Jordan F. and Kanda Nkashama, DJeff and Soltani, Arian and Frappier, Marc and Tardif, Pierre-Martin and Kabanza, Froduald},
+  title         = {Impact of Inaccurate Contamination Ratio on Robust Unsupervised Anomaly Detection},
+  year          = {2024},
+  eprint        = {2408.07718},
+  archivePrefix = {arXiv},
+  note          = {Extended abstract, Black in AI Workshop at NeurIPS 2024},
+  doi           = {10.48550/arXiv.2408.07718},
+}
+
+@inproceedings{patra2025evidence,
+  author        = {Patra, Sukanya and Ben Taieb, Souhaib},
+  title         = {An Evidence-Based Post-Hoc Adjustment Framework for Anomaly Detection Under Data Contamination},
+  booktitle     = {Advances in Neural Information Processing Systems 38 ({NeurIPS} 2025)},
+  year          = {2025},
+  eprint        = {2510.21296},
+  archivePrefix = {arXiv},
+  note          = {Accepted at NeurIPS 2025; proceedings DOI not yet checked},
+  doi           = {10.48550/arXiv.2510.21296},
+}
+
+% ---------------- B. Unsupervised model selection / HPO / evaluation ----------------
+@inproceedings{zhao2021automatic,
+  author    = {Zhao, Yue and Rossi, Ryan and Akoglu, Leman},
+  title     = {Automatic Unsupervised Outlier Model Selection},
+  booktitle = {Advances in Neural Information Processing Systems 34 ({NeurIPS} 2021)},
+  pages     = {4489--4502},
+  publisher = {Curran Associates, Inc.},
+  year      = {2021},
+  url       = {https://proceedings.neurips.cc/paper/2021/hash/23c894276a2c5a16470e6a31f4618d73-Abstract.html},
+  note      = {No publisher DOI; preprint arXiv:2009.10606},
+  doi       = {10.48550/arXiv.2009.10606},
+}
+
+@inproceedings{zhao2022toward,
+  author    = {Zhao, Yue and Zhang, Sean and Akoglu, Leman},
+  title     = {Toward Unsupervised Outlier Model Selection},
+  booktitle = {2022 IEEE International Conference on Data Mining ({ICDM})},
+  pages     = {773--782},
+  year      = {2022},
+  doi       = {10.1109/ICDM54844.2022.00088},
+}
+
+@article{ma2023need,
+  author  = {Ma, Martin Q. and Zhao, Yue and Zhang, Xiaorong and Akoglu, Leman},
+  title   = {The Need for Unsupervised Outlier Model Selection: A Review and Evaluation of Internal Evaluation Strategies},
+  journal = {ACM SIGKDD Explorations Newsletter},
+  year    = {2023},
+  volume  = {25},
+  number  = {1},
+  pages   = {19--35},
+  doi     = {10.1145/3606274.3606277},
+}
+
+@inproceedings{zhao2024hpod,
+  author    = {Zhao, Yue and Akoglu, Leman},
+  title     = {{HPOD}: Hyperparameter Optimization for Unsupervised Outlier Detection},
+  booktitle = {Proceedings of the Third International Conference on Automated Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {256},
+  pages     = {2/1--24},
+  publisher = {PMLR},
+  year      = {2024},
+  url       = {https://proceedings.mlr.press/v256/zhao24a.html},
+  doi       = {10.48550/arXiv.2208.11727},
+}
+
+@inproceedings{ding2022hyperparameter,
+  author    = {Ding, Xueying and Zhao, Lingxiao and Akoglu, Leman},
+  title     = {Hyperparameter Sensitivity in Deep Outlier Detection: Analysis and a Scalable Hyper-Ensemble Solution},
+  booktitle = {Advances in Neural Information Processing Systems 35 ({NeurIPS} 2022)},
+  pages     = {9603--9616},
+  year      = {2022},
+  doi       = {10.52202/068431-0698},
+}
+
+@inproceedings{ding2024fast,
+  author    = {Ding, Xueying and Zhao, Yue and Akoglu, Leman},
+  title     = {Fast Unsupervised Deep Outlier Model Selection with Hypernetworks},
+  booktitle = {Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining},
+  pages     = {585--596},
+  year      = {2024},
+  doi       = {10.1145/3637528.3672003},
+}
+
+@inproceedings{goswami2023unsupervised,
+  author        = {Goswami, Mononito and Challu, Cristian and Callot, Laurent and Minorics, Lenon and Kan, Andrey},
+  title         = {Unsupervised Model Selection for Time-series Anomaly Detection},
+  booktitle     = {International Conference on Learning Representations ({ICLR})},
+  year          = {2023},
+  url           = {https://openreview.net/forum?id=gOZ_pKANaPW},
+  eprint        = {2210.01078},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2210.01078},
+}
+
+@misc{goix2016evaluate,
+  author        = {Goix, Nicolas},
+  title         = {How to Evaluate the Quality of Unsupervised Anomaly Detection Algorithms?},
+  year          = {2016},
+  eprint        = {1607.01152},
+  archivePrefix = {arXiv},
+  note          = {ICML 2016 Anomaly Detection Workshop},
+  doi           = {10.48550/arXiv.1607.01152},
+}
+
+@article{clemencon2018mass,
+  author  = {Cl{\'e}men{\c{c}}on, Stephan and Thomas, Albert},
+  title   = {Mass volume curves and anomaly ranking},
+  journal = {Electronic Journal of Statistics},
+  year    = {2018},
+  volume  = {12},
+  number  = {2},
+  pages   = {2806--2872},
+  doi     = {10.1214/18-EJS1474},
+}
+
+@article{marques2020internal,
+  author  = {Marques, Henrique O. and Campello, Ricardo J. G. B. and Sander, J{\"o}rg and Zimek, Arthur},
+  title   = {Internal Evaluation of Unsupervised Outlier Detection},
+  journal = {ACM Transactions on Knowledge Discovery from Data},
+  year    = {2020},
+  volume  = {14},
+  number  = {4},
+  pages   = {1--42},
+  doi     = {10.1145/3394053},
+}
+
+@article{campos2016evaluation,
+  author  = {Campos, Guilherme O. and Zimek, Arthur and Sander, J{\"o}rg and Campello, Ricardo J. G. B. and Micenkov{\'a}, Barbora and Schubert, Erich and Assent, Ira and Houle, Michael E.},
+  title   = {On the evaluation of unsupervised outlier detection: measures, datasets, and an empirical study},
+  journal = {Data Mining and Knowledge Discovery},
+  year    = {2016},
+  volume  = {30},
+  number  = {4},
+  pages   = {891--927},
+  doi     = {10.1007/s10618-015-0444-8},
+}
+
+@inproceedings{han2022adbench,
+  author    = {Han, Songqiao and Hu, Xiyang and Huang, Hailiang and Jiang, Minqi and Zhao, Yue},
+  title     = {{ADBench}: Anomaly Detection Benchmark},
+  booktitle = {Advances in Neural Information Processing Systems 35 ({NeurIPS} 2022)},
+  pages     = {32142--32159},
+  year      = {2022},
+  doi       = {10.52202/068431-2329},
+}
+
+@inproceedings{fourure2021anomaly,
+  author    = {Fourure, Damien and Javaid, Muhammad Usama and Posocco, Nicolas and Tihon, Simon},
+  title     = {Anomaly Detection: How to Artificially Increase Your F1-Score with a Biased Evaluation Protocol},
+  booktitle = {Machine Learning and Knowledge Discovery in Databases. Applied Data Science Track ({ECML PKDD} 2021)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {3--18},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-86514-6_1},
+}
+
+@article{zhao2019pyod,
+  author        = {Zhao, Yue and Nasrullah, Zain and Li, Zheng},
+  title         = {{PyOD}: A Python Toolbox for Scalable Outlier Detection},
+  journal       = {Journal of Machine Learning Research},
+  year          = {2019},
+  volume        = {20},
+  number        = {96},
+  pages         = {1--7},
+  url           = {https://www.jmlr.org/papers/v20/19-011.html},
+  eprint        = {1901.01588},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.1901.01588},
+}
+
+% ---------------- C. Thresholding outlier scores ----------------
+@inproceedings{siffer2017anomaly,
+  author    = {Siffer, Alban and Fouque, Pierre-Alain and Termier, Alexandre and Largouet, Christine},
+  title     = {Anomaly Detection in Streams with Extreme Value Theory},
+  booktitle = {Proceedings of the 23rd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  pages     = {1067--1075},
+  year      = {2017},
+  doi       = {10.1145/3097983.3098144},
+}
+
+@inproceedings{hundman2018detecting,
+  author    = {Hundman, Kyle and Constantinou, Valentino and Laporte, Christopher and Colwell, Ian and Soderstrom, Tom},
+  title     = {Detecting Spacecraft Anomalies Using {LSTMs} and Nonparametric Dynamic Thresholding},
+  booktitle = {Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining},
+  pages     = {387--395},
+  year      = {2018},
+  doi       = {10.1145/3219819.3219845},
+}
+
+@inproceedings{kriegel2011interpreting,
+  author    = {Kriegel, Hans-Peter and Kr{\"o}ger, Peer and Schubert, Erich and Zimek, Arthur},
+  title     = {Interpreting and Unifying Outlier Scores},
+  booktitle = {Proceedings of the 2011 SIAM International Conference on Data Mining},
+  pages     = {13--24},
+  year      = {2011},
+  doi       = {10.1137/1.9781611972818.2},
+}
+
+@article{leys2013detecting,
+  author  = {Leys, Christophe and Ley, Christophe and Klein, Olivier and Bernard, Philippe and Licata, Laurent},
+  title   = {Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median},
+  journal = {Journal of Experimental Social Psychology},
+  year    = {2013},
+  volume  = {49},
+  number  = {4},
+  pages   = {764--766},
+  doi     = {10.1016/j.jesp.2013.03.013},
+}
+
+@software{kulik2022pythresh,
+  author    = {Kulik, Daniel and Schmidl, Sebastian},
+  title     = {{PyThresh}: A Python Toolbox for Outlier Detection Thresholding},
+  publisher = {Zenodo},
+  year      = {2022},
+  note      = {Concept DOI; latest version v1.1.1 (2026), DOI 10.5281/zenodo.20561519},
+  url       = {https://github.com/KulikDM/pythresh},
+  doi       = {10.5281/zenodo.7893085},
+}
+
+% ---------------- D. Conformal AD & FDR ----------------
+@article{laxhammar2015inductive,
+  author  = {Laxhammar, Rikard and Falkman, G{\"o}ran},
+  title   = {Inductive conformal anomaly detection for sequential detection of anomalous sub-trajectories},
+  journal = {Annals of Mathematics and Artificial Intelligence},
+  year    = {2015},
+  volume  = {74},
+  number  = {1--2},
+  pages   = {67--94},
+  doi     = {10.1007/s10472-013-9381-7},
+}
+
+@article{bates2023testing,
+  author  = {Bates, Stephen and Cand{\`e}s, Emmanuel and Lei, Lihua and Romano, Yaniv and Sesia, Matteo},
+  title   = {Testing for outliers with conformal p-values},
+  journal = {The Annals of Statistics},
+  year    = {2023},
+  volume  = {51},
+  number  = {1},
+  pages   = {149--178},
+  doi     = {10.1214/22-AOS2244},
+}
+
+@article{marandon2024adaptive,
+  author  = {Marandon, Ariane and Lei, Lihua and Mary, David and Roquain, Etienne},
+  title   = {Adaptive novelty detection with false discovery rate guarantee},
+  journal = {The Annals of Statistics},
+  year    = {2024},
+  volume  = {52},
+  number  = {1},
+  pages   = {157--183},
+  doi     = {10.1214/23-AOS2338},
+}
+
+@inproceedings{bashari2023derandomized,
+  author    = {Bashari, Meshi and Epstein, Amir and Romano, Yaniv and Sesia, Matteo},
+  title     = {Derandomized novelty detection with {FDR} control via conformal e-values},
+  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},
+  pages     = {65585--65596},
+  year      = {2023},
+  doi       = {10.52202/075280-2862},
+}
+
+@article{benjamini1995controlling,
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  title   = {Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  year    = {1995},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x},
+}
+
+@inproceedings{rebjock2021online,
+  author    = {Rebjock, Quentin and Kurt, Baris and Januschowski, Tim and Callot, Laurent},
+  title     = {Online false discovery rate control for anomaly detection in time series},
+  booktitle = {Advances in Neural Information Processing Systems 34 ({NeurIPS} 2021)},
+  pages     = {26487--26498},
+  publisher = {Curran Associates, Inc.},
+  year      = {2021},
+  url       = {https://proceedings.neurips.cc/paper/2021/hash/def130d0b67eb38b7a8f4e7121ed432c-Abstract.html},
+  note      = {No DOI assigned (NeurIPS 2021 proceedings)},
+}
+
+@article{stoepker2024anomaly,
+  author  = {Stoepker, Ivo V. and Castro, Rui M. and Arias-Castro, Ery and van den Heuvel, Edwin},
+  title   = {Anomaly Detection for a Large Number of Streams: A Permutation-Based Higher Criticism Approach},
+  journal = {Journal of the American Statistical Association},
+  year    = {2024},
+  volume  = {119},
+  number  = {545},
+  pages   = {461--474},
+  doi     = {10.1080/01621459.2022.2126361},
+}
+
+% ---------------- E. Training with contaminated data ----------------
+@inproceedings{qiu2022latent,
+  author    = {Qiu, Chen and Li, Aodong and Kloft, Marius and Rudolph, Maja and Mandt, Stephan},
+  title     = {Latent Outlier Exposure for Anomaly Detection with Contaminated Data},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {162},
+  pages     = {18153--18167},
+  publisher = {PMLR},
+  year      = {2022},
+  url       = {https://proceedings.mlr.press/v162/qiu22b.html},
+  doi       = {10.48550/arXiv.2202.08088},
+}
+
+@article{yoon2022self,
+  author        = {Yoon, Jinsung and Sohn, Kihyuk and Li, Chun-Liang and Arik, Sercan {\"O}. and Lee, Chen-Yu and Pfister, Tomas},
+  title         = {Self-supervise, Refine, Repeat: Improving Unsupervised Anomaly Detection},
+  journal       = {Transactions on Machine Learning Research},
+  year          = {2022},
+  eprint        = {2106.06115},
+  archivePrefix = {arXiv},
+  doi           = {10.48550/arXiv.2106.06115},
+}
+
+@inproceedings{zhou2017anomaly,
+  author    = {Zhou, Chong and Paffenroth, Randy C.},
+  title     = {Anomaly Detection with Robust Deep Autoencoders},
+  booktitle = {Proceedings of the 23rd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  pages     = {665--674},
+  year      = {2017},
+  doi       = {10.1145/3097983.3098052},
+}
+
+@article{ulmer2024generic,
+  author  = {Ulmer, Markus and Zgraggen, Jannik and Goren Huber, Lilach},
+  title   = {Generic Machine Learning Framework for Fully-Unsupervised Anomaly Detection with Contaminated Data},
+  journal = {International Journal of Prognostics and Health Management},
+  year    = {2024},
+  volume  = {15},
+  number  = {1},
+  doi     = {10.36001/ijphm.2024.v15i1.3589},
+}
+
+% ---------------- F. Fleet / multi-entity ----------------
+@article{hendrickx2020general,
+  author  = {Hendrickx, Kilian and Meert, Wannes and Mollet, Yves and Gyselinck, Johan and Cornelis, Bram and Gryllias, Konstantinos and Davis, Jesse},
+  title   = {A general anomaly detection framework for fleet-based condition monitoring of machines},
+  journal = {Mechanical Systems and Signal Processing},
+  year    = {2020},
+  volume  = {139},
+  pages   = {106585},
+  doi     = {10.1016/j.ymssp.2019.106585},
+}
+
+@inproceedings{vercruyssen2018semi,
+  author    = {Vercruyssen, Vincent and Meert, Wannes and Verbruggen, Gust and Maes, Koen and B{\"a}umer, Ruben and Davis, Jesse},
+  title     = {Semi-Supervised Anomaly Detection with an Application to Water Analytics},
+  booktitle = {2018 IEEE International Conference on Data Mining ({ICDM})},
+  pages     = {527--536},
+  year      = {2018},
+  doi       = {10.1109/ICDM.2018.00068},
+}
+
+@inproceedings{vercruyssen2020transfer,
+  author    = {Vercruyssen, Vincent and Meert, Wannes and Davis, Jesse},
+  title     = {Transfer Learning for Anomaly Detection through Localized and Unsupervised Instance Selection},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {34},
+  number    = {04},
+  pages     = {6054--6061},
+  year      = {2020},
+  doi       = {10.1609/aaai.v34i04.6068},
+}
