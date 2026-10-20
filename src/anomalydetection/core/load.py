@@ -10,6 +10,8 @@ from typing import Any
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, NonNegativeFloat, TypeAdapter, model_validator
 
+from anomalydetection._validation import ExistingFile, validated
+
 
 class EnergyReading(BaseModel):
     """Daily energy of one entity (inverter, string or module)."""
@@ -44,7 +46,8 @@ class SolarEdgeRecord(BaseModel):
 _RECORDS = TypeAdapter(list[SolarEdgeRecord])
 
 
-def get_se_as_df(filename):
+@validated
+def get_se_as_df(filename: ExistingFile):
     """
 
     :param filename:

@@ -10,6 +10,7 @@ import json
 import pytz
 import requests
 
+from anomalydetection._validation import validated
 from anomalydetection.settings import Settings
 
 # ku ktoremu casu nacitat denne data (v lokalnej casovej zone)
@@ -18,7 +19,8 @@ FIRST_DATE = datetime.date(year=2021, month=6, day=17)
 TODAY_DATE = datetime.date.today()
 
 
-def combine_date_time(date, time):
+@validated
+def combine_date_time(date: datetime.date, time: datetime.time):
     """
     Combine date and time into single element.
 
@@ -29,7 +31,8 @@ def combine_date_time(date, time):
     return datetime.datetime.combine(date, time)
 
 
-def to_utc(dt):
+@validated
+def to_utc(dt: datetime.datetime):
     """
     Convert timezone to utc.
 
@@ -39,6 +42,7 @@ def to_utc(dt):
     return dt.astimezone(pytz.utc)
 
 
+@validated
 def get_se_daily(url: str | None = None):
     """
     Get daily data from API.

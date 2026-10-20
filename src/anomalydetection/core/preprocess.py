@@ -5,12 +5,15 @@ Copyright (c) 2021 Marek Wadinger
 
 import numpy as np
 import pandas as pd
+from pydantic import PositiveInt
 from sklearn.model_selection import train_test_split as tt_split
 
+from anomalydetection._validation import Fraction, OpenFraction, validated
 from anomalydetection.core.util import get_idx_regex
 
 
-def list_na_columns(df: pd.DataFrame, max_na_fraction: float = 0.1) -> np.ndarray:
+@validated
+def list_na_columns(df: pd.DataFrame, max_na_fraction: Fraction = 0.1) -> np.ndarray:
     """List invalid columns due to number of NAs over given threshold.
 
     Parameters
@@ -32,7 +35,8 @@ def list_na_columns(df: pd.DataFrame, max_na_fraction: float = 0.1) -> np.ndarra
     return sum_na_cols[sum_na_cols / df.shape[0] > max_na_fraction].index.values
 
 
-def dropna_columns(df: pd.DataFrame, max_na_fraction: float = 0.1) -> pd.DataFrame:
+@validated
+def dropna_columns(df: pd.DataFrame, max_na_fraction: Fraction = 0.1) -> pd.DataFrame:
     """Drop invalid columns due to number of NAs over given threshold.
 
     Parameters
@@ -51,7 +55,8 @@ def dropna_columns(df: pd.DataFrame, max_na_fraction: float = 0.1) -> pd.DataFra
     return df.drop(columns=cols_to_drop)
 
 
-def drop_missing(df: pd.DataFrame, max_na_fraction: float = 0.1) -> pd.DataFrame:
+@validated
+def drop_missing(df: pd.DataFrame, max_na_fraction: Fraction = 0.1) -> pd.DataFrame:
     """Drop invalid columns given max number of NAs allowed and rows with NAs.
 
     Parameters
@@ -71,7 +76,8 @@ def drop_missing(df: pd.DataFrame, max_na_fraction: float = 0.1) -> pd.DataFrame
     return df.dropna()
 
 
-def filter_cols_by_level(df: pd.DataFrame, level: int) -> pd.DataFrame:
+@validated
+def filter_cols_by_level(df: pd.DataFrame, level: PositiveInt) -> pd.DataFrame:
     """Return df with set of columns with nesting defined by level.
 
     Parameters
@@ -89,6 +95,7 @@ def filter_cols_by_level(df: pd.DataFrame, level: int) -> pd.DataFrame:
     return df.loc[:, df.columns.str.contains(get_idx_regex(level) + "$")]
 
 
+@validated
 def filter_cols_by_name(df: pd.DataFrame, name: str) -> pd.DataFrame:
     """Return df with columns containing name.
 
@@ -109,6 +116,7 @@ def filter_cols_by_name(df: pd.DataFrame, name: str) -> pd.DataFrame:
     return df.loc[:, df.columns.str.contains(name)]
 
 
+@validated
 def drop_faulty_telemetry(df: pd.DataFrame):
     """Drop outages which might result in great negative impact on performance.
     Outage is specified as deviation between measured value on Inverter and
@@ -138,9 +146,10 @@ def drop_faulty_telemetry(df: pd.DataFrame):
     return df
 
 
+@validated
 def train_test_split(
     df: pd.DataFrame,
-    train_size: float = 0.8,
+    train_size: OpenFraction = 0.8,
     random_state_num: int = 42,
     shuffle: bool = True,
 ):

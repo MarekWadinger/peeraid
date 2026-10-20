@@ -12,10 +12,14 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from matplotlib import pyplot as plt
 from matplotlib.font_manager import FontProperties
+from pydantic import PositiveInt
 from scipy import stats
 from sklearn.preprocessing import MinMaxScaler
 
+from anomalydetection._validation import validated
 
+
+@validated
 def get_plot_anomaly(df_outliers, df_scores_scaled, df_sma_scores):
     """
 
@@ -88,6 +92,7 @@ def get_plot_anomaly(df_outliers, df_scores_scaled, df_sma_scores):
         fig.show()
 
 
+@validated
 def update_layout(fig, title: str | None = None):
     """
     Figure layout defaults.
@@ -149,6 +154,7 @@ def update_layout(fig, title: str | None = None):
     )
 
 
+@validated
 def get_lim_delta(ser_floats: pd.Series | pd.DataFrame) -> tuple:
     """
     Specifies interval over which the np.linspace will be created
@@ -162,11 +168,12 @@ def get_lim_delta(ser_floats: pd.Series | pd.DataFrame) -> tuple:
     return x_lim_min, x_lim_max, x_delta
 
 
+@validated
 def make_linspace(
     x_lim_min: np.ndarray | int | float,
     x_lim_max: np.ndarray | int | float,
     x_delta: np.ndarray | int | float,
-    num: int = 50,
+    num: PositiveInt = 50,
 ):
     """
     Return evenly spaced numbers over a specified interval.
@@ -183,7 +190,8 @@ def make_linspace(
     return np.linspace(x_lim_min - x_delta, x_lim_max + x_delta, num)
 
 
-def build_meshgrid(df_floats: pd.DataFrame, num: int = 100):
+@validated
+def build_meshgrid(df_floats: pd.DataFrame, num: PositiveInt = 100):
     """
     Return coordinate matrices of compatible size with DataFrame.
     :param pd.DataFrame df_floats:
@@ -197,6 +205,7 @@ def build_meshgrid(df_floats: pd.DataFrame, num: int = 100):
     return np.meshgrid(*make_linspace(*lims, num).T)
 
 
+@validated
 def plot_outlier_detection_plotly(
     df_floats: pd.DataFrame,
     y_pred: np.ndarray,
@@ -363,6 +372,7 @@ def plot_outlier_detection_plotly(
     # plotly.offline.plot(fig)
 
 
+@validated
 def plot_outlier_detection(
     df_floats: pd.DataFrame,
     y_labels: np.ndarray,

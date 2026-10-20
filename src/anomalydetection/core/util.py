@@ -3,8 +3,13 @@
 Copyright (c) 2021 Marek Wadinger
 """
 
+from pydantic import PositiveInt
 
-def get_idx_regex(level: int):
+from anomalydetection._validation import validated
+
+
+@validated
+def get_idx_regex(level: PositiveInt):
     """Return nesting level of entity as regular expression defined as numbers
     separated by punctuation mark.
 
