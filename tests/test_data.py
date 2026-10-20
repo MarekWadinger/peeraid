@@ -5,7 +5,7 @@ from anomalydetection.anomaly_detection import (
     train_test_split,
 )
 
-df = json_to_df("src/anomalydetection/se_daily.json")
+df = json_to_df("data/se_daily.json")
 
 df_train, df_test = train_test_split(df)
 
@@ -40,3 +40,8 @@ def test_correct_shape_outliers():
 
 def test_correct_shape_scores():
     assert set(df_scores.columns) == set(df_train.columns.get_level_values(1))
+
+
+def test_outlier_count_matches_published_stack():
+    # 168 = count from the original 2023 stack (pandas 2.1, pyod 1.1); guards results across dep bumps
+    assert int(df_outliers.sum().sum()) == 168
