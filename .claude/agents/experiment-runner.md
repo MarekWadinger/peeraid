@@ -19,8 +19,9 @@ You produce the evidence for the paper. A number without its config, seed, and c
 
 ## Experiment grid (core)
 
-- **Operator prior `c0`**: log-spaced over ≥ 3 orders of magnitude, including deliberately wrong values.
-  This is the main robustness claim.
+- **Estimator knobs**: band width `k`, robust versus mean `σ̄`, clip bounds. In the current code `c0` never
+  reaches `ĉ_i` (PyOD scores don't depend on contamination), so sweeping `c0` proves nothing. Sweep it
+  only for a variant that feeds the operator prior into `ĉ_i` (e.g. shrinkage toward `c0`).
 - **Fleet**: share of faulty agents (0 → 30 %), fleet size N, heterogeneity across agents, fleet-wide events.
 - **Data**: the SolarEdge case study (`data/`) plus public multi-unit datasets from
   `research/literature/04_pv_assets_datasets.md`, plus a synthetic fleet with injected faults (abrupt,
