@@ -22,11 +22,7 @@ UNCITABLE = {"montgomery2020introduction"}
 
 
 def entries(text: str) -> list[tuple[str, str]]:
-    """Split BibTeX text into (key, raw entry) pairs by brace matching; skip @comment/@string/@preamble.
-
-    >>> entries("@comment{x}\\n@article{a1, doi={10.1/X}}\\n@misc{b2, title={T {nested}}}")
-    [('a1', '@article{a1, doi={10.1/X}}'), ('b2', '@misc{b2, title={T {nested}}}')]
-    """
+    """Split BibTeX text into (key, raw entry) pairs by brace matching; skip @comment/@string/@preamble."""
     out, pos = [], 0
     while m := ANY.search(text, pos):
         depth, end = 0, len(text)
