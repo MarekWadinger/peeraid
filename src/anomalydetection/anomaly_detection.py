@@ -60,7 +60,7 @@ def get_yield(
             "in a future version. \nUse level_subset of subset instead."
         )
 
-        warn(text, FutureWarning, stacklevel=2)
+        warn(text, FutureWarning, stacklevel=3)  # get_yield is only called via json_to_df
     elif level_set:
         df_sets = filter_cols_by_level(df, level_set)
     else:
