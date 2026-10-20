@@ -197,3 +197,6 @@ safety-report.json
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Experiment runs: commit config/meta/result JSON, keep bulky outputs out of git
+results/**/artifacts/
