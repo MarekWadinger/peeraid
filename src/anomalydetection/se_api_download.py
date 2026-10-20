@@ -45,7 +45,9 @@ def get_se_daily(url: str | None = None):
     :param url: telemetry endpoint incl. access token; defaults to the SE_API_URL env var (see .env.example).
     :return:
     """
-    url = url or os.environ["SE_API_URL"]
+    url = url or os.environ.get("SE_API_URL")
+    if not url:
+        raise RuntimeError("SE_API_URL is not set: copy .env.example to .env, fill it in and export it.")
     daterange = [FIRST_DATE + datetime.timedelta(days=x) for x in range(0, (TODAY_DATE - FIRST_DATE).days)]
     results = []
     for d in daterange:
