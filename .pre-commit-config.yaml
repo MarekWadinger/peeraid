@@ -127,6 +127,17 @@ repos:
       - id: doc-check-mermaid # broken mermaid syntax (needs mmdc, else skipped)
         language_version: python3.13
   # ---------------------------------------------------------------------------
+  # Research bibliography: one entry per paper, references.bib in sync, keys resolve
+  # ---------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: research-bib
+        name: research bibliography check
+        entry: uv run python scripts/check_research_bib.py
+        language: system
+        files: ^research/.*\.(bib|md)$
+        pass_filenames: false
+  # ---------------------------------------------------------------------------
   # Commit message
   # ---------------------------------------------------------------------------
   - repo: https://github.com/commitizen-tools/commitizen
