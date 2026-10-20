@@ -11,8 +11,10 @@ from warnings import warn
 import numpy as np
 import pandas as pd
 import plotly.express as px
+from pydantic import PositiveFloat, PositiveInt
 from sklearn.preprocessing import MinMaxScaler
 
+from anomalydetection._validation import Fraction, NonNegative, OpenFraction, ScaleOption, validated
 from anomalydetection.core.load import get_se_as_df
 from anomalydetection.core.model import evaluate_model, train_model
 from anomalydetection.core.plot import get_plot_anomaly
@@ -25,11 +27,12 @@ from anomalydetection.core.preprocess import (
 from anomalydetection.core.reporting import report_anomaly
 
 
+@validated
 def get_yield(
     df: pd.DataFrame,
     name_set: str | None = None,
-    level_set: int = 3,
-    weight_yields: float = 10,
+    level_set: PositiveInt = 3,
+    weight_yields: PositiveFloat = 10,
 ) -> pd.DataFrame:
     """Return product of row-wise division.
 
@@ -90,12 +93,13 @@ def get_yield(
     return df
 
 
+@validated
 def json_to_df(
     data: pd.DataFrame | str | None = None,
-    max_na_fraction: float = 0.1,
+    max_na_fraction: Fraction = 0.1,
     name_set: str | None = None,
-    level_set: int = 3,
-    weight_yields: float = 10,
+    level_set: PositiveInt = 3,
+    weight_yields: PositiveFloat = 10,
 ) -> pd.DataFrame:
     """Return dfs containing modules and yields.
 
@@ -168,7 +172,8 @@ def json_to_df(
     return df
 
 
-def list_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: float | int = 10) -> list:
+@validated
+def list_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: NonNegative = 10) -> list:
     """
 
     :param df_outliers:
@@ -186,7 +191,8 @@ def list_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: float | int = 
     return most_anomalous
 
 
-def get_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: int = 10) -> dict:
+@validated
+def get_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: NonNegative = 10) -> dict:
     """
 
     :param df_outliers:
@@ -202,7 +208,8 @@ def get_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: int = 10) -> di
     return most_anomalous
 
 
-def get_most_anomalous_days(df_scores: pd.DataFrame, min_cum_score: int = 30) -> dict:
+@validated
+def get_most_anomalous_days(df_scores: pd.DataFrame, min_cum_score: NonNegative = 30) -> dict:
     """
 
     :param df_scores:
@@ -219,9 +226,10 @@ def get_most_anomalous_days(df_scores: pd.DataFrame, min_cum_score: int = 30) ->
     return most_anomalous
 
 
+@validated
 def get_sma(
     df: pd.DataFrame | pd.Series,
-    window: int = 7,
+    window: PositiveInt = 7,
 ):
     """Get simple moving average of input dataframe specified by window.
 
@@ -239,7 +247,8 @@ def get_sma(
     return df.rolling(window=window).mean()
 
 
-def scale_df(df_floats: pd.DataFrame, scale: str | None = None):
+@validated
+def scale_df(df_floats: pd.DataFrame, scale: ScaleOption | None = None):
     """Return scaled pd.DataFrame.
 
     Parameters
@@ -277,6 +286,7 @@ def scale_df(df_floats: pd.DataFrame, scale: str | None = None):
     return df_scaled, scaler
 
 
+@validated
 def plot_daily_anomaly(
     df_scores: pd.DataFrame,
 ):
@@ -302,6 +312,7 @@ def plot_daily_anomaly(
     fig.show()
 
 
+@validated
 def plot_daily_anomaly_count(
     df_scores: pd.DataFrame,
 ):
@@ -328,12 +339,13 @@ def plot_daily_anomaly_count(
     fig.show()
 
 
+@validated
 def plot_anomaly(
     df_outliers: pd.DataFrame,
     df_scores: pd.DataFrame,
-    window: int = 7,
-    min_anomalies: float | int = 10,
-    scale: str | None = None,
+    window: PositiveInt = 7,
+    min_anomalies: NonNegative = 10,
+    scale: ScaleOption | None = None,
 ):
     """Return timeline plot containing modules with at last 5 anomalous
     observations.
@@ -362,23 +374,24 @@ def plot_anomaly(
     get_plot_anomaly(df_outliers, df_scores_scaled, df_sma_scores)
 
 
+@validated
 def tidy_detection(
     data: pd.DataFrame | str | None = None,
-    max_na_fraction: float = 0.1,
+    max_na_fraction: Fraction = 0.1,
     name_set: str | None = None,
-    level_set: int = 3,
-    weight_yields: float = 10,
-    train_size: float = 0.8,
+    level_set: PositiveInt = 3,
+    weight_yields: PositiveFloat = 10,
+    train_size: OpenFraction = 0.8,
     random_state_num: int = 42,
     shuffle: bool = True,
     classifier: str = "K Nearest Neighbors",
-    outliers_rate: float = 0.0046,
+    outliers_rate: PositiveFloat = 0.0046,
     plot_est_heatmap: bool = False,
     report: bool = False,
     plot: bool = False,
-    window: int = 7,
-    min_anomalies: int = 10,
-    scale: str | None = None,
+    window: PositiveInt = 7,
+    min_anomalies: NonNegative = 10,
+    scale: ScaleOption | None = None,
 ):
     """Return dfs containing modules and yields.
 
@@ -444,7 +457,8 @@ def tidy_detection(
     return df_outliers, df_scores
 
 
-def main(report=True):
+@validated
+def main(report: bool = True):
     """
 
     :param report:

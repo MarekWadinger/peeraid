@@ -5,6 +5,8 @@ Copyright (c) 2021 Marek Wadinger
 
 import pandas as pd
 
+from anomalydetection._validation import validated
+
 
 class Report:
     """
@@ -26,6 +28,7 @@ class Report:
         self.bad_day_rate = bad_day_rate
 
 
+@validated
 def report_anomaly(df_outliers: pd.DataFrame) -> Report:
     """Return report object and prints out reporting.
 

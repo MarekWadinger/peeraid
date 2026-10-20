@@ -3,9 +3,12 @@
 Copyright (c) 2021 Marek Wadinger
 """
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from joblib import dump, load
+from pydantic import PositiveFloat
 from pyod.models.cblof import CBLOF
 from pyod.models.copod import COPOD
 from pyod.models.hbos import HBOS
@@ -15,14 +18,16 @@ from pyod.models.ocsvm import OCSVM
 from pyod.models.pca import PCA
 from pyod.models.rod import ROD
 
+from anomalydetection._validation import ExistingFile, validated
 from anomalydetection.core.plot import plot_outlier_detection_plotly
 
 type Detector = ROD | IForest | CBLOF | COPOD | KNN | OCSVM | PCA | HBOS
 
 
+@validated
 def pick_model(
     classifier: str = "K Nearest Neighbors",
-    outliers_rate: float = 0.0046,
+    outliers_rate: PositiveFloat = 0.0046,
     random_state_num: int | None = 42,
 ):
     """Return classifier object.
@@ -89,10 +94,11 @@ def pick_model(
     return clf
 
 
+@validated
 def fit_model(
     df_floats: pd.DataFrame,
     classifier: str = "K Nearest Neighbors",
-    outliers_rate: float = 0.0046,
+    outliers_rate: PositiveFloat = 0.0046,
     random_state_num: int | None = 42,
 ):
     """Return fitted classifier object.
@@ -121,10 +127,11 @@ def fit_model(
     return clf
 
 
+@validated
 def estimate_outliers_rate(
     df_floats: pd.DataFrame,
     classifier: str = "K Nearest Neighbors",
-    outliers_rate: float = 0.0046,
+    outliers_rate: PositiveFloat = 0.0046,
     random_state_num: int | None = 42,
     plot_est_heatmap: bool = False,
 ) -> dict[str, float]:
@@ -180,10 +187,11 @@ def estimate_outliers_rate(
     return outlier_rates
 
 
+@validated
 def train_model(
     df_train: pd.DataFrame,
     classifier: str = "K Nearest Neighbors",
-    outliers_rate: float = 0.0046,
+    outliers_rate: PositiveFloat = 0.0046,
     random_state_num: int | None = 42,
     plot_est_heatmap: bool = False,
 ) -> dict[str, Detector]:
@@ -219,11 +227,12 @@ def train_model(
     return models
 
 
+@validated
 def evaluate_model(
     models: dict[str, Detector],
     df_test: pd.DataFrame,
     negative_aware: bool = False,
-    weight_yields: float = 10,
+    weight_yields: PositiveFloat = 10,
 ):
     """Return dfs containing outlier tags and outlier scores.
 
@@ -270,7 +279,8 @@ def evaluate_model(
     return df_outliers, df_scores
 
 
-def save_model(clf, file_path: str = "clf_models.joblib"):
+@validated
+def save_model(clf, file_path: str | Path = "clf_models.joblib"):
     """Saves the model ensemble into file path.
 
     Parameters
@@ -288,7 +298,8 @@ def save_model(clf, file_path: str = "clf_models.joblib"):
     dump(clf, file_path)
 
 
-def load_model(file_path):
+@validated
+def load_model(file_path: ExistingFile):
     """Load the model ensemble from file path.
 
     Parameters
