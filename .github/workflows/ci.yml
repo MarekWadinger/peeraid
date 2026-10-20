@@ -38,6 +38,31 @@ jobs:
       - name: Run type check
         run: make typecheck
 
+  # The same hooks as locally (markdownlint, doc-checks, research-bib, actionlint, ...), so PRs from
+  # Dependabot or sessions without installed hooks can't skip them.
+  pre-commit:
+    name: Pre-commit hooks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          # project floor + doc-checks' interpreter (language_version: python3.13)
+          python-version: |
+            3.12
+            3.13
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: "latest"
+
+      - name: Run all pre-commit hooks
+        run: uv run --group dev pre-commit run --all-files --show-diff-on-failure
+
   security:
     name: Security
     runs-on: ubuntu-latest
