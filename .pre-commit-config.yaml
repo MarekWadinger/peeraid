@@ -112,7 +112,7 @@ repos:
   # Docs: self-healing checks (markdown drift vs. reality)
   # ---------------------------------------------------------------------------
   - repo: https://github.com/MarekWadinger/doc-checks
-    rev: v0.5.1
+    rev: v0.5.2
     hooks:
       # doc-checks requires Python >=3.13; pin so pre-commit builds the isolated
       # env with a compatible interpreter regardless of the project's own floor.
