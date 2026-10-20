@@ -277,7 +277,8 @@ def scale_df(df_floats: pd.DataFrame, scale: ScaleOption | None = None):
         scaler = None
     elif scale == "minmax":
         scaler = MinMaxScaler(feature_range=(0, 1))
-        scaled = scaler.fit_transform(df_floats)
+        # numpy, not the frame: sklearn >= 1.6 rejects the duplicate column names evaluate_model produces
+        scaled = scaler.fit_transform(df_floats.to_numpy())
         df_scaled = pd.DataFrame(scaled, index=df_floats.index, columns=df_floats.columns)
     else:
         df_scaled = df_floats.copy()
