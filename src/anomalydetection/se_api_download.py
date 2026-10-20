@@ -6,10 +6,11 @@ Copyright (c) 2021 Marek Wadinger
 # Download most recent data using API
 import datetime
 import json
-import os
 
 import pytz
 import requests
+
+from anomalydetection.settings import Settings
 
 # ku ktoremu casu nacitat denne data (v lokalnej casovej zone)
 BASE_TIME = datetime.time(hour=23, minute=59)
@@ -42,12 +43,11 @@ def get_se_daily(url: str | None = None):
     """
     Get daily data from API.
 
-    :param url: telemetry endpoint incl. access token; defaults to the SE_API_URL env var (see .env.example).
+    :param url: telemetry endpoint incl. access token; defaults to Settings().se_api_url (SE_API_URL, see .env.example).
     :return:
     """
-    url = url or os.environ.get("SE_API_URL")
-    if not url:
-        raise RuntimeError("SE_API_URL is not set: copy .env.example to .env, fill it in and export it.")
+    # missing or malformed SE_API_URL raises a pydantic ValidationError naming the variable
+    url = url or str(Settings().se_api_url)
     daterange = [FIRST_DATE + datetime.timedelta(days=x) for x in range(0, (TODAY_DATE - FIRST_DATE).days)]
     results = []
     for d in daterange:
