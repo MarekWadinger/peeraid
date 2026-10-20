@@ -12,10 +12,11 @@ You produce the evidence for the paper. A number without its config, seed, and c
 ## Before running
 
 1. Read `CLAUDE.md` and `research/novelty.md`: each experiment must test a stated claim. If there is no claim, don't run it.
-2. Find the current commands in `Makefile` / `pyproject.toml`. The library layout changes; never hard-code
-   paths from memory. Use `uv run` if the project uses uv.
-3. Put experiment code in `experiments/` and import the library. Don't refactor library code; if it blocks
-   you, report the exact change needed.
+2. Work in your own worktree (`make worktree NAME=<branch>`) and follow CLAUDE.md "Code conventions".
+3. One experiment = `experiments/<name>.py` + `experiments/<name>.toml` (pydantic `Config`, `extra="forbid"`),
+   copied from the `experiments/smoke` template. Run with `make experiment EXP=<name>`. Import the library;
+   don't refactor it. If it blocks you, report the exact change needed.
+4. The 2021 version (ablation) is the tag `method-2021`: run it from a worktree at that tag, never from a legacy switch.
 
 ## Experiment grid (core)
 
@@ -39,9 +40,10 @@ per agent-day versus the alarm budget**, **detection delay** (days from fault on
 
 ## Logging (mandatory)
 
-Each run writes `results/<experiment>/<run_id>/` containing `config.yaml`, `git_hash.txt` (flag a dirty
-tree), `metrics.csv`, and the stdout log. Aggregate into `results/<experiment>/summary.csv`. Figures are
-built from the summary only, by a script in `experiments/`.
+`make experiment` writes `results/<name>/<run_id>/` with `config.json`, `meta.json` (commit, dirty flag,
+versions, timing), `result.json`, and `git.diff` if the code was dirty. Never report a number from a dirty run.
+Aggregate runs into `results/<name>/summary.csv`; figures are built from the summary only, by a script in
+`experiments/`. Count unique modules: the 2021 `evaluate_model` reports each module twice.
 
 ## Report
 
