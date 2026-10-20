@@ -170,9 +170,9 @@ def get_lim_delta(ser_floats: pd.Series | pd.DataFrame) -> tuple:
 
 @validated
 def make_linspace(
-    x_lim_min: np.ndarray | int | float,
-    x_lim_max: np.ndarray | int | float,
-    x_delta: np.ndarray | int | float,
+    x_lim_min: np.ndarray | pd.Series | int | float,
+    x_lim_max: np.ndarray | pd.Series | int | float,
+    x_delta: np.ndarray | pd.Series | int | float,
     num: PositiveInt = 50,
 ):
     """
