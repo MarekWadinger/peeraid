@@ -11,7 +11,6 @@ from warnings import warn
 import numpy as np
 import pandas as pd
 import plotly.express as px
-from pandas.core.frame import DataFrame
 from sklearn.preprocessing import MinMaxScaler
 
 from anomalydetection.core.load import get_se_as_df
@@ -28,7 +27,7 @@ from anomalydetection.core.reporting import report_anomaly
 
 def get_yield(
     df: pd.DataFrame,
-    name_set: str = None,
+    name_set: str | None = None,
     level_set: int = 3,
     weight_yields: float = 10,
 ) -> pd.DataFrame:
@@ -92,9 +91,9 @@ def get_yield(
 
 
 def json_to_df(
-    data: DataFrame | str = None,
+    data: pd.DataFrame | str | None = None,
     max_na_fraction: float = 0.1,
-    name_set: str = None,
+    name_set: str | None = None,
     level_set: int = 3,
     weight_yields: float = 10,
 ) -> pd.DataFrame:
@@ -124,7 +123,7 @@ def json_to_df(
             pd.DataFrame with individual modules contribution toward
             whole production on string.
     """
-    if isinstance(data, pd.core.frame.DataFrame):
+    if isinstance(data, pd.DataFrame):
         df = data
     elif isinstance(data, str):
         df = get_se_as_df(data)
@@ -211,7 +210,7 @@ def get_most_anomalous_days(df_scores: pd.DataFrame, min_cum_score: int = 30) ->
     :return:
     """
     df_anomaly = df_scores.sum(axis=1).sort_values(ascending=False)
-    df_anomaly.index = df_anomaly.index.tz_localize(None)
+    df_anomaly.index = pd.DatetimeIndex(df_anomaly.index).tz_localize(None)
     most_anomalous = {}
     for i in df_anomaly.index.values:
         if df_anomaly[i] > min_cum_score:
@@ -240,7 +239,7 @@ def get_sma(
     return df.rolling(window=window).mean()
 
 
-def scale_df(df_floats: pd.DataFrame, scale: str = None):
+def scale_df(df_floats: pd.DataFrame, scale: str | None = None):
     """Return scaled pd.DataFrame.
 
     Parameters
@@ -364,9 +363,9 @@ def plot_anomaly(
 
 
 def tidy_detection(
-    data: DataFrame | str = None,
+    data: pd.DataFrame | str | None = None,
     max_na_fraction: float = 0.1,
-    name_set: str = None,
+    name_set: str | None = None,
     level_set: int = 3,
     weight_yields: float = 10,
     train_size: float = 0.8,

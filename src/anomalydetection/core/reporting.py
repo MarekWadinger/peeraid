@@ -60,7 +60,8 @@ def report_anomaly(df_outliers: pd.DataFrame) -> Report:
             f"{'Health most anomalous':25s}{report.bad_module:7s}\t"
             f"{100 - report.bad_module_rate:>6.2f}%\n"
             f"{'Worst day health':25s}"
-            f"{report.bad_day.strftime('%Y-%m-%d'):7s}\t"
+            # idxmax over a DatetimeIndex is a Timestamp; pandas stubs only promise Hashable
+            f"{report.bad_day.strftime('%Y-%m-%d'):7s}\t"  # ty: ignore[unresolved-attribute]
             f"{100 - report.bad_day_rate:>6.2f}%\n\n"
             f"Check returned dataframes with anomalies.\n"
             f"{'=' * 43}\n"

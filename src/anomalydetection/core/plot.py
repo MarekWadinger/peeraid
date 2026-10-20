@@ -88,7 +88,7 @@ def get_plot_anomaly(df_outliers, df_scores_scaled, df_sma_scores):
         fig.show()
 
 
-def update_layout(fig, title: str = None):
+def update_layout(fig, title: str | None = None):
     """
     Figure layout defaults.
 
@@ -149,7 +149,7 @@ def update_layout(fig, title: str = None):
     )
 
 
-def get_lim_delta(ser_floats: pd.Series | pd.DataFrame) -> (int | float, int | float, int | float):
+def get_lim_delta(ser_floats: pd.Series | pd.DataFrame) -> tuple:
     """
     Specifies interval over which the np.linspace will be created
 
@@ -201,7 +201,7 @@ def plot_outlier_detection_plotly(
     df_floats: pd.DataFrame,
     y_pred: np.ndarray,
     clf,
-    clf_name: str = None,
+    clf_name: str | None = None,
     scaler=None,
 ):
     """Return contourf plot of the anomaly detection model.
@@ -367,7 +367,7 @@ def plot_outlier_detection(
     df_floats: pd.DataFrame,
     y_labels: np.ndarray,
     clf,
-    clf_name: str = None,
+    clf_name: str | None = None,
     scaler=None,
 ):
     """Return contourf plot of the anomaly detection model.
