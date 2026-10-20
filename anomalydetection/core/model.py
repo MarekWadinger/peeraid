@@ -2,28 +2,28 @@
 -*- coding: utf-8 -*-
 Copyright (c) 2021 Marek Wadinger
 """
-from typing import Union, Dict
 
 import numpy as np
 import pandas as pd
 from joblib import dump, load
-
-from pyod.models.copod import COPOD
 from pyod.models.cblof import CBLOF
+from pyod.models.copod import COPOD
 from pyod.models.hbos import HBOS
 from pyod.models.iforest import IForest
 from pyod.models.knn import KNN
-from pyod.models.pca import PCA
 from pyod.models.ocsvm import OCSVM
+from pyod.models.pca import PCA
 from pyod.models.rod import ROD
 
 from anomalydetection.core.plot import plot_outlier_detection_plotly
 
+type Detector = ROD | IForest | CBLOF | COPOD | KNN | OCSVM | PCA | HBOS
+
 
 def pick_model(
-        classifier: str = "K Nearest Neighbors",
-        outliers_rate: float = 0.0046,
-        random_state_num: int | None = 42,
+    classifier: str = "K Nearest Neighbors",
+    outliers_rate: float = 0.0046,
+    random_state_num: int | None = 42,
 ):
     """Return classifier object.
 
@@ -43,30 +43,20 @@ def pick_model(
     if outliers_rate >= 1:
         outliers_rate = outliers_rate / 100
 
-    if random_state_num:
-        random_state = np.random.seed(random_state_num)
-    else:
-        random_state = None
+    random_state = np.random.seed(random_state_num) if random_state_num else None
 
     classifiers = {
         "Average KNN (AKNN)": KNN(method="mean", contamination=outliers_rate),
         "Cluster-based Local Outlier Factor (CBLOF)": CBLOF(
-            contamination=outliers_rate, check_estimator=False,
-            random_state=random_state
+            contamination=outliers_rate, check_estimator=False, random_state=random_state
         ),
-        "Copula based Outlier Detection (COPOD)": COPOD(
-            contamination=outliers_rate),
-        "Histogram-base Outlier Detection (HBOS)": HBOS(
-            contamination=outliers_rate),
-        "Isolation Forest (IForest)": IForest(
-            contamination=outliers_rate, random_state=random_state
-        ),
-        "K Nearest Neighbors (KNN)": KNN(contamination=outliers_rate,
-                                         n_neighbors=20, n_jobs=-1),
+        "Copula based Outlier Detection (COPOD)": COPOD(contamination=outliers_rate),
+        "Histogram-base Outlier Detection (HBOS)": HBOS(contamination=outliers_rate),
+        "Isolation Forest (IForest)": IForest(contamination=outliers_rate, random_state=random_state),
+        "K Nearest Neighbors (KNN)": KNN(contamination=outliers_rate, n_neighbors=20, n_jobs=-1),
         "One-Class SVM (OCSVM)": OCSVM(contamination=outliers_rate),
         "Principal component analysis (PCA)": PCA(contamination=outliers_rate),
-        "Rotation-based Outlier Detector (ROD)": ROD(
-            contamination=outliers_rate),
+        "Rotation-based Outlier Detector (ROD)": ROD(contamination=outliers_rate),
     }
 
     if classifier != "all":
@@ -80,16 +70,14 @@ def pick_model(
 
         else:
             raise NameError(
-                "Unknown classifier. "
-                "Please use one of those:\n\n{}.".format(
-                    ",\n".join(classifiers.keys()))
+                "Unknown classifier. Please use one of those:\n\n{}.".format(",\n".join(classifiers.keys()))
             )
 
     else:
         raise Warning(
-            "This option is currently unsupported."
-            "\nPlease use one of those classifiers:\n\n{}.".format(
-                ",\n".join(classifiers.keys()))
+            "This option is currently unsupported.\nPlease use one of those classifiers:\n\n{}.".format(
+                ",\n".join(classifiers.keys())
+            )
         )
         # for i, (clf_name, clf) in enumerate(classifiers.items()):
         #    # fit model
@@ -102,10 +90,10 @@ def pick_model(
 
 
 def fit_model(
-        df_floats: pd.DataFrame,
-        classifier: str = "K Nearest Neighbors",
-        outliers_rate: float = 0.0046,
-        random_state_num: int | None = 42,
+    df_floats: pd.DataFrame,
+    classifier: str = "K Nearest Neighbors",
+    outliers_rate: float = 0.0046,
+    random_state_num: int | None = 42,
 ):
     """Return fitted classifier object.
 
@@ -125,10 +113,7 @@ def fit_model(
         fitted classifier object for outlier detection.
     """
     if df_floats.shape[0] < 10:
-        raise Warning(
-            "Not enough measurements. "
-            "Please use DataFrame with at last 10 measurements."
-        )
+        raise Warning("Not enough measurements. Please use DataFrame with at last 10 measurements.")
 
     clf = pick_model(classifier, outliers_rate, random_state_num)
     clf.fit(df_floats)
@@ -137,12 +122,12 @@ def fit_model(
 
 
 def estimate_outliers_rate(
-        df_floats: pd.DataFrame,
-        classifier: str = "K Nearest Neighbors",
-        outliers_rate: float = 0.0046,
-        random_state_num: int | None = 42,
-        plot_est_heatmap: bool = False,
-) -> Dict[str, float]:
+    df_floats: pd.DataFrame,
+    classifier: str = "K Nearest Neighbors",
+    outliers_rate: float = 0.0046,
+    random_state_num: int | None = 42,
+    plot_est_heatmap: bool = False,
+) -> dict[str, float]:
     """Return estimated outliers rates for all entities in dataframe.
 
     Parameters
@@ -172,8 +157,7 @@ def estimate_outliers_rate(
 
     df_modules_l = df_modules_l.assign(outlier_score=y_scores).reset_index()
 
-    df_scores_temp = df_modules_l.pivot(
-        index="_time", columns="level_1", values="outlier_score")
+    df_scores_temp = df_modules_l.pivot(index="_time", columns="level_1", values="outlier_score")
 
     # outlier_rates = pd.Series(index=df_scores_temp.columns)
     outlier_rates = {}
@@ -181,10 +165,8 @@ def estimate_outliers_rate(
     for entity in df_scores_temp.columns.values:
         mean_score = df_scores_temp[entity].mean()
         std_score_all = df_scores_temp.std().mean()
-        outs = df_scores_temp[entity][
-            df_scores_temp[entity] < mean_score - 3 * std_score_all].count()
-        outs = outs + df_scores_temp[entity][
-            df_scores_temp[entity] > mean_score + 3 * std_score_all].count()
+        outs = df_scores_temp[entity][df_scores_temp[entity] < mean_score - 3 * std_score_all].count()
+        outs = outs + df_scores_temp[entity][df_scores_temp[entity] > mean_score + 3 * std_score_all].count()
         outs = outs / len(df_scores_temp)
 
         # Upper and lower bound handling.
@@ -199,15 +181,12 @@ def estimate_outliers_rate(
 
 
 def train_model(
-        df_train: pd.DataFrame,
-        classifier: str = "K Nearest Neighbors",
-        outliers_rate: float = 0.0046,
-        random_state_num: int | None = 42,
-        plot_est_heatmap: bool = False,
-) -> Union[
-    Union[ROD, IForest, CBLOF, COPOD, KNN, OCSVM, PCA, HBOS],
-    Dict[str, Union[ROD, IForest, CBLOF, COPOD, KNN, OCSVM, PCA, HBOS]],
-]:
+    df_train: pd.DataFrame,
+    classifier: str = "K Nearest Neighbors",
+    outliers_rate: float = 0.0046,
+    random_state_num: int | None = 42,
+    plot_est_heatmap: bool = False,
+) -> Detector | dict[str, Detector]:
     """Return trained ensemble of classifiers.
 
     Parameters
@@ -228,15 +207,12 @@ def train_model(
         pd.Series containing classifiers assigned to entity.
     """
 
-    outs = estimate_outliers_rate(
-        df_train, classifier, outliers_rate, random_state_num, plot_est_heatmap
-    )
+    outs = estimate_outliers_rate(df_train, classifier, outliers_rate, random_state_num, plot_est_heatmap)
 
     models = {}
     for entity, outlier_rate in outs.items():
         # id_num = i.replace("Module ", "")
-        clf = fit_model(df_train.xs(entity, level=-1, axis=1), classifier,
-                        outlier_rate, random_state_num)
+        clf = fit_model(df_train.xs(entity, level=-1, axis=1), classifier, outlier_rate, random_state_num)
 
         models[entity] = clf
 
@@ -244,13 +220,10 @@ def train_model(
 
 
 def evaluate_model(
-        models: Union[
-            Union[ROD, IForest, CBLOF, COPOD, KNN, OCSVM, PCA, HBOS],
-            Dict[str, Union[ROD, IForest, CBLOF, COPOD, KNN, OCSVM, PCA, HBOS]],
-        ],
-        df_test: pd.DataFrame,
-        negative_aware: bool = False,
-        weight_yields: float = 10,
+    models: Detector | dict[str, Detector],
+    df_test: pd.DataFrame,
+    negative_aware: bool = False,
+    weight_yields: float = 10,
 ):
     """Return dfs containing outlier tags and outlier scores.
 

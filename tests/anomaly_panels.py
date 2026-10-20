@@ -13,8 +13,7 @@ from anomalydetection.core.model import load_model, save_model
 
 df = json_to_df("data/se_daily.json")
 
-pd.concat({key: df.shift(key) for key in range(0, 5)}, names=['Shift'],
-          axis=1)
+pd.concat({key: df.shift(key) for key in range(0, 5)}, names=["Shift"], axis=1)
 
 df_train, df_test = train_test_split(df)
 

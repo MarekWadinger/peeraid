@@ -15,7 +15,7 @@ df_outliers, df_scores = evaluate_model(clf_models, df_test)
 
 
 def test_correct_column_name():
-    assert len(df.filter(regex=r'(\d*\.)+\d*').columns) >= 0
+    assert len(df.filter(regex=r"(\d*\.)+\d*").columns) >= 0
 
 
 def test_elements():

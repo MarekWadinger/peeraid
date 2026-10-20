@@ -5,29 +5,32 @@ Copyright (c) 2021 Marek Wadinger
 
 # This source code is licensed under the MIT license found in the
 # LICENSE file in the root directory of this source tree.
-from typing import Union, Dict
 from time import time
 from warnings import warn
+
 import numpy as np
 import pandas as pd
 import plotly.express as px
 from pandas.core.frame import DataFrame
 from sklearn.preprocessing import MinMaxScaler
 
-from anomalydetection.core.util import get_idx_regex
 from anomalydetection.core.load import get_se_as_df
-from anomalydetection.core.preprocess import filter_cols_by_name, \
-    filter_cols_by_level, drop_faulty_telemetry, drop_missing, train_test_split
-from anomalydetection.core.model import train_model, evaluate_model
+from anomalydetection.core.model import evaluate_model, train_model
 from anomalydetection.core.plot import get_plot_anomaly
+from anomalydetection.core.preprocess import (
+    drop_missing,
+    filter_cols_by_level,
+    filter_cols_by_name,
+    train_test_split,
+)
 from anomalydetection.core.reporting import report_anomaly
 
 
 def get_yield(
-        df: pd.DataFrame,
-        name_set: str = None,
-        level_set: int = 3,
-        weight_yields: float = 10,
+    df: pd.DataFrame,
+    name_set: str = None,
+    level_set: int = 3,
+    weight_yields: float = 10,
 ) -> pd.DataFrame:
     """Return product of row-wise division.
 
@@ -53,21 +56,19 @@ def get_yield(
     if name_set:
         df_sets = filter_cols_by_name(df, name_set)
 
-        text = "\nUsing names to specify columns to work with is deprecated " \
+        text = (
+            "\nUsing names to specify columns to work with is deprecated "
             "in a future version. \nUse level_subset of subset instead."
+        )
 
-        warn(text, FutureWarning)
+        warn(text, FutureWarning, stacklevel=2)
     elif level_set:
         df_sets = filter_cols_by_level(df, level_set)
     else:
-        raise ValueError(
-            "Specify either name_subset and name_set or level_subset.")
+        raise ValueError("Specify either name_subset and name_set or level_subset.")
 
-    df_supersets = df_sets.groupby(
-        df_sets.columns.str.replace(r"\d+$", "", regex=True), axis=1
-    ).sum()
-    df_supersets.columns = df_supersets.columns.str.replace(r".*\s", "",
-                                                            regex=True).values
+    df_supersets = df_sets.groupby(df_sets.columns.str.replace(r"\d+$", "", regex=True), axis=1).sum()
+    df_supersets.columns = df_supersets.columns.str.replace(r".*\s", "", regex=True).values
 
     yields_sets: list[float] = []
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -77,16 +78,13 @@ def get_yield(
             curr_sets = filter_cols_by_name(df_sets, superset_num).T.values
             yields_sets = [
                 *yields_sets,
-                *np.divide(curr_sets,
-                           df_supersets[superset_num].values)
-                * weight_yields
-                * curr_sets.shape[0]]
+                *np.divide(curr_sets, df_supersets[superset_num].values) * weight_yields * curr_sets.shape[0],
+            ]
 
     df = pd.DataFrame(
         np.transpose(yields_sets),
         index=df_sets.index,
-        columns=df_sets.columns.str.replace(r"(?:^|^.*)[ ]", "Yield ",
-                                            regex=True),
+        columns=df_sets.columns.str.replace(r"(?:^|^.*)[ ]", "Yield ", regex=True),
     )
 
     df = df.replace(np.nan, 0)
@@ -94,11 +92,11 @@ def get_yield(
 
 
 def json_to_df(
-        data: Union[DataFrame, str] = None,
-        max_na_fraction: float = 0.1,
-        name_set: str = None,
-        level_set: int = 3,
-        weight_yields: float = 10,
+    data: DataFrame | str = None,
+    max_na_fraction: float = 0.1,
+    name_set: str = None,
+    level_set: int = 3,
+    weight_yields: float = 10,
 ) -> pd.DataFrame:
     """Return dfs containing modules and yields.
 
@@ -132,19 +130,16 @@ def json_to_df(
         df = get_se_as_df(data)
     else:
         raise TypeError("Wrong data type.")
-    '''
+    """
     if sum(df.columns.str.contains(get_idx_regex(1) + "$")) and sum(
             df.columns.str.contains(get_idx_regex(2) + "$")
     ):
         df = drop_faulty_telemetry(df)
-    '''
+    """
     df.index.name = "_time"
 
     if len(set(df.columns.values)) == 0:
-        df.set_axis(
-            ["1.1." + str(i) for i, _ in enumerate(df.columns)],
-            axis="columns", inplace=True
-        )
+        df.set_axis(["1.1." + str(i) for i, _ in enumerate(df.columns)], axis="columns", inplace=True)
 
     # All NaN values shall be removed
     df = drop_missing(df, max_na_fraction)
@@ -152,31 +147,29 @@ def json_to_df(
     # Get absolute and relative daily production
     if name_set:
         df_modules = filter_cols_by_name(df, name_set)
-        df_yields = get_yield(df, name_set=name_set,
-                              weight_yields=weight_yields)
+        df_yields = get_yield(df, name_set=name_set, weight_yields=weight_yields)
     elif level_set:
         df_modules = filter_cols_by_level(df, level_set)
-        df_yields = get_yield(df, level_set=level_set,
-                              weight_yields=weight_yields)
+        df_yields = get_yield(df, level_set=level_set, weight_yields=weight_yields)
     else:
-        raise ValueError(
-            "Specify either name_subset and name_set or level_subset.")
+        raise ValueError("Specify either name_subset and name_set or level_subset.")
 
     dict_map = {"Values": df_modules, "Yields": df_yields}
     df = pd.concat(dict_map.values(), axis=1, keys=dict_map.keys())
 
     d = dict(
-        zip(df.columns.get_level_values(1),
-            df.columns.get_level_values(1).str.replace(r".*\s", "",
-                                                       regex=True).values)
+        zip(
+            df.columns.get_level_values(1),
+            df.columns.get_level_values(1).str.replace(r".*\s", "", regex=True).values,
+            strict=True,
+        )
     )
     df = df.rename(columns=d, level=1)
 
     return df
 
 
-def list_most_anomalous(df_outliers: pd.DataFrame,
-                        min_anomalies: float | int = 10) -> list:
+def list_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: float | int = 10) -> list:
     """
 
     :param df_outliers:
@@ -194,8 +187,7 @@ def list_most_anomalous(df_outliers: pd.DataFrame,
     return most_anomalous
 
 
-def get_most_anomalous(df_outliers: pd.DataFrame,
-                       min_anomalies: int = 10) -> Dict:
+def get_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: int = 10) -> dict:
     """
 
     :param df_outliers:
@@ -211,8 +203,7 @@ def get_most_anomalous(df_outliers: pd.DataFrame,
     return most_anomalous
 
 
-def get_most_anomalous_days(df_scores: pd.DataFrame,
-                            min_cum_score: int = 30) -> Dict:
+def get_most_anomalous_days(df_scores: pd.DataFrame, min_cum_score: int = 30) -> dict:
     """
 
     :param df_scores:
@@ -230,8 +221,8 @@ def get_most_anomalous_days(df_scores: pd.DataFrame,
 
 
 def get_sma(
-        df: Union[pd.DataFrame, pd.Series],
-        window: int = 7,
+    df: pd.DataFrame | pd.Series,
+    window: int = 7,
 ):
     """Get simple moving average of input dataframe specified by window.
 
@@ -279,8 +270,7 @@ def scale_df(df_floats: pd.DataFrame, scale: str = None):
     elif scale == "minmax":
         scaler = MinMaxScaler(feature_range=(0, 1))
         scaled = scaler.fit_transform(df_floats)
-        df_scaled = pd.DataFrame(scaled, index=df_floats.index,
-                                 columns=df_floats.columns)
+        df_scaled = pd.DataFrame(scaled, index=df_floats.index, columns=df_floats.columns)
     else:
         df_scaled = df_floats.copy()
         scaler = None
@@ -289,7 +279,7 @@ def scale_df(df_floats: pd.DataFrame, scale: str = None):
 
 
 def plot_daily_anomaly(
-        df_scores: pd.DataFrame,
+    df_scores: pd.DataFrame,
 ):
     """
 
@@ -305,8 +295,7 @@ def plot_daily_anomaly(
         labels={"_time": "Date of observation"},
     )
 
-    fig.update_layout(
-        legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01))
+    fig.update_layout(legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01))
 
     fig.add_hline(0)
 
@@ -315,7 +304,7 @@ def plot_daily_anomaly(
 
 
 def plot_daily_anomaly_count(
-        df_scores: pd.DataFrame,
+    df_scores: pd.DataFrame,
 ):
     """
 
@@ -329,11 +318,10 @@ def plot_daily_anomaly_count(
         y="Outliers Count",
         title="Daily Overview of Outliers",
         labels={"_time": "Date of observation"},
-        line_shape='hv',
+        line_shape="hv",
     )
 
-    fig.update_layout(
-        legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01))
+    fig.update_layout(legend=dict(yanchor="top", y=0.99, xanchor="left", x=0.01))
 
     fig.add_hline(0)
 
@@ -342,11 +330,11 @@ def plot_daily_anomaly_count(
 
 
 def plot_anomaly(
-        df_outliers: pd.DataFrame,
-        df_scores: pd.DataFrame,
-        window: int = 7,
-        min_anomalies: float | int = 10,
-        scale: str | None = None,
+    df_outliers: pd.DataFrame,
+    df_scores: pd.DataFrame,
+    window: int = 7,
+    min_anomalies: float | int = 10,
+    scale: str | None = None,
 ):
     """Return timeline plot containing modules with at last 5 anomalous
     observations.
@@ -366,8 +354,7 @@ def plot_anomaly(
     """
     most_anomalous = list_most_anomalous(df_outliers, min_anomalies)
 
-    df_scores_scaled, _ = scale_df(df_scores[most_anomalous].sort_index(),
-                                   scale)
+    df_scores_scaled, _ = scale_df(df_scores[most_anomalous].sort_index(), scale)
 
     df_sma_scores = get_sma(df_scores_scaled, window=window)
 
@@ -377,22 +364,22 @@ def plot_anomaly(
 
 
 def tidy_detection(
-        data: Union[DataFrame, str] = None,
-        max_na_fraction: float = 0.1,
-        name_set: str = None,
-        level_set: int = 3,
-        weight_yields: float = 10,
-        train_size: float = 0.8,
-        random_state_num: int = 42,
-        shuffle: bool = True,
-        classifier: str = "K Nearest Neighbors",
-        outliers_rate: float = 0.0046,
-        plot_est_heatmap: bool = False,
-        report: bool = False,
-        plot: bool = False,
-        window: int = 7,
-        min_anomalies: int = 10,
-        scale: Union[str, None] = None,
+    data: DataFrame | str = None,
+    max_na_fraction: float = 0.1,
+    name_set: str = None,
+    level_set: int = 3,
+    weight_yields: float = 10,
+    train_size: float = 0.8,
+    random_state_num: int = 42,
+    shuffle: bool = True,
+    classifier: str = "K Nearest Neighbors",
+    outliers_rate: float = 0.0046,
+    plot_est_heatmap: bool = False,
+    report: bool = False,
+    plot: bool = False,
+    window: int = 7,
+    min_anomalies: int = 10,
+    scale: str | None = None,
 ):
     """Return dfs containing modules and yields.
 
@@ -445,8 +432,7 @@ def tidy_detection(
 
     df_train, _ = train_test_split(df, train_size, random_state_num, shuffle)
 
-    models = train_model(df_train, classifier, outliers_rate, random_state_num,
-                         plot_est_heatmap)
+    models = train_model(df_train, classifier, outliers_rate, random_state_num, plot_est_heatmap)
 
     df_outliers, df_scores = evaluate_model(models, df, True, weight_yields)
 
@@ -471,32 +457,24 @@ def main(report=True):
 
     df = json_to_df(data)
 
-    df = pd.concat({key: df.shift(key) for key in range(0, 10)},
-                   names=['Time Shift'], axis=1).dropna()
+    df = pd.concat({key: df.shift(key) for key in range(0, 10)}, names=["Time Shift"], axis=1).dropna()
 
     df_train, df_test = train_test_split(df, train_size=0.5, random_state_num=1)
 
     # TODO:
-    clf_models = train_model(df_train, plot_est_heatmap=True,
-                             outliers_rate=0.020, classifier="IForest")
+    clf_models = train_model(df_train, plot_est_heatmap=True, outliers_rate=0.020, classifier="IForest")
 
-    df_outliers, df_scores = evaluate_model(
-        clf_models, df_test, negative_aware=False, weight_yields=10
-    )
+    df_outliers, df_scores = evaluate_model(clf_models, df_test, negative_aware=False, weight_yields=10)
 
-    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10,
-                 scale='min')
+    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10, scale="min")
 
-    df_outliers, df_scores = evaluate_model(clf_models, df,
-                                            negative_aware=False,
-                                            weight_yields=10)
+    df_outliers, df_scores = evaluate_model(clf_models, df, negative_aware=False, weight_yields=10)
 
     plot_daily_anomaly(df_scores)
 
     plot_daily_anomaly_count(df_outliers)
 
-    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10,
-                 scale='min')
+    plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10, scale="min")
 
     if report:
         report_anomaly(df_outliers)
