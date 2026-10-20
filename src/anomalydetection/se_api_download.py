@@ -6,11 +6,11 @@ Copyright (c) 2021 Marek Wadinger
 # Download most recent data using API
 import datetime
 import json
+import os
 
 import pytz
 import requests
 
-URL = "https://tbp-ems-api.deepcontrol.sk/v1/se_telemetry/<SE_API_TOKEN_REMOVED>"
 # ku ktoremu casu nacitat denne data (v lokalnej casovej zone)
 BASE_TIME = datetime.time(hour=23, minute=59)
 FIRST_DATE = datetime.date(year=2021, month=6, day=17)
@@ -38,13 +38,14 @@ def to_utc(dt):
     return dt.astimezone(pytz.utc)
 
 
-def get_se_daily(url=URL):
+def get_se_daily(url: str | None = None):
     """
     Get daily data from API.
 
-    :param url:
+    :param url: telemetry endpoint incl. access token; defaults to the SE_API_URL env var (see .env.example).
     :return:
     """
+    url = url or os.environ["SE_API_URL"]
     daterange = [FIRST_DATE + datetime.timedelta(days=x) for x in range(0, (TODAY_DATE - FIRST_DATE).days)]
     results = []
     for d in daterange:
