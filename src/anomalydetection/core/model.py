@@ -186,7 +186,7 @@ def train_model(
     outliers_rate: float = 0.0046,
     random_state_num: int | None = 42,
     plot_est_heatmap: bool = False,
-) -> Detector | dict[str, Detector]:
+) -> dict[str, Detector]:
     """Return trained ensemble of classifiers.
 
     Parameters
@@ -220,7 +220,7 @@ def train_model(
 
 
 def evaluate_model(
-    models: Detector | dict[str, Detector],
+    models: dict[str, Detector],
     df_test: pd.DataFrame,
     negative_aware: bool = False,
     weight_yields: float = 10,

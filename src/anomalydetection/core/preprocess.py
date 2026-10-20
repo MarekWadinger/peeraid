@@ -126,7 +126,8 @@ def drop_faulty_telemetry(df: pd.DataFrame):
     df_strings = filter_cols_by_level(df, 2)
     df_inverters = filter_cols_by_level(df, 1)
 
-    df_diffs: pd.Series = np.divide(df_strings.sum(axis=1), df_inverters.squeeze())
+    # numpy stubs have no overload for pandas operands; pandas handles the ufunc at runtime
+    df_diffs: pd.Series = np.divide(df_strings.sum(axis=1), df_inverters.squeeze())  # ty: ignore[no-matching-overload]
     df = df[
         df_diffs.between(
             (df_diffs.dropna().mean() - 3 * df_diffs.dropna().std()),
