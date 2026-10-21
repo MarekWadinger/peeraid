@@ -144,7 +144,7 @@ def matchers(
     }  # fmt: skip
     for fam, spec in specs.items():
         out[f"rq_{fam}"] = (
-            lambda a, spec=spec: c.rq_run(fold, rq_window, eps, spec.n, spec.m, alpha=a),
+            lambda a, spec=spec: c.rq_run(fold, rq_window, eps, spec.n, spec.m, alpha=a)[:2],
             1e-7,
             0.5,
             True,

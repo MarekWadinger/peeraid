@@ -6,6 +6,7 @@
 Selection rule (pre-registered, ``experiments/jam_preregistration.md``): see ``select_amr`` / ``select_ctl``.
 """
 
+import gzip
 import json
 import sys
 from pathlib import Path
@@ -24,14 +25,20 @@ RECALL_TIE = 0.005
 
 
 def latest(name: str) -> Path:
-    runs = sorted((RES / name).glob("*/result.json"))
+    runs = sorted((RES / name).glob("*/result.json*"))
     if not runs:
         raise FileNotFoundError(name)
     return runs[-1]
 
 
+def read_run(name: str) -> dict:
+    """Latest run's result (plain or gzipped: results above 500 kB are committed as result.json.gz)."""
+    p = latest(name)
+    return json.loads(gzip.open(p, "rt").read() if p.suffix == ".gz" else p.read_text())
+
+
 def design_frame(name: str) -> pd.DataFrame:
-    run = json.loads(latest(name).read_text())
+    run = read_run(name)
     rows = []
     for f in run["folds"]:
         for r in f["rows"]:
@@ -159,7 +166,7 @@ def heldout_frame() -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     rows, tests, meta = [], [], {}
     for fl in FLEETS:
         try:
-            run = json.loads(latest(f"jam_{fl}").read_text())
+            run = read_run(f"jam_{fl}")
         except FileNotFoundError:
             continue
         meta[fl] = {k: run[k] for k in ("hist_end", "mon_end", "n_units", "unit_years", "n_episodes", "episodes_by_year",  # noqa: E501
@@ -236,7 +243,7 @@ def heldout(primary: str | None = None) -> None:
 
 def mask() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    run = json.loads(latest("jam_mask").read_text())
+    run = read_run("jam_mask")
     d = pd.DataFrame(run["rows"])
     frozen = json.loads((OUT / "frozen.json").read_text())
     primary = f"amr_{frozen['amr_primary'].split('|')[0]}"
