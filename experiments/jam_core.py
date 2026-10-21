@@ -348,6 +348,49 @@ def amr_run(fold: Fold, spec: Any, eps: float) -> tuple[pd.DataFrame, pd.DataFra
     return full.iloc[H:], tickets_from_alarms(full)[TICKET_COLUMNS], {"alpha": alpha, "resolvable": resolvable}
 
 
+def rq_counts(fold: Fold, window: int) -> tuple[np.ndarray, np.ndarray]:
+    """Per unit-day: the number of valid residuals strictly below today's among the unit's last ``window`` rows, and
+    the number of valid residuals in that window (history + monitored rows; the window excludes today). Cached."""
+    key = ("rq", window)
+    if key not in fold._ctx:
+        r, _, _ = _residual_matrix(fold)
+        x = r.to_numpy(dtype=float)
+        T, N = x.shape
+        c = np.zeros((T, N))
+        nv = np.zeros((T, N))
+        valid = ~np.isnan(x)
+        for t in range(1, T):
+            lo = max(0, t - window)
+            with np.errstate(invalid="ignore"):
+                c[t] = (x[lo:t] < x[t]).sum(axis=0)
+            nv[t] = valid[lo:t].sum(axis=0)
+        fold._ctx[key] = (c, nv)
+    return fold._ctx[key]
+
+
+RQ_MIN_VALID = 30
+"""rolling_quantile: valid past values needed in the window for a limit (below it the state holds, no alarm)."""
+
+
+def rq_run(
+    fold: Fold, window: int, eps: float, n: int, m: int, alpha: float | None = None
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
+    """Rolling empirical-quantile limit per unit (Abdulwahab 2026's RQ-W, one-sided): the limit is the E-th smallest of the  # noqa: E501
+    unit's last ``window`` rows' residuals, E = max(1, round(n_valid alpha)); alarm rule = the adaptive detector's
+    (n consecutive exceedances, m clear days), alpha = ``alpha_of(eps, n, m)``. Adaptive limit, level fixed in advance."""  # noqa: E501
+    r, H, _ = _residual_matrix(fold)
+    c, nv = rq_counts(fold, window)
+    resolvable = True
+    if alpha is None:
+        alpha, resolvable = alpha_of(eps, n, m)
+    e_rank = np.maximum(1, np.rint(nv * alpha))  # numpy rounds half to even
+    z = np.where(nv >= RQ_MIN_VALID, np.where(c < e_rank, -1.0, 1.0), np.nan)
+    z[np.isnan(r.to_numpy(dtype=float))] = np.nan
+    out = _en.run_rule(z, 0.5, n, m)
+    full = pd.DataFrame(out, index=r.index, columns=r.columns)
+    return full.iloc[H:], tickets_from_alarms(full)[TICKET_COLUMNS], {"alpha": alpha, "resolvable": resolvable}
+
+
 def safeband_alone(fold: Fold, q: float) -> tuple[pd.DataFrame, pd.DataFrame]:
     """safeband per unit alone (d5sb ``alone``): alarm on its own deficit-side flag at quantile q, n = 1, off = 1."""
     key = ("sbq", q)
@@ -536,6 +579,15 @@ def online(fold: Fold, name: str, eps: float, stat: str, cfg: Cfg, target_budget
     return res
 
 
+def run_controller_budget(fold: Fold, stat: str, eps: float, cfg: Cfg, budget: float):
+    """``ticket_controller`` at an explicit budget B (matching knob); the statistic is the one of epsilon."""
+    fs = scores(fold, stat, eps)
+    return ticket_controller(
+        fs.monitor, budget, saturation=cfg.saturation, gain=cfg.gain, k0=3.0, k_min=cfg.k_min,  # type: ignore
+        k_max=cfg.k_max, n=cfg.n, off_delay=cfg.off_delay, warm_history=fs.history,
+    )  # fmt: skip
+
+
 # ─── Matching ─────────────────────────────────────────────────────────────────
 
 
@@ -633,3 +685,59 @@ def wilson_share(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 _ = norm  # scipy kept for downstream summaries
+
+
+# ─── Held-out fleets (loaded only by the pre-registered jam_eval / jam_mask runs) ───────────────────────────────
+
+
+def cubico_exempt(farm: str, index: pd.DatetimeIndex, units: pd.Index) -> pd.DataFrame:
+    """Unit-days (+- GRACE) of unlabelled stops: any Stop row of the status log with a logged end, merged per turbine
+    across gaps <= 1 h, runs >= 24 h, of every IEC category (labelled forced outages are episodes anyway, so a ticket
+    on them is true before exemption is looked at). The pre-registered rule for Penmanshiel / Kelmarsh."""
+    from anomalydetection.datasets import CUBICO_FARMS, _cubico_parts, _cubico_stops
+
+    status = _cubico_parts(DATA, farm, "status", None)
+    prefix = CUBICO_FARMS[farm]
+    cats = sorted(status.loc[status["Status"] == "Stop", "IEC category"].dropna().unique())
+    stops = pd.concat([_cubico_stops(status, prefix, c, ()) for c in cats], ignore_index=True)
+    out = pd.DataFrame(False, index=index, columns=units)
+    gap, need = pd.Timedelta(hours=1), pd.Timedelta(hours=24)
+    for unit, grp in stops.sort_values(["unit", "start"]).groupby("unit"):
+        if unit not in out.columns:
+            continue
+        runs: list[list[pd.Timestamp]] = []
+        for s, e in zip(grp["start"], grp["end"], strict=True):
+            if runs and s - runs[-1][1] <= gap:
+                runs[-1][1] = max(runs[-1][1], e)
+            else:
+                runs.append([s, e])
+        for s, e in runs:
+            if e - s >= need:
+                lo = s.tz_localize(None).normalize() if s.tzinfo else s.normalize()
+                hi = (e - pd.Timedelta(seconds=1)).tz_localize(None).normalize() if e.tzinfo else e.normalize()
+                out.loc[lo - pd.Timedelta(days=GRACE) : hi + pd.Timedelta(days=GRACE), unit] = True
+    return out
+
+
+def heldout_fold(name: str) -> Fold:
+    """The pre-registered held-out fleets: history = the first year (Kelmarsh: after the Jan-Apr 2016 burn-in)."""
+    from anomalydetection.datasets import cubico_fault_labels, pvdaq_fleet_outage_labels
+
+    if name.startswith("test_"):  # smoke tests on a design fold (never a held-out fleet)
+        return jpv_fold(_jpv.Fold("p9069", "2019", "2017-01-01", "2019-01-01", "2019-12-31", share=0.08))
+    if name in ("7333", "9068"):
+        rl = pvdaq_fleet_outage_labels(name, root=DATA)  # type: ignore[arg-type]
+        X, last = rl.X, rl.X.index[-1]
+        hist_end = X.index[0] + pd.DateOffset(years=1)
+        return _slice(name, "heldout", X, rl.episodes, rl.lost_energy, hist_end, last, "string", None, "heldout")
+    if name in ("penmanshiel", "kelmarsh"):
+        rl = cubico_fault_labels(name, root=DATA)  # type: ignore[arg-type]
+        X = rl.X
+        start = pd.Timestamp("2016-05-01") if name == "kelmarsh" else X.index[0]
+        last = pd.Timestamp("2023-12-31") if name == "penmanshiel" else X.index[-1]
+        X = X.loc[X.index >= start]
+        ep = rl.episodes[rl.episodes["onset"] >= start]
+        hist_end = start + pd.DateOffset(years=1)
+        ex = cubico_exempt(name, X.index, X["Values"].columns)  # type: ignore[arg-type]
+        return _slice(name, "heldout", X, ep, rl.lost_energy, hist_end, last, "string", ex, "heldout")
+    raise ValueError(name)

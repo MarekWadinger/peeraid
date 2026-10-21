@@ -1,0 +1,8 @@
+# Design run of the rolling empirical-quantile baseline (window 30 / 90 / 365 x rule n, m), same folds as jam_design.
+seeds = [0]
+eps = [0.1, 0.25, 0.5, 1.0]
+only = []
+n_jobs = 4
+amr = false
+controller = false
+rq = true
