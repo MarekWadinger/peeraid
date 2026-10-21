@@ -1,4 +1,5 @@
-% 06 - SPC lineage (Shewhart / pooled sigma / multiple-stream / funnel plots / learned-score charts / robust sigma)
+% 06 - SPC lineage (Shewhart / pooled sigma / multiple-stream / funnel plots / learned-score charts / robust sigma /
+%      CUSUM design / risk-adjusted and multi-unit CUSUM / Phase I without clean reference data)
 % Verified 2026-10-20: every DOI resolved via the Crossref REST API (api.crossref.org/works/<doi>);
 % title, authors, venue, volume, issue and pages taken from Crossref metadata.
 % montgomery2020introduction (textbook, no DOI) is kept out (no DOI); see literature/06 (UNVERIFIED).
@@ -301,4 +302,530 @@
   number  = {1},
   pages   = {73--82},
   doi     = {10.1080/00401706.2012.648869},
+}
+
+@article{rousseeuw1993alternatives,
+  author  = {Rousseeuw, Peter J. and Croux, Christophe},
+  title   = {Alternatives to the Median Absolute Deviation},
+  journal = {Journal of the American Statistical Association},
+  year    = {1993},
+  volume  = {88},
+  number  = {424},
+  pages   = {1273--1283},
+  doi     = {10.1080/01621459.1993.10476408},
+}
+
+% ---------- F. CUSUM design (h, k, ARL0, head start) ----------
+% Added 2026-10-20 (CUSUM pass): DOIs resolved via Crossref; abstracts via OpenAlex where indexed.
+
+@article{page1954continuous,
+  author  = {Page, E. S.},
+  title   = {Continuous Inspection Schemes},
+  journal = {Biometrika},
+  year    = {1954},
+  volume  = {41},
+  number  = {1--2},
+  pages   = {100--115},
+  doi     = {10.1093/biomet/41.1-2.100},
+}
+
+@article{brook1972approach,
+  author  = {Brook, D. and Evans, D. A.},
+  title   = {An Approach to the Probability Distribution of Cusum Run Length},
+  journal = {Biometrika},
+  year    = {1972},
+  volume  = {59},
+  number  = {3},
+  pages   = {539--549},
+  doi     = {10.1093/biomet/59.3.539},
+}
+
+@article{lucas1982fast,
+  author  = {Lucas, James M. and Crosier, Ronald B.},
+  title   = {Fast Initial Response for {CUSUM} Quality-Control Schemes: Give Your {CUSUM} a Head Start},
+  journal = {Technometrics},
+  year    = {1982},
+  volume  = {24},
+  number  = {3},
+  pages   = {199--205},
+  doi     = {10.1080/00401706.1982.10487759},
+}
+
+@book{hawkins1998cumulative,
+  author    = {Hawkins, Douglas M. and Olwell, David H.},
+  title     = {Cumulative Sum Charts and Charting for Quality Improvement},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {1998},
+  doi       = {10.1007/978-1-4612-1686-5},
+}
+
+% ---------- G. Risk-adjusted CUSUM and monitoring many units with different baselines ----------
+
+@article{steiner2000monitoring,
+  author  = {Steiner, Stefan H. and Cook, Richard J. and Farewell, Vern T. and Treasure, Tom},
+  title   = {Monitoring Surgical Performance Using Risk-Adjusted Cumulative Sum Charts},
+  journal = {Biostatistics},
+  year    = {2000},
+  volume  = {1},
+  number  = {4},
+  pages   = {441--452},
+  doi     = {10.1093/biostatistics/1.4.441},
+}
+
+@article{grigg2003use,
+  author  = {Grigg, O. A. and Farewell, V. T. and Spiegelhalter, D. J.},
+  title   = {Use of Risk-Adjusted {CUSUM} and {RSPRT} Charts for Monitoring in Medical Contexts},
+  journal = {Statistical Methods in Medical Research},
+  year    = {2003},
+  volume  = {12},
+  number  = {2},
+  pages   = {147--170},
+  doi     = {10.1177/096228020301200205},
+}
+
+@article{grigg2004overview,
+  author  = {Grigg, Olivia and Farewell, Vern},
+  title   = {An Overview of Risk-Adjusted Charts},
+  journal = {Journal of the Royal Statistical Society: Series A (Statistics in Society)},
+  year    = {2004},
+  volume  = {167},
+  number  = {3},
+  pages   = {523--539},
+  doi     = {10.1111/j.1467-985X.2004.0apm2.x},
+}
+
+@article{woodall2006use,
+  author  = {Woodall, William H.},
+  title   = {The Use of Control Charts in Health-Care and Public-Health Surveillance},
+  journal = {Journal of Quality Technology},
+  year    = {2006},
+  volume  = {38},
+  number  = {2},
+  pages   = {89--104},
+  doi     = {10.1080/00224065.2006.11918593},
+}
+
+@article{marshall2004statistical,
+  author  = {Marshall, Clare and Best, Nicky and Bottle, Alex and Aylin, Paul},
+  title   = {Statistical Issues in the Prospective Monitoring of Health Outcomes Across Multiple Units},
+  journal = {Journal of the Royal Statistical Society: Series A (Statistics in Society)},
+  year    = {2004},
+  volume  = {167},
+  number  = {3},
+  pages   = {541--559},
+  doi     = {10.1111/j.1467-985X.2004.apm10.x},
+}
+
+@article{grigg2009local,
+  author  = {Grigg, O. A. and Spiegelhalter, D. J. and Jones, H. E.},
+  title   = {Local and Marginal Control Charts Applied to Methicillin Resistant \emph{Staphylococcus aureus} Bacteraemia Reports in {UK} Acute {National Health Service} Trusts},
+  journal = {Journal of the Royal Statistical Society: Series A (Statistics in Society)},
+  year    = {2009},
+  volume  = {172},
+  number  = {1},
+  pages   = {49--66},
+  doi     = {10.1111/j.1467-985X.2008.00553.x},
+}
+
+@article{spiegelhalter2012statistical,
+  author  = {Spiegelhalter, David and Sherlaw-Johnson, Christopher and Bardsley, Martin and Blunt, Ian and Wood, Christopher and Grigg, Olivia},
+  title   = {Statistical Methods for Healthcare Regulation: Rating, Screening and Surveillance},
+  journal = {Journal of the Royal Statistical Society: Series A (Statistics in Society)},
+  year    = {2012},
+  volume  = {175},
+  number  = {1},
+  pages   = {1--47},
+  doi     = {10.1111/j.1467-985X.2011.01010.x},
+}
+
+@article{gandy2013nonrestarting,
+  author  = {Gandy, Axel and Lau, F. Din-Houn},
+  title   = {Non-Restarting Cumulative Sum Charts and Control of the False Discovery Rate},
+  journal = {Biometrika},
+  year    = {2013},
+  volume  = {100},
+  number  = {1},
+  pages   = {261--268},
+  doi     = {10.1093/biomet/ass066},
+}
+
+@article{xia2022accounting,
+  author  = {Xia, Lu and He, Kevin and Li, Yanming and Kalbfleisch, John D.},
+  title   = {Accounting for Total Variation and Robustness in Profiling Health Care Providers},
+  journal = {Biostatistics},
+  year    = {2022},
+  volume  = {23},
+  number  = {1},
+  pages   = {257--273},
+  doi     = {10.1093/biostatistics/kxaa024},
+}
+
+% ---------- H. Phase I with contaminated or no reference data; calibration under estimated parameters ----------
+
+@article{chakraborti2009phase,
+  author  = {Chakraborti, S. and Human, S. W. and Graham, M. A.},
+  title   = {Phase {I} Statistical Process Control Charts: An Overview and Some Results},
+  journal = {Quality Engineering},
+  year    = {2009},
+  volume  = {21},
+  number  = {1},
+  pages   = {52--62},
+  doi     = {10.1080/08982110802445561},
+}
+
+@article{capizzi2013phase,
+  author  = {Capizzi, Giovanna and Masarotto, Guido},
+  title   = {Phase {I} Distribution-Free Analysis of Univariate Data},
+  journal = {Journal of Quality Technology},
+  year    = {2013},
+  volume  = {45},
+  number  = {3},
+  pages   = {273--284},
+  doi     = {10.1080/00224065.2013.11917938},
+}
+
+@article{jones2004run,
+  author  = {Jones, L. Allison and Champ, Charles W. and Rigdon, Steven E.},
+  title   = {The Run Length Distribution of the {CUSUM} with Estimated Parameters},
+  journal = {Journal of Quality Technology},
+  year    = {2004},
+  volume  = {36},
+  number  = {1},
+  pages   = {95--108},
+  doi     = {10.1080/00224065.2004.11980254},
+}
+
+@article{gandy2013guaranteed,
+  author  = {Gandy, Axel and Kval{\o}y, Jan Terje},
+  title   = {Guaranteed Conditional Performance of Control Charts via Bootstrap Methods},
+  journal = {Scandinavian Journal of Statistics},
+  year    = {2013},
+  volume  = {40},
+  number  = {4},
+  pages   = {647--668},
+  doi     = {10.1002/sjos.12006},
+}
+
+@article{hawkins1987selfstarting,
+  author  = {Hawkins, Douglas M.},
+  title   = {Self-Starting Cusum Charts for Location and Scale},
+  journal = {The Statistician},
+  year    = {1987},
+  volume  = {36},
+  number  = {4},
+  pages   = {299--316},
+  doi     = {10.2307/2348827},
+}
+
+@article{Shin2023EDetectors,
+  author  = {Shin, Jaehyeok and Ramdas, Aaditya and Rinaldo, Alessandro},
+  title   = {E-detectors: A Nonparametric Framework for Sequential Change Detection},
+  journal = {The New England Journal of Statistics in Data Science},
+  year    = {2023},
+  volume  = {2},
+  number  = {2},
+  pages   = {229--260},
+  doi     = {10.51387/23-NEJSDS51},
+}
+
+@article{Vovk2021TestingRandomness,
+  author  = {Vovk, Vladimir},
+  title   = {Testing Randomness Online},
+  journal = {Statistical Science},
+  year    = {2021},
+  volume  = {36},
+  number  = {4},
+  pages   = {595--611},
+  doi     = {10.1214/20-STS817},
+}
+
+@inproceedings{Vovk2021RetrainOrNot,
+  author        = {Vovk, Vladimir and Petej, Ivan and Nouretdinov, Ilia and Ahlberg, Ernst and Carlsson, Lars and Gammerman, Alex},
+  title         = {Retrain or Not Retrain: Conformal Test Martingales for Change-Point Detection},
+  booktitle     = {Proceedings of the Tenth Symposium on Conformal and Probabilistic Prediction and Applications},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {152},
+  pages         = {191--210},
+  year          = {2021},
+  eprint        = {2102.10439},
+  archiveprefix = {arXiv},
+}
+
+@inproceedings{Volkhonskiy2017InductiveConformalMartingales,
+  author        = {Volkhonskiy, Denis and Burnaev, Evgeny and Nouretdinov, Ilia and Gammerman, Alexander and Vovk, Vladimir},
+  title         = {Inductive Conformal Martingales for Change-Point Detection},
+  booktitle     = {Proceedings of the Sixth Workshop on Conformal and Probabilistic Prediction and Applications},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {60},
+  pages         = {132--153},
+  year          = {2017},
+  eprint        = {1706.03415},
+  archiveprefix = {arXiv},
+}
+
+@article{Ho2010MartingaleExchangeability,
+  author  = {Ho, Shen-Shyang and Wechsler, Harry},
+  title   = {A Martingale Framework for Detecting Changes in Data Streams by Testing Exchangeability},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  year    = {2010},
+  volume  = {32},
+  number  = {12},
+  pages   = {2113--2127},
+  doi     = {10.1109/TPAMI.2010.48},
+}
+
+@book{Vovk2022ALRW,
+  author    = {Vovk, Vladimir and Gammerman, Alexander and Shafer, Glenn},
+  title     = {Algorithmic Learning in a Random World},
+  edition   = {2},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2022},
+  doi       = {10.1007/978-3-031-06649-8},
+}
+
+@article{Ramdas2023GameTheoretic,
+  author  = {Ramdas, Aaditya and Gr{\"u}nwald, Peter and Vovk, Vladimir and Shafer, Glenn},
+  title   = {Game-Theoretic Statistics and Safe Anytime-Valid Inference},
+  journal = {Statistical Science},
+  year    = {2023},
+  volume  = {38},
+  number  = {4},
+  pages   = {576--601},
+  doi     = {10.1214/23-STS894},
+}
+
+@misc{Dandapanthula2025MultiStream,
+  author        = {Dandapanthula, Sanjit and Ramdas, Aaditya},
+  title         = {Multiple Testing in Multi-Stream Sequential Change Detection},
+  year          = {2025},
+  eprint        = {2501.04130},
+  archiveprefix = {arXiv},
+  primaryclass  = {stat.ME},
+}
+
+% ---------- J. Residual (forecast-based) charts for autocorrelated data; forecast recovery (D5, 2026-10-21; DOIs via Crossref) ----------
+
+@article{alwan1988time,
+  author  = {Alwan, Layth C. and Roberts, Harry V.},
+  title   = {Time-Series Modeling for Statistical Process Control},
+  journal = {Journal of Business \& Economic Statistics},
+  year    = {1988},
+  volume  = {6},
+  number  = {1},
+  pages   = {87--95},
+  doi     = {10.1080/07350015.1988.10509640},
+}
+
+@article{wardell1994run,
+  author  = {Wardell, Don G. and Moskowitz, Herbert and Plante, Robert D.},
+  title   = {Run-Length Distributions of Special-Cause Control Charts for Correlated Processes},
+  journal = {Technometrics},
+  year    = {1994},
+  volume  = {36},
+  number  = {1},
+  pages   = {3--17},
+  doi     = {10.1080/00401706.1994.10485393},
+}
+
+@article{superville1994evaluation,
+  author  = {Superville, Claude R. and Adams, Benjamin M.},
+  title   = {An Evaluation of Forecast-Based Quality Control Schemes},
+  journal = {Communications in Statistics - Simulation and Computation},
+  year    = {1994},
+  volume  = {23},
+  number  = {3},
+  pages   = {645--661},
+  doi     = {10.1080/03610919408813191},
+}
+
+@article{runger1995average,
+  author  = {Runger, George C. and Willemain, Thomas R. and Prabhu, Sharad},
+  title   = {Average Run Lengths for {CUSUM} Control Charts Applied to Residuals},
+  journal = {Communications in Statistics - Theory and Methods},
+  year    = {1995},
+  volume  = {24},
+  number  = {1},
+  pages   = {273--282},
+  doi     = {10.1080/03610929508831487},
+}
+
+@article{apley1999glrt,
+  author  = {Apley, Daniel W. and Shi, Jianjun},
+  title   = {The {GLRT} for Statistical Process Control of Autocorrelated Processes},
+  journal = {IIE Transactions},
+  year    = {1999},
+  volume  = {31},
+  number  = {12},
+  pages   = {1123--1134},
+  doi     = {10.1080/07408179908969913},
+}
+
+@article{lu1999ewma,
+  author  = {Lu, Chao-Wen and Reynolds, Jr., Marion R.},
+  title   = {{EWMA} Control Charts for Monitoring the Mean of Autocorrelated Processes},
+  journal = {Journal of Quality Technology},
+  year    = {1999},
+  volume  = {31},
+  number  = {2},
+  pages   = {166--188},
+  doi     = {10.1080/00224065.1999.11979913},
+}
+
+% ---------- K. Multi-timescale charts: combined, multi-chart, adaptive, multiscale; multiple charts' budget ----------
+% (exp/mt-reference, 2026-10-21; DOIs resolved via the Crossref REST API, abstracts via OpenAlex)
+
+@article{lucas1982combined,
+  author  = {Lucas, James M.},
+  title   = {Combined {Shewhart-CUSUM} Quality Control Schemes},
+  journal = {Journal of Quality Technology},
+  year    = {1982},
+  volume  = {14},
+  number  = {2},
+  pages   = {51--59},
+  doi     = {10.1080/00224065.1982.11978790},
+}
+
+@article{lucas1990exponentially,
+  author  = {Lucas, James M. and Saccucci, Michael S.},
+  title   = {Exponentially Weighted Moving Average Control Schemes: Properties and Enhancements},
+  journal = {Technometrics},
+  year    = {1990},
+  volume  = {32},
+  number  = {1},
+  pages   = {1--12},
+  doi     = {10.1080/00401706.1990.10484583},
+}
+
+@article{westgard1981multirule,
+  author  = {Westgard, J. O. and Barry, P. L. and Hunt, M. R. and Groth, T.},
+  title   = {A Multi-Rule {Shewhart} Chart for Quality Control in Clinical Chemistry},
+  journal = {Clinical Chemistry},
+  year    = {1981},
+  volume  = {27},
+  number  = {3},
+  pages   = {493--501},
+  doi     = {10.1093/clinchem/27.3.493},
+}
+
+@article{champ1987exact,
+  author  = {Champ, Charles W. and Woodall, William H.},
+  title   = {Exact Results for {Shewhart} Control Charts With Supplementary Runs Rules},
+  journal = {Technometrics},
+  year    = {1987},
+  volume  = {29},
+  number  = {4},
+  pages   = {393--399},
+  doi     = {10.1080/00401706.1987.10488266},
+}
+
+@article{lowry1992multivariate,
+  author  = {Lowry, Cynthia A. and Woodall, William H. and Champ, Charles W. and Rigdon, Steven E.},
+  title   = {A Multivariate Exponentially Weighted Moving Average Control Chart},
+  journal = {Technometrics},
+  year    = {1992},
+  volume  = {34},
+  number  = {1},
+  pages   = {46--53},
+  doi     = {10.1080/00401706.1992.10485232},
+}
+
+@article{sparks2000cusum,
+  author  = {Sparks, Ross S.},
+  title   = {{CUSUM} Charts for Signalling Varying Location Shifts},
+  journal = {Journal of Quality Technology},
+  year    = {2000},
+  volume  = {32},
+  number  = {2},
+  pages   = {157--171},
+  doi     = {10.1080/00224065.2000.11979987},
+}
+
+@article{capizzi2003adaptive,
+  author  = {Capizzi, Giovanna and Masarotto, Guido},
+  title   = {An Adaptive Exponentially Weighted Moving Average Control Chart},
+  journal = {Technometrics},
+  year    = {2003},
+  volume  = {45},
+  number  = {3},
+  pages   = {199--207},
+  doi     = {10.1198/004017003000000023},
+}
+
+@article{zhao2005dual,
+  author  = {Zhao, Yi and Tsung, Fugee and Wang, Zhaojun},
+  title   = {Dual {CUSUM} Control Schemes for Detecting a Range of Mean Shifts},
+  journal = {IIE Transactions},
+  year    = {2005},
+  volume  = {37},
+  number  = {11},
+  pages   = {1047--1057},
+  doi     = {10.1080/07408170500232321},
+}
+
+@article{reynolds2005should,
+  author  = {Reynolds, Jr., Marion R. and Stoumbos, Zachary G.},
+  title   = {Should Exponentially Weighted Moving Average and Cumulative Sum Charts Be Used With {Shewhart} Limits?},
+  journal = {Technometrics},
+  year    = {2005},
+  volume  = {47},
+  number  = {4},
+  pages   = {409--424},
+  doi     = {10.1198/004017005000000382},
+}
+
+@article{bakshi1998multiscale,
+  author  = {Bakshi, Bhavik R.},
+  title   = {Multiscale {PCA} with Application to Multivariate Statistical Process Monitoring},
+  journal = {AIChE Journal},
+  year    = {1998},
+  volume  = {44},
+  number  = {7},
+  pages   = {1596--1610},
+  doi     = {10.1002/aic.690440712},
+}
+
+@article{aradhye2003multiscale,
+  author  = {Aradhye, Hrishikesh B. and Bakshi, Bhavik R. and Strauss, Ramon A. and Davis, James F.},
+  title   = {Multiscale {SPC} Using Wavelets: Theoretical Analysis and Properties},
+  journal = {AIChE Journal},
+  year    = {2003},
+  volume  = {49},
+  number  = {4},
+  pages   = {939--958},
+  doi     = {10.1002/aic.690490412},
+}
+
+@article{ganesan2004wavelet,
+  author  = {Ganesan, Rajesh and Das, Tapas K. and Venkataraman, Vivekanand},
+  title   = {Wavelet-Based Multiscale Statistical Process Monitoring: A Literature Review},
+  journal = {IIE Transactions},
+  year    = {2004},
+  volume  = {36},
+  number  = {9},
+  pages   = {787--806},
+  doi     = {10.1080/07408170490473060},
+}
+
+@inproceedings{zhang2019mscred,
+  author    = {Zhang, Chuxu and Song, Dongjin and Chen, Yuncong and Feng, Xinyang and Lumezanu, Cristian and Cheng, Wei and Ni, Jingchao and Zong, Bo and Chen, Haifeng and Chawla, Nitesh V.},
+  title     = {A Deep Neural Network for Unsupervised Anomaly Detection and Diagnosis in Multivariate Time Series Data},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2019},
+  volume    = {33},
+  number    = {01},
+  pages     = {1409--1416},
+  doi       = {10.1609/aaai.v33i01.33011409},
+}
+
+@article{li2009false,
+  author  = {Li, Yanting and Tsung, Fugee},
+  title   = {False Discovery Rate-Adjusted Charting Schemes for Multistage Process Monitoring and Fault Identification},
+  journal = {Technometrics},
+  year    = {2009},
+  volume  = {51},
+  number  = {2},
+  pages   = {186--205},
+  doi     = {10.1198/tech.2009.0019},
 }

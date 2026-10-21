@@ -1,0 +1,9 @@
+# Design run of the adaptive-model + fixed-rule grid and of ticket_controller (walk-forward folds, every design fleet).
+# Pre-registration: experiments/jam_preregistration.md. Real data / one realisation per fold: seeds = [0].
+seeds = [0]
+eps = [0.1, 0.25, 0.5, 1.0]
+only = []
+controller_stat = "daily_z"
+n_jobs = 8
+amr = true
+controller = true

@@ -32,6 +32,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pyod" },
+    { name = "pythresh" },
     { name = "pytz" },
     { name = "requests" },
     { name = "scikit-learn" },
@@ -70,6 +71,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pydantic-settings", specifier = ">=2.7" },
     { name = "pyod", specifier = ">=1.1" },
+    { name = "pythresh", specifier = ">=1.1.1" },
     { name = "pytz", specifier = ">=2023.3" },
     { name = "requests", specifier = ">=2.31" },
     { name = "scikit-learn", specifier = ">=1.3" },
@@ -1766,6 +1768,21 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0", size = 60824, upload-time = "2026-10-01T05:36:10Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc", size = 23266, upload-time = "2026-10-01T05:36:08.633Z" },
+]
+
+[[package]]
+name = "pythresh"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pyod" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b1/20/8348133fcbac44cb79b074eb89c5dbc41a5bab659b38ec620a931b999950/pythresh-1.1.1.tar.gz", hash = "sha256:868f78448eeeed6b3ab2d22c1e01ffb56fe7d1a7bf94486468e456ae3f327253", size = 571400, upload-time = "2026-06-05T18:29:50.55Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/69/85867a6cda0d6f3d595636a43ed167a04d7a8123bcdf110600219d2fca33/pythresh-1.1.1-py3-none-any.whl", hash = "sha256:a4283eaa383d9acd9705c8c90deb09393abf0eb131dc89218d682bd36e8c69d7", size = 578340, upload-time = "2026-06-05T18:29:49.107Z" },
 ]
 
 [[package]]

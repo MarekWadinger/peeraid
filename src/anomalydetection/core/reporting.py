@@ -46,8 +46,8 @@ def report_anomaly(df_outliers: pd.DataFrame) -> Report:
         report.anomaly_rate = round((df_outliers.values == 1).sum() / df_outliers.size * 100, 2)
 
         report.bad_module = df_outliers.astype(bool).sum().idxmax()
-        sum_bad_module_anomaly = df_outliers[report.bad_module].sum().iloc[0]
-        sum_bad_module = df_outliers[report.bad_module].count().iloc[0]
+        sum_bad_module_anomaly = df_outliers[report.bad_module].sum()
+        sum_bad_module = df_outliers[report.bad_module].count()
         report.bad_module_rate = round(sum_bad_module_anomaly / sum_bad_module * 100, 2)
 
         report.bad_day = df_outliers.astype(bool).sum(axis=1).idxmax()

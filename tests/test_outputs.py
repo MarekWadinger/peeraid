@@ -21,20 +21,15 @@ from anomalydetection.anomaly_detection import (
 from anomalydetection.core.plot import plot_outlier_detection, plot_outlier_detection_plotly
 from anomalydetection.core.reporting import report_anomaly
 
-# evaluate_model returns every module twice (from the Values and Yields halves of the input), so
-# helpers that need unique column names fail. Pre-existing since 2023; strict, so a fix flags these.
-DUPLICATE_COLUMNS = pytest.mark.xfail(
-    raises=ValueError, strict=True, reason="evaluate_model emits duplicate module columns"
-)
 
-
-def test_report_matches_published_stack(pipeline: dict) -> None:
-    # values printed by the original 2023 stack; guards the report alongside the 168-outlier test
+def test_report_matches_revised_pipeline(pipeline: dict) -> None:
+    # values of the revised estimator; guards the report alongside the outlier-count test in test_data.py.
+    # The 2021 values (98.71 %, 1.2.17 at 93.02 %, 2022-02-12) live in tag method-2021.
     report = report_anomaly(pipeline["outliers"])
     assert report.anomaly_rate is not None and report.bad_module_rate is not None and report.bad_day is not None
-    assert 100 - report.anomaly_rate == pytest.approx(98.71)
-    assert report.bad_module == "1.2.17"
-    assert 100 - report.bad_module_rate == pytest.approx(93.02)
+    assert 100 - report.anomaly_rate == pytest.approx(92.82)
+    assert report.bad_module == "1.3.16"
+    assert 100 - report.bad_module_rate == pytest.approx(60.47)
     assert str(report.bad_day.date()) == "2022-02-12"
 
 
@@ -69,17 +64,14 @@ def test_tidy_detection_with_report(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Health of grid" in capsys.readouterr().out
 
 
-@DUPLICATE_COLUMNS
 def test_get_most_anomalous(pipeline: dict) -> None:
     get_most_anomalous(pipeline["outliers"], min_anomalies=1)
 
 
-@DUPLICATE_COLUMNS
 def test_plot_anomaly_low_threshold(pipeline: dict) -> None:
     plot_anomaly(pipeline["outliers"], pipeline["scores"], window=7, min_anomalies=1)
 
 
-@DUPLICATE_COLUMNS
 def test_tidy_detection_with_plot() -> None:
     tidy_detection("data/se_daily.json", plot=True)
 

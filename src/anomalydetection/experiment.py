@@ -102,9 +102,9 @@ def run_experiment(config_path: ExistingFile, results_root: Path = Path("results
     )
     run_dir = Path(results_root) / config_path.stem / run_id
     run_dir.mkdir(parents=True)
-    (run_dir / "config.json").write_text(config.model_dump_json(indent=2))
-    (run_dir / "meta.json").write_text(meta.model_dump_json(indent=2))
-    (run_dir / "result.json").write_text(result.model_dump_json(indent=2))
+    (run_dir / "config.json").write_text(config.model_dump_json(indent=2) + "\n")
+    (run_dir / "meta.json").write_text(meta.model_dump_json(indent=2) + "\n")
+    (run_dir / "result.json").write_text(result.model_dump_json(indent=2) + "\n")
     if dirty:
         (run_dir / "git.diff").write_text(_git("diff", "HEAD", "--", *CODE_PATHS))
     return run_dir

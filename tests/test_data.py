@@ -42,6 +42,8 @@ def test_correct_shape_scores():
     assert set(df_scores.columns) == set(df_train.columns.get_level_values(1))
 
 
-def test_outlier_count_matches_published_stack():
-    # 168 = count from the original 2023 stack (pandas 2.1, pyod 1.1); guards results across dep bumps
-    assert int(df_outliers.sum().sum()) == 168
+def test_outlier_count_matches_revised_pipeline():
+    # 469 = alarms of the revised estimator, each module counted once; guards results across dep bumps.
+    # The 2021 pipeline (tag method-2021) gave 168 = 84 distinct flags counted twice (Values and Yields halves).
+    assert df_outliers.columns.is_unique
+    assert int(df_outliers.sum().sum()) == 469
