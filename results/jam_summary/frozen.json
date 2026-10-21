@@ -1,0 +1,7 @@
+{
+  "amr_sb": "sb|W60|fz1|xs1|n5|m7",
+  "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+  "amr_primary": "fast|W30|fz1|xs1|n5|m7",
+  "ctl": "block|g1|kmin1|kmax5|n2|od7",
+  "rq_window": "30"
+}

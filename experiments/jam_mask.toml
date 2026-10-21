@@ -1,0 +1,15 @@
+# G3 persistent-fault scenario on PVDAQ 7333, seeds 0-19 (experiments/jam_preregistration.md).
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+fleet = "7333"
+eps = 0.5
+amr_sb = "sb|W60|fz1|xs1|n5|m7"
+amr_fast = "fast|W30|fz1|xs1|n5|m7"
+ctl_key = "block|g1|kmin1|kmax5|n2|od7"
+ctl_stat = "daily_z"
+rq_window = 30
+n_ramp = 8
+n_long = 8
+depth = [0.05, 0.3]
+ramp_days = [90, 365]
+long_days = [60, 365]
+n_jobs = 8
