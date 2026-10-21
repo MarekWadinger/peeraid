@@ -35,6 +35,8 @@ class Config(ExperimentConfig):
     n_jobs: PositiveInt = 8
     amr: bool = True
     controller: bool = True
+    rq: bool = False
+    """Rolling empirical-quantile baseline grid (window 30 / 90 / 365)."""
 
 
 class _S(BaseModel):
@@ -43,7 +45,7 @@ class _S(BaseModel):
 
 class Row(_S):
     method: str
-    """"amr" or "ctl"."""
+    """"amr", "ctl" or "rq"."""
     key: str
     eps: float
     n_open: int
@@ -102,6 +104,12 @@ def fold_task(task: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]
                     _, tk, info = c.amr_run(fold, spec, eps)
                     s = c.score_tickets(tk, fold, ctx)
                     rows.append({"method": "amr", "key": spec.key, "eps": eps, "alpha": info["alpha"],
+                                 "resolvable": info["resolvable"], **{k: s[k] for k in KEYS}})  # fmt: skip
+            if cfg["rq"]:
+                for w, n, m in product((30, 90, 365), (2, 3, 5, 7), (3, 7)):
+                    _, tk, info = c.rq_run(fold, w, eps, n, m)
+                    s = c.score_tickets(tk, fold, ctx)
+                    rows.append({"method": "rq", "key": f"rq|W{w}|n{n}|m{m}", "eps": eps, "alpha": info["alpha"],
                                  "resolvable": info["resolvable"], **{k: s[k] for k in KEYS}})  # fmt: skip
             if cfg["controller"]:
                 fs = c.scores(fold, cfg["controller_stat"], eps)
