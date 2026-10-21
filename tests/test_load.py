@@ -37,3 +37,25 @@ def test_valid_records_load(tmp_path: Path) -> None:
 def test_malformed_records_rejected(tmp_path: Path, bad: dict) -> None:
     with pytest.raises(ValidationError):
         get_se_as_df(write(tmp_path, [bad]))
+
+
+def test_train_test_split_seed_zero_is_deterministic():
+    from anomalydetection.anomaly_detection import json_to_df
+    from anomalydetection.core.preprocess import train_test_split
+
+    df = json_to_df("data/se_daily.json")
+    assert train_test_split(df, random_state_num=0)[0].index.equals(train_test_split(df, random_state_num=0)[0].index)
+
+
+def test_robust_standardise_removes_unit_gain_and_offset():
+    import numpy as np
+    import pandas as pd
+
+    from anomalydetection.core.preprocess import robust_standardise
+
+    s = np.sin(np.arange(200) / 5)
+    cols = pd.MultiIndex.from_tuples([("x", "a"), ("x", "b"), ("x", "c")])
+    df = pd.DataFrame(np.c_[s, 3 * s + 7, np.ones(200)], columns=cols)
+    train, test = robust_standardise(df.iloc[:100], df.iloc[100:])
+    assert np.allclose(train[("x", "a")], train[("x", "b")]) and np.allclose(test[("x", "a")], test[("x", "b")])
+    assert (train[("x", "c")] == 0).all()

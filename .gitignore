@@ -200,3 +200,6 @@ safety-report.json
 
 # Experiment runs: commit config/meta/result JSON, keep bulky outputs out of git
 results/**/artifacts/
+
+# Public datasets downloaded by scripts/fetch_*.py (never committed)
+data/external/

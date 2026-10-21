@@ -185,7 +185,7 @@ def list_most_anomalous(df_outliers: pd.DataFrame, min_anomalies: NonNegative = 
     if min_anomalies < 1:
         df_anomaly = df_anomaly / len(df_outliers)
     for i in df_anomaly.index.values:
-        if any(df_anomaly[i] > min_anomalies):
+        if df_anomaly[i] > min_anomalies:
             most_anomalous.append(i)
 
     return most_anomalous
@@ -277,7 +277,7 @@ def scale_df(df_floats: pd.DataFrame, scale: ScaleOption | None = None):
         scaler = None
     elif scale == "minmax":
         scaler = MinMaxScaler(feature_range=(0, 1))
-        # numpy, not the frame: sklearn >= 1.6 rejects the duplicate column names evaluate_model produces
+        # numpy, not the frame: sklearn >= 1.6 rejects duplicate column names
         scaled = scaler.fit_transform(df_floats.to_numpy())
         df_scaled = pd.DataFrame(scaled, index=df_floats.index, columns=df_floats.columns)
     else:

@@ -1,0 +1,340 @@
+% Theme 09: closed-loop rate control of alarm / ticket thresholds (prior art for the ticket-budget controller).
+% Added 2026-10-21 by the citation-finder agent. DOIs checked on Crossref (api.crossref.org); arXiv ids on the
+% arXiv API; PMLR / NeurIPS pages checked for venue. Notes: research/literature/09_rate_control_prior_art.md.
+
+% --- Online conformal / decision calibration -------------------------------------------------------------
+
+@inproceedings{Lekeufack2024ConformalDecisionTheory,
+  author    = {Lekeufack, Jordan and Angelopoulos, Anastasios N. and Bajcsy, Andrea and Jordan, Michael I. and Malik, Jitendra},
+  title     = {Conformal Decision Theory: Safe Autonomous Decisions from Imperfect Predictions},
+  booktitle = {2024 IEEE International Conference on Robotics and Automation (ICRA)},
+  year      = {2024},
+  pages     = {11668--11675},
+  doi       = {10.1109/ICRA57147.2024.10610041},
+  eprint    = {2310.05921},
+  archivePrefix = {arXiv},
+}
+
+@inproceedings{Sun2024ConfidenceSequenceThresholding,
+  author    = {Sun, Sophia Huiwen and Sankararaman, Abishek and Narayanaswamy, Balakrishnan Murali},
+  title     = {Online Adaptive Anomaly Thresholding with Confidence Sequences},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML 2024)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {47105--47132},
+  year      = {2024},
+  url       = {https://proceedings.mlr.press/v235/sun24h.html},
+  note      = {No DOI or arXiv id; verified on PMLR and OpenReview (forum hbsKxUEreL)},
+}
+
+@article{Chambers2006IncrementalQuantile,
+  author  = {Chambers, John M. and James, David A. and Lambert, Diane and Vander Wiel, Scott},
+  title   = {Monitoring Networked Applications With Incremental Quantile Estimation},
+  journal = {Statistical Science},
+  year    = {2006},
+  volume  = {21},
+  number  = {4},
+  pages   = {463--475},
+  doi     = {10.1214/088342306000000583},
+}
+
+% --- Online multiple testing with an error budget --------------------------------------------------------
+
+@article{Foster2008AlphaInvesting,
+  author  = {Foster, Dean P. and Stine, Robert A.},
+  title   = {$\alpha$-Investing: A Procedure for Sequential Control of Expected False Discoveries},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  year    = {2008},
+  volume  = {70},
+  number  = {2},
+  pages   = {429--444},
+  doi     = {10.1111/j.1467-9868.2007.00643.x},
+}
+
+@article{Javanmard2018LORD,
+  author  = {Javanmard, Adel and Montanari, Andrea},
+  title   = {Online Rules for Control of False Discovery Rate and False Discovery Exceedance},
+  journal = {The Annals of Statistics},
+  year    = {2018},
+  volume  = {46},
+  number  = {2},
+  pages   = {526--554},
+  doi     = {10.1214/17-AOS1559},
+}
+
+@inproceedings{Ramdas2017DecayingMemory,
+  author    = {Ramdas, Aaditya and Yang, Fanny and Wainwright, Martin J. and Jordan, Michael I.},
+  title     = {Online Control of the False Discovery Rate with Decaying Memory},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NIPS 2017)},
+  year      = {2017},
+  volume    = {30},
+  doi       = {10.48550/arXiv.1710.00499},
+  eprint    = {1710.00499},
+  archivePrefix = {arXiv},
+}
+
+@inproceedings{Ramdas2018SAFFRON,
+  author    = {Ramdas, Aaditya and Zrnic, Tijana and Wainwright, Martin and Jordan, Michael},
+  title     = {{SAFFRON}: An Adaptive Algorithm for Online Control of the False Discovery Rate},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML 2018)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {4286--4294},
+  year      = {2018},
+  doi       = {10.48550/arXiv.1802.09098},
+  eprint    = {1802.09098},
+  archivePrefix = {arXiv},
+}
+
+% --- SPC with conditional / dynamic control limits (multi-stream FDR: li2009false, in 06_spc_lineage.bib) ----------------------------------
+
+@article{Zhang2015DynamicProbabilityLimits,
+  author  = {Zhang, Xiang and Woodall, William H.},
+  title   = {Dynamic Probability Control Limits for Risk-Adjusted {Bernoulli} {CUSUM} Charts},
+  journal = {Statistics in Medicine},
+  year    = {2015},
+  volume  = {34},
+  number  = {25},
+  pages   = {3336--3348},
+  doi     = {10.1002/sim.6547},
+}
+
+@article{Shen2013PoissonProbabilityLimits,
+  author  = {Shen, Xiaobei and Zou, Changliang and Jiang, Wei and Tsung, Fugee},
+  title   = {Monitoring {Poisson} Count Data with Probability Control Limits When Sample Sizes Are Time Varying},
+  journal = {Naval Research Logistics},
+  year    = {2013},
+  volume  = {60},
+  number  = {8},
+  pages   = {625--636},
+  doi     = {10.1002/nav.21557},
+}
+
+% --- Control engineering: windup, rate regulation, envelopes, worst-case false alarms -------------------
+
+@inproceedings{Astrom1989IntegratorWindup,
+  author    = {{\AA}str{\"o}m, Karl Johan and Rundqwist, Lars},
+  title     = {Integrator Windup and How to Avoid It},
+  booktitle = {1989 American Control Conference},
+  year      = {1989},
+  pages     = {1693--1698},
+  doi       = {10.23919/ACC.1989.4790464},
+}
+
+@article{Kothare1994AntiWindup,
+  author  = {Kothare, Mayuresh V. and Campo, Peter J. and Morari, Manfred and Nett, Carl N.},
+  title   = {A Unified Framework for the Study of Anti-Windup Designs},
+  journal = {Automatica},
+  year    = {1994},
+  volume  = {30},
+  number  = {12},
+  pages   = {1869--1883},
+  doi     = {10.1016/0005-1098(94)90048-5},
+}
+
+@book{Hellerstein2004FeedbackComputing,
+  author    = {Hellerstein, Joseph L. and Diao, Yixin and Parekh, Sujay and Tilbury, Dawn M.},
+  title     = {Feedback Control of Computing Systems},
+  publisher = {Wiley},
+  year      = {2004},
+  doi       = {10.1002/047166880X},
+}
+
+@article{Abdelzaher2002WebServerControl,
+  author  = {Abdelzaher, Tarek F. and Shin, Kang G. and Bhatti, Nina},
+  title   = {Performance Guarantees for Web Server End-Systems: A Control-Theoretical Approach},
+  journal = {IEEE Transactions on Parallel and Distributed Systems},
+  year    = {2002},
+  volume  = {13},
+  number  = {1},
+  pages   = {80--96},
+  doi     = {10.1109/71.980028},
+}
+
+@book{LeBoudec2001NetworkCalculus,
+  author    = {Le Boudec, Jean-Yves and Thiran, Patrick},
+  title     = {Network Calculus: A Theory of Deterministic Queuing Systems for the Internet},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {2050},
+  publisher = {Springer},
+  year      = {2001},
+  doi       = {10.1007/3-540-45318-0},
+}
+
+@inproceedings{Hu2014WorstCaseFalseAlarm,
+  author    = {Hu, Bin and Seiler, Peter},
+  title     = {Worst-Case False Alarm Analysis of Fault Detection Systems},
+  booktitle = {2014 American Control Conference},
+  year      = {2014},
+  pages     = {654--659},
+  doi       = {10.1109/ACC.2014.6859292},
+}
+
+% --- Process alarm management (CEP / JPC / TASE / JLPPI / ISA Trans.) -----------------------------------
+
+@article{Lucke2019AlarmFloodClassification,
+  author  = {Lucke, Matthieu and Chioua, Moncef and Grimholt, Chriss and Hollender, Martin and Thornhill, Nina F.},
+  title   = {Advances in Alarm Data Analysis with a Practical Application to Online Alarm Flood Classification},
+  journal = {Journal of Process Control},
+  year    = {2019},
+  volume  = {79},
+  pages   = {56--71},
+  doi     = {10.1016/j.jprocont.2019.04.010},
+}
+
+@article{Lucke2020AlarmRangeNormalization,
+  author  = {Lucke, Matthieu and Chioua, Moncef and Grimholt, Chriss and Hollender, Martin and Thornhill, Nina F.},
+  title   = {Integration of Alarm Design in Fault Detection and Diagnosis through Alarm-Range Normalization},
+  journal = {Control Engineering Practice},
+  year    = {2020},
+  volume  = {98},
+  pages   = {104388},
+  doi     = {10.1016/j.conengprac.2020.104388},
+}
+
+@article{Hu2016AlarmFloodAlignment,
+  author  = {Hu, Wenkai and Wang, Jiandong and Chen, Tongwen},
+  title   = {A Local Alignment Approach to Similarity Analysis of Industrial Alarm Flood Sequences},
+  journal = {Control Engineering Practice},
+  year    = {2016},
+  volume  = {55},
+  pages   = {13--25},
+  doi     = {10.1016/j.conengprac.2016.05.021},
+}
+
+@article{Afzal2018TimeDeadbands,
+  author  = {Afzal, Muhammad Shahzad and Chen, Tongwen and Bandehkhoda, Ali and Izadi, Iman},
+  title   = {Analysis and Design of Time-Deadbands for Univariate Alarm Systems},
+  journal = {Control Engineering Practice},
+  year    = {2018},
+  volume  = {71},
+  pages   = {96--107},
+  doi     = {10.1016/j.conengprac.2017.10.016},
+}
+
+@article{Cui2025EllipsoidalAlarmThreshold,
+  author  = {Cui, Kaixin and Wu, Wenjing and Shang, Jun and Shi, Dawei},
+  title   = {Dynamic Alarm Monitoring with Data-Driven Ellipsoidal Threshold Learning},
+  journal = {Control Engineering Practice},
+  year    = {2025},
+  volume  = {158},
+  pages   = {106282},
+  doi     = {10.1016/j.conengprac.2025.106282},
+}
+
+@article{Naghoosi2011AlarmChattering,
+  author  = {Naghoosi, Elham and Izadi, Iman and Chen, Tongwen},
+  title   = {Estimation of Alarm Chattering},
+  journal = {Journal of Process Control},
+  year    = {2011},
+  volume  = {21},
+  number  = {9},
+  pages   = {1243--1249},
+  doi     = {10.1016/j.jprocont.2011.07.015},
+}
+
+@article{Kondaveeti2013AlarmChatter,
+  author  = {Kondaveeti, Sandeep R. and Izadi, Iman and Shah, Sirish L. and Shook, David S. and Kadali, Ramesh and Chen, Tongwen},
+  title   = {Quantification of Alarm Chatter Based on Run Length Distributions},
+  journal = {Chemical Engineering Research and Design},
+  year    = {2013},
+  volume  = {91},
+  number  = {12},
+  pages   = {2550--2558},
+  doi     = {10.1016/j.cherd.2013.02.028},
+}
+
+@article{Wang2014ChatteringRepeatingAlarms,
+  author  = {Wang, Jiandong and Chen, Tongwen},
+  title   = {An Online Method to Remove Chattering and Repeating Alarms Based on Alarm Durations and Intervals},
+  journal = {Computers \& Chemical Engineering},
+  year    = {2014},
+  volume  = {67},
+  pages   = {43--52},
+  doi     = {10.1016/j.compchemeng.2014.03.018},
+}
+
+@article{Cheng2013AlarmFilterDesign,
+  author  = {Cheng, Yue and Izadi, Iman and Chen, Tongwen},
+  title   = {Optimal Alarm Signal Processing: Filter Design and Performance Analysis},
+  journal = {IEEE Transactions on Automation Science and Engineering},
+  year    = {2013},
+  volume  = {10},
+  number  = {2},
+  pages   = {446--451},
+  doi     = {10.1109/TASE.2012.2233472},
+}
+
+@article{Goel2017AlarmChallenges,
+  author  = {Goel, Pankaj and Datta, Aniruddha and Mannan, M. Sam},
+  title   = {Industrial Alarm Systems: Challenges and Opportunities},
+  journal = {Journal of Loss Prevention in the Process Industries},
+  year    = {2017},
+  volume  = {50},
+  pages   = {23--36},
+  doi     = {10.1016/j.jlp.2017.09.001},
+}
+
+@article{Zhu2014DynamicAlarmTransitions,
+  author  = {Zhu, Jianfeng and Shu, Yidan and Zhao, Jinsong and Yang, Fan},
+  title   = {A Dynamic Alarm Management Strategy for Chemical Process Transitions},
+  journal = {Journal of Loss Prevention in the Process Industries},
+  year    = {2014},
+  volume  = {30},
+  pages   = {207--218},
+  doi     = {10.1016/j.jlp.2013.07.008},
+}
+
+@article{Wang2022StreamClusteringAlarm,
+  author  = {Wang, Yuehan and Li, Jince and Yang, Bo and Li, Hong-guang},
+  title   = {Stream-Data-Clustering Based Adaptive Alarm Threshold Setting Approaches for Industrial Processes with Multiple Operating Conditions},
+  journal = {ISA Transactions},
+  year    = {2022},
+  volume  = {129},
+  pages   = {594--608},
+  doi     = {10.1016/j.isatra.2022.01.030},
+}
+
+% --- Wind SCADA alarms and AIOps alert overload ------------------------------------------------------------
+
+@article{Wei2022WindSCADAAlarmDiagnosis,
+  author  = {Wei, Lu and Qian, Zheng and Pei, Yan and Wang, Jingyue},
+  title   = {Wind Turbine Fault Diagnosis by the Approach of {SCADA} Alarms Analysis},
+  journal = {Applied Sciences},
+  year    = {2022},
+  volume  = {12},
+  number  = {1},
+  pages   = {69},
+  doi     = {10.3390/app12010069},
+}
+
+@inproceedings{Zhao2020AlertStorm,
+  author    = {Zhao, Nengwen and Chen, Junjie and Peng, Xiao and Wang, Honglin and Wu, Xinya and Zhang, Yuanzong and Chen, Zikai and Zheng, Xiangzhong},
+  title     = {Understanding and Handling Alert Storm for Online Service Systems},
+  booktitle = {Proceedings of the ACM/IEEE 42nd International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP)},
+  year      = {2020},
+  pages     = {162--171},
+  doi       = {10.1145/3377813.3381363},
+}
+
+@inproceedings{Yang2022AlertAntipatterns,
+  author    = {Yang, Tianyi and Shen, Jiacheng and Su, Yuxin and Ren, Xiaoxue and Yang, Yongqiang and Lyu, Michael R.},
+  title     = {Characterizing and Mitigating Anti-patterns of Alerts in Industrial Cloud Systems},
+  booktitle = {2022 52nd Annual IEEE/IFIP International Conference on Dependable Systems and Networks (DSN)},
+  year      = {2022},
+  pages     = {393--401},
+  doi       = {10.1109/DSN53405.2022.00047},
+}
+
+% --- Event-level evaluation ---------------------------------------------------------------------------------
+
+@inproceedings{Tatbul2018TSPrecisionRecall,
+  author    = {Tatbul, Nesime and Lee, Tae Jun and Zdonik, Stan and Alam, Mejbah and Gottschlich, Justin},
+  title     = {Precision and Recall for Time Series},
+  booktitle = {Advances in Neural Information Processing Systems 31 (NeurIPS 2018)},
+  year      = {2018},
+  volume    = {31},
+  doi       = {10.48550/arXiv.1803.03639},
+  eprint    = {1803.03639},
+  archivePrefix = {arXiv},
+}

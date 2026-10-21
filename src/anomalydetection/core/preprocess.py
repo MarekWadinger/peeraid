@@ -173,8 +173,34 @@ def train_test_split(
     """
     if train_size >= 1:
         train_size = train_size / 100
-    random_state = np.random.seed(random_state_num) if random_state_num else None
-
-    df_train, df_test = tt_split(df, train_size=train_size, random_state=random_state, shuffle=shuffle)
+    # an int seed gives the same split as the old np.random.seed side effect, and also seeds 0
+    df_train, df_test = tt_split(df, train_size=train_size, random_state=random_state_num, shuffle=shuffle)
 
     return df_train, df_test
+
+
+@validated
+def robust_standardise(df_train: pd.DataFrame, df_test: pd.DataFrame | None = None):
+    """Standardise every column by its own training median and 1.4826 * MAD.
+
+    For a fleet (columns = (feature, unit)) this removes per-unit gain and offset (x = g * s + o maps to the
+    standardised s), so a pooled detector compares shapes, not levels. Median and MAD tolerate < 50 % faulty
+    samples. A constant column keeps scale 1.
+
+    Parameters
+        ----------
+        df_train:
+            pd.DataFrame the statistics are computed on.
+        df_test:
+            optional pd.DataFrame with the same columns, transformed with the training statistics.
+
+    Returns
+        -------
+        standardised df_train, or (df_train, df_test) when df_test is given.
+    """
+    centre = df_train.median()
+    scale = 1.4826 * (df_train - centre).abs().median()
+    scale = scale.mask(scale == 0, 1.0)
+    if df_test is None:
+        return (df_train - centre) / scale
+    return (df_train - centre) / scale, (df_test - centre) / scale
