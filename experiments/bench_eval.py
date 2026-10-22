@@ -81,6 +81,7 @@ class Result(ExperimentResult):
     rows: list[Row]
     tests: list[Test]
     seconds: dict[str, float]
+    not_applicable: dict[str, str]
 
 
 def run(config: Config) -> Result:
@@ -94,7 +95,7 @@ def run(config: Config) -> Result:
 
     def add(m: Any, name: str, mode: str, eps: float | None, out: Any, knob: float | None = None,
             info: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
-        met, f, o = c.score(b, out)
+        met, f, o = c.score(b, out, eps if eps is not None else c.PRIMARY_EPS, m.score)
         rows.append(Row(method=name, role=m.role, source=m.source, flag=c.flag(name, config.fleet), mode=mode,
                         eps=eps, knob=knob, info=info or {}, metrics=met, unit_false=f, unit_open=o))  # fmt: skip
         return met
@@ -146,5 +147,5 @@ def run(config: Config) -> Result:
         mon_end=str(b.fold.X.index[-1].date()), n_units=len(ctx.units), n_units_total=int(b.fold.X["Values"].shape[1]),
         unit_years=float(ctx.unit_years), n_episodes=len(ctx.scored),
         n_by_dur={k: int((b.dur_bin == k).sum()) for k in ("1", "2-6", "ge7")}, units=ctx.units, rows=rows,
-        tests=tests, seconds=seconds,
+        tests=tests, seconds=seconds, not_applicable=c.NOT_APPLICABLE,
     )  # fmt: skip
