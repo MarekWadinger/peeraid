@@ -1,3 +1,4 @@
+# type: ignore
 # ruff: noqa: E501
 """Aggregate the ``bench_<fleet>`` runs: long tables, validity, matched recall, ranks, Friedman / Nemenyi, bench.md.
 
@@ -199,7 +200,7 @@ def main() -> None:
     for fl in ALL:
         results[fl], metas[fl] = load_run(fl)
     df = long_table(results)
-    df.drop(columns=["ttd"]).to_csv(OUT / "rows.csv", index=False)
+    df.drop(columns=["ttd"]).to_csv(OUT / "rows.csv.gz", index=False)
     nom = expand_published(df[df["mode"].isin(["nominal", "published"])])
     mat = df[df["mode"] == "matched"]
     val = validity(nom)
@@ -355,6 +356,7 @@ def main() -> None:
     pv["mean rank PV"] = mr.loc[pv.index, "validity|pv"]
     pv["mean rank wind"] = mr.loc[pv.index, "validity|wind"]
     pv = pv.sort_values("mean rank core7").reset_index()
+    pv.insert(1, "tier", [TIER.get(m, "C") for m in pv["method"]])
     pv["method"] = [m + ("" if not any(flag.get((f, m)) == "IS" for f in ALL) else "*") for m in pv["method"]]
     L.append(md_table(pv, {"mean rank core7": ".1f", "mean rank PV": ".1f", "mean rank wind": ".1f"}) + "\n")
     L.append(
@@ -368,7 +370,7 @@ def main() -> None:
     )
     L.append(
         "Cell = episode recall; `*` in-sample, `~` design-adjacent, `!` match not ok (realised openings outside "
-        "[0.8, 1.25] x target: the knob cannot reach it). Ranks over all methods with a knob (26); ties averaged.\n"
+        "[0.8, 1.25] x target: the knob cannot reach it). Ranks over all methods with a knob (30); ties averaged. A `!` cell is ranked on the recall it realised, so it is favoured when the match overshoots (ali_peer_index: its silent-day rule alarms on every gap day and puts a floor under the openings) and disfavoured when it undershoots.\n"
     )
     m5 = mat[mat["eps"] == PRIMARY]
     cells = m5.pivot(index="method", columns="fleet", values="recall")[list(ALL)]
@@ -386,13 +388,14 @@ def main() -> None:
         row["not-ok cells (core7, eps .5)"] = int((~okc.loc[list(CORE), me].astype(bool)).sum())
         out_rows.append(row)
     t4 = pd.DataFrame(out_rows).sort_values("mean rank core7")
+    t4.insert(1, "tier", [TIER.get(m, "C") for m in t4["method"]])
     L.append(md_table(t4, {c: ".1f" for c in t4.columns if c.startswith("mean rank")}) + "\n")
 
     # friedman
     L.append("## 5. Friedman / Nemenyi critical-difference analysis\n")
     L.append(
         "Fleets are the blocks (7 core fleets; all 10 as a sensitivity), methods the treatments, alpha = 0.05, Nemenyi "
-        "CD = q_alpha sqrt(k(k+1)/(6N)). `headline` = our families plus the named published baselines, re-ranked within "
+        "CD = q_alpha sqrt(k(k+1)/(6N)). `headline` = our families plus the Tier A competitors of research/baselines.md, re-ranked within "
         "the subset. Figures: `results/bench/cd_*.svg`.\n"
     )
     show = frd.copy()
@@ -447,12 +450,13 @@ def main() -> None:
             g = tp[(tp["reference"] == ref) & (tp["fleet"] == fl)]
             if g.empty:
                 continue
-            best = g.sort_values("diff").iloc[0]
+            gok = g[g["ok_method"].astype(bool)]  # best among the methods whose match is ok (an overshoot is not a win)
+            best = (gok if len(gok) else g).sort_values("diff").iloc[0]
             rows6.append({"reference": ref, "fleet": LABEL[fl], "recall ref": g["recall_ref"].iloc[0],
                           "best method": best["method"] + tag(fl, best["method"]), "its recall": best["recall_method"],
                           "diff [95% CI]": f"{best['diff']:+.3f} [{best['ci_lo']:+.3f}, {best['ci_hi']:+.3f}]",
-                          "methods significantly better": int((g["ci_hi"] < 0).sum()),
-                          "methods significantly worse": int((g["ci_lo"] > 0).sum()), "methods tested": len(g)})  # fmt: skip
+                          "methods significantly better": int((gok["ci_hi"] < 0).sum()),
+                          "methods significantly worse": int((gok["ci_lo"] > 0).sum()), "methods tested (match ok)": len(gok)})  # fmt: skip
     L.append(md_table(pd.DataFrame(rows6)) + "\n")
 
     # pooled by duration
@@ -571,7 +575,7 @@ def main() -> None:
             )
             + "\n"
         )
-        cl = pd.DataFrame([{"operating point": k, **v} for k, v in ra["clean"].items()])
+        cl = pd.DataFrame([{"operating point": k.replace("|", " / "), **v} for k, v in ra["clean"].items()])
         L.append("Clean-fleet openings per operating point (eps = 0.5 target):\n")
         L.append(md_table(cl, {"open_rate": ".2f", "knob": ".3g"}) + "\n")
 
@@ -599,6 +603,7 @@ def main() -> None:
                 r.groupby("method")[
                     [
                         "AP_ub",
+                        "AP_nonoutage_ub",
                         "AP_lb",
                         "precision_ub",
                         "recall",

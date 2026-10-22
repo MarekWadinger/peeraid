@@ -1,0 +1,16 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleet": "hot_design",
+  "eps": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "n_boot": 2000,
+  "skip": [],
+  "only": [],
+  "matched": true
+}
