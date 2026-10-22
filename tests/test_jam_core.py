@@ -107,3 +107,61 @@ def test_freeze_keeps_a_persistent_fault_alarmed_where_the_free_model_absorbs_it
     fr = en.run_rule(en.innovations(r, en.Amr("sb", 30), 0.004), k, 3, 3)
     assert held[300:, 0].mean() > 0.9  # frozen model never learns the fault
     assert fr[400:, 0].mean() < 0.5 and free.shape == r.shape  # the unprotected-by-freeze model re-bases
+
+
+# ─── Post-hoc corrections (jam.md erratum): rolling-quantile validity requirement and the daily_z default_cut ────────
+
+
+def _core():
+    path = Path(__file__).resolve().parents[1] / "experiments" / "jam_core.py"
+    spec = importlib.util.spec_from_file_location("jam_core_under_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["jam_core_under_test"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _fold(core, seed: int = 0, T: int = 500, N: int = 8, gated: float = 0.12):
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2020-01-01", periods=T, freq="D")
+    base = 10 + 3 * np.sin(np.arange(T) / 58.0)
+    x = base[:, None] * (1 + 0.03 * rng.standard_normal((T, N)))
+    x[330:420, 0] *= 0.4  # a persistent fault on unit 0 in the monitored window
+    x[rng.random((T, N)) < gated] = np.nan  # the low-energy gate masks days
+    cols = pd.MultiIndex.from_product([["Values"], [f"u{i}" for i in range(N)]])
+    X = pd.DataFrame(x, index=idx, columns=cols)
+    ep = pd.DataFrame({"unit": ["u0"], "cls": ["outage"], "depth": [0.6], "onset": [idx[330]], "end": [idx[419]]})
+    lost = pd.DataFrame(0.0, index=idx, columns=[f"u{i}" for i in range(N)])
+    return core.Fold("syn", "t", X, pd.Timestamp(idx[250]), ep, lost, groups="fleet")
+
+
+def test_rolling_quantile_window_30_assesses_most_valid_days_with_the_gate() -> None:
+    core = _core()
+    assert core.rq_min_valid(30) == 24
+    assert core.rq_min_valid(90) == 30 and core.rq_min_valid(365) == 30
+    fold = _fold(core)
+    c, nv = core.rq_counts(fold, 30)
+    r, H, _ = core._residual_matrix(fold)
+    valid = ~np.isnan(r.to_numpy(float))[H:]
+    old = ((nv[H:] >= 30) & valid).sum() / valid.sum()
+    new = ((nv[H:] >= core.rq_min_valid(30)) & valid).sum() / valid.sum()
+    assert old < 0.1  # the uncorrected requirement switched RQ-30 off on > 90 % of valid unit-days
+    assert new > 0.5 and new > 10 * old
+    alarms, tickets, _ = core.rq_run(fold, 30, 0.5, 5, 7)
+    assert len(tickets) > 0  # and the corrected rule alarms on the persistent fault
+
+
+def test_daily_z_score_default_cut_tracks_epsilon_not_the_cache() -> None:
+    from anomalydetection.controller import gaussian_cut
+
+    core = _core()
+    fold = _fold(core)
+    a = core.scores(fold, "daily_z", 0.1)
+    b = core.scores(fold, "daily_z", 1.0)
+    assert a.default_cut == pytest.approx(gaussian_cut(core.budget_of(0.1)))
+    assert b.default_cut == pytest.approx(gaussian_cut(core.budget_of(1.0)))
+    assert a.default_cut != b.default_cut
+    assert a.monitor.equals(b.monitor)  # only the cut depends on eps

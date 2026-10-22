@@ -371,6 +371,14 @@ def rq_counts(fold: Fold, window: int) -> tuple[np.ndarray, np.ndarray]:
 
 RQ_MIN_VALID = 30
 """rolling_quantile: valid past values needed in the window for a limit (below it the state holds, no alarm)."""
+RQ_MIN_FRAC = 0.8
+"""Post-hoc correction (jam.md erratum): with the low-energy gate masking about 12 % of unit-days, a 30-row window is
+fully valid on only 3-8 % of unit-days, so ``RQ_MIN_VALID`` = 30 left RQ-30 mostly switched off. The requirement is now
+min(RQ_MIN_VALID, ceil(RQ_MIN_FRAC x window)): 24 for window 30, unchanged (30) for windows 90 and 365."""
+
+
+def rq_min_valid(window: int) -> int:
+    return min(RQ_MIN_VALID, int(np.ceil(RQ_MIN_FRAC * window)))
 
 
 def rq_run(
@@ -385,7 +393,7 @@ def rq_run(
     if alpha is None:
         alpha, resolvable = alpha_of(eps, n, m)
     e_rank = np.maximum(1, np.rint(nv * alpha))  # numpy rounds half to even
-    z = np.where(nv >= RQ_MIN_VALID, np.where(c < e_rank, -1.0, 1.0), np.nan)
+    z = np.where(nv >= rq_min_valid(window), np.where(c < e_rank, -1.0, 1.0), np.nan)
     z[np.isnan(r.to_numpy(dtype=float))] = np.nan
     out = _en.run_rule(z, 0.5, n, m)
     full = pd.DataFrame(out, index=r.index, columns=r.columns)
@@ -417,7 +425,12 @@ def scores(fold: Fold, stat: str, eps: float) -> FleetScore:
     n = len(c.units)
     key = (stat, conformal_window(eps, n) if stat == "conformal_rank" else 0)
     if key in fold._ctx:
-        return fold._ctx[key]
+        fs0 = fold._ctx[key]
+        if stat == "daily_z":  # eps-independent except default_cut (gaussian_cut of the budget)
+            cut = float(gaussian_cut(budget_of(eps)))
+            return FleetScore(statistic=fs0.statistic, history=fs0.history, monitor=fs0.monitor, default_cut=cut,
+                              n=fs0.n, off_delay=fs0.off_delay)  # fmt: skip
+        return fs0
     if stat.startswith("amr_"):  # "amr_sb30" / "amr_fast60": the model's innovations, cross-sectional robust z
         fam, hor = ("sb", int(stat[6:])) if stat.startswith("amr_sb") else ("fast", int(stat[8:]))
         r, H, _ = _residual_matrix(fold)
