@@ -1,0 +1,18 @@
+{
+  "experiment": "bench_hot_ho",
+  "run_id": "20261022T091631Z-4767c07",
+  "git_commit": "4767c073d98958e4040ce638b9426c32d90a7f7b",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-22T09:16:31.354809Z",
+  "finished": "2026-10-22T09:52:39.848914Z"
+}

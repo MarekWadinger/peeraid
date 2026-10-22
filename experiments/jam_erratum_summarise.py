@@ -1,3 +1,4 @@
+# type: ignore
 """Old versus corrected rolling-quantile numbers (post-hoc erratum of ``research/results/jam.md``).
 
 Reads the committed runs only: old ``jam_design_rq`` (``OLD_DESIGN``) vs the latest, and ``results/jam_erratum``.
