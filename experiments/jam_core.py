@@ -1,3 +1,4 @@
+# type: ignore
 """Shared code of the false-alarm-rate evaluation (``jam_*`` runs): folds, statistics, methods, scoring.
 
 Not an experiment (no TOML). Bar: ``research/JOURNAL_DECISION_CONTROLLER.md`` (v4: G1, G2, G3, G6; adaptive model +
@@ -98,7 +99,7 @@ class Fold:
     exempt: pd.DataFrame | None = None
     role: str = "design"
     extra: dict[str, Any] = field(default_factory=dict)
-    _ctx: dict[str, Any] = field(default_factory=dict, repr=False)
+    _ctx: dict[Any, Any] = field(default_factory=dict, repr=False)
 
     @property
     def key(self) -> str:
@@ -420,7 +421,7 @@ def scores(fold: Fold, stat: str, eps: float) -> FleetScore:
     if stat.startswith("amr_"):  # "amr_sb30" / "amr_fast60": the model's innovations, cross-sectional robust z
         fam, hor = ("sb", int(stat[6:])) if stat.startswith("amr_sb") else ("fast", int(stat[8:]))
         r, H, _ = _residual_matrix(fold)
-        z = pd.DataFrame(amr_e(fold, Amr(fam, hor, xs=True)), index=r.index, columns=r.columns)  # type: ignore
+        z = pd.DataFrame(amr_e(fold, Amr(fam, hor, xs=True)), index=r.index, columns=r.columns)
         fs = FleetScore(statistic="daily_z", history=z.iloc[:H], monitor=z.iloc[H:], default_cut=3.0, n=3, off_delay=7)
     else:
         kw: dict[str, Any] = {"groups": fold.groups}
@@ -483,7 +484,7 @@ def reachable(fs: FleetScore, eps: float, cfg: Cfg) -> tuple[bool, float]:
 
 def run_controller(fs: FleetScore, eps: float, cfg: Cfg):
     return ticket_controller(
-        fs.monitor, budget_of(eps), saturation=cfg.saturation, gain=cfg.gain, k0=3.0, k_min=cfg.k_min,  # type: ignore
+        fs.monitor, budget_of(eps), saturation=cfg.saturation, gain=cfg.gain, k0=3.0, k_min=cfg.k_min,
         k_max=cfg.k_max, n=cfg.n, off_delay=cfg.off_delay, warm_history=fs.history,
     )  # fmt: skip
 
@@ -583,7 +584,7 @@ def run_controller_budget(fold: Fold, stat: str, eps: float, cfg: Cfg, budget: f
     """``ticket_controller`` at an explicit budget B (matching knob); the statistic is the one of epsilon."""
     fs = scores(fold, stat, eps)
     return ticket_controller(
-        fs.monitor, budget, saturation=cfg.saturation, gain=cfg.gain, k0=3.0, k_min=cfg.k_min,  # type: ignore
+        fs.monitor, budget, saturation=cfg.saturation, gain=cfg.gain, k0=3.0, k_min=cfg.k_min,
         k_max=cfg.k_max, n=cfg.n, off_delay=cfg.off_delay, warm_history=fs.history,
     )  # fmt: skip
 

@@ -1,0 +1,19 @@
+# SolarEdge case study (label-free forward pass); frozen configurations of experiments/jam_preregistration.md.
+# The base detectors are deterministic; seeds is [0].
+seeds = [0]
+data = "data/se_daily.json"
+history_days = 60
+eps = [0.1, 0.25, 0.5, 1.0]
+amr_sb = "sb|W60|fz1|xs1|n5|m7"
+amr_fast = "fast|W30|fz1|xs1|n5|m7"
+ctl_key = "block|g1|kmin1|kmax5|n2|od7"
+rq_window = 30
+classifier = "K Nearest Neighbors"
+c0 = 0.0046
+k = 3.0
+refit = 7
+story_module = "1.6.7"
+hot_strings = ["1.3", "1.5"]
+cluster_min = 3
+study_first_flag = "2021-08-05"
+manual_suspicion = "2021-09-05"
