@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "7333",
+    "penmanshiel",
+    "kelmarsh",
+    "9068"
+  ],
+  "eps": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+  "rq_window": 30
+}

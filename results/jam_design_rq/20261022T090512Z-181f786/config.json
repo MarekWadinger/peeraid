@@ -1,0 +1,17 @@
+{
+  "seeds": [
+    0
+  ],
+  "eps": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "only": [],
+  "controller_stat": "daily_z",
+  "n_jobs": 4,
+  "amr": false,
+  "controller": false,
+  "rq": true
+}
