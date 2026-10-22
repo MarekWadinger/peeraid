@@ -1,0 +1,109 @@
+{
+  "7333": {
+    "hist_end": "2017-10-31",
+    "mon_end": "2023-10-31",
+    "n_units": 112,
+    "unit_years": 543.479808350445,
+    "n_episodes": 127,
+    "episodes_by_year": {
+      "2017": 2,
+      "2018": 47,
+      "2019": 18,
+      "2020": 15,
+      "2021": 15,
+      "2022": 17,
+      "2023": 13
+    },
+    "frozen": {
+      "amr_sb": "sb|W60|fz1|xs1|n5|m7",
+      "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+      "ctl": "block|g1|kmin1|kmax5|n2|od7"
+    },
+    "provenance": {
+      "safeband_commit": "018038ac5023df16a34a40f7271427b1d125c0bd",
+      "safeband_dirty": "False",
+      "river_version": "0.22.0",
+      "safeband_import_path": "../adaptive-interpretable-ad/safeband"
+    }
+  },
+  "penmanshiel": {
+    "hist_end": "2017-06-02",
+    "mon_end": "2023-12-31",
+    "n_units": 14,
+    "unit_years": 91.05270362765229,
+    "n_episodes": 81,
+    "episodes_by_year": {
+      "2017": 4,
+      "2018": 6,
+      "2019": 12,
+      "2020": 7,
+      "2021": 14,
+      "2022": 21,
+      "2023": 17
+    },
+    "frozen": {
+      "amr_sb": "sb|W60|fz1|xs1|n5|m7",
+      "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+      "ctl": "block|g1|kmin1|kmax5|n2|od7"
+    },
+    "provenance": {
+      "safeband_commit": "018038ac5023df16a34a40f7271427b1d125c0bd",
+      "safeband_dirty": "False",
+      "river_version": "0.22.0",
+      "safeband_import_path": "../adaptive-interpretable-ad/safeband"
+    }
+  },
+  "kelmarsh": {
+    "hist_end": "2017-05-01",
+    "mon_end": "2024-12-31",
+    "n_units": 6,
+    "unit_years": 46.0041067761807,
+    "n_episodes": 28,
+    "episodes_by_year": {
+      "2017": 1,
+      "2018": 1,
+      "2019": 1,
+      "2020": 3,
+      "2021": 7,
+      "2022": 4,
+      "2023": 3,
+      "2024": 8
+    },
+    "frozen": {
+      "amr_sb": "sb|W60|fz1|xs1|n5|m7",
+      "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+      "ctl": "block|g1|kmin1|kmax5|n2|od7"
+    },
+    "provenance": {
+      "safeband_commit": "018038ac5023df16a34a40f7271427b1d125c0bd",
+      "safeband_dirty": "False",
+      "river_version": "0.22.0",
+      "safeband_import_path": "../adaptive-interpretable-ad/safeband"
+    }
+  },
+  "9068": {
+    "hist_end": "2018-08-23",
+    "mon_end": "2025-04-30",
+    "n_units": 24,
+    "unit_years": 152.08213552361397,
+    "n_episodes": 109,
+    "episodes_by_year": {
+      "2019": 1,
+      "2020": 12,
+      "2021": 11,
+      "2023": 61,
+      "2024": 24
+    },
+    "frozen": {
+      "amr_sb": "sb|W60|fz1|xs1|n5|m7",
+      "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+      "ctl": "block|g1|kmin1|kmax5|n2|od7"
+    },
+    "provenance": {
+      "safeband_commit": "018038ac5023df16a34a40f7271427b1d125c0bd",
+      "safeband_dirty": "False",
+      "river_version": "0.22.0",
+      "safeband_import_path": "../adaptive-interpretable-ad/safeband"
+    }
+  }
+}
