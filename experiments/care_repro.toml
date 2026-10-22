@@ -1,0 +1,11 @@
+# Reproduction of the CARE baselines (experiments/care_repro.py). Runs: scripts/care_efd_run.py, EnergyFaultDetector 43ee4a2.
+seeds = [0, 1, 2, 3, 4]  # v6: 5 seeds, v2: 0-1, v1: 0 (cost); each run's own seeds are read from its directory; seeds of the baseline runs (global keras / numpy / random seeds; the package has none of its own)
+efd_python = ".venv-efd/bin/python"
+efd_commit = "43ee4a2b230815b832bf69f9656f7d421cb22466"
+scorer = "scripts/care_efd_score.py"
+expected_events = 95
+
+[runs]
+v6 = "data/external/care_v6/efd_runs/v6"
+v2 = "data/external/care_v6/efd_runs/v2"  # id index (timestamps of v2 are inconsistent)
+v1 = "data/external/care_v6/efd_runs/v1"
