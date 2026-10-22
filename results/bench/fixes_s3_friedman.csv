@@ -1,0 +1,15 @@
+scope,metric,blocks,methods (cannot-alarm dropped),chi2,p,Nemenyi CD,top 3 (mean rank),best Tier A/B (mean rank)
+core 7,recall at matched rate,7,28,67.64567206192821,2.4148356075743062e-05,16.33253153659622,rule_xy 7.0; peers_leloux 7.1; bridges_threshold 7.8,rule_xy 7.0; papatheou_evs 9.4
+core 7,rate validity (ours),7,34,128.2991596638656,3.5805405689861647e-13,20.278484546087917,aci 2.1; safeband_pub 3.6; conformal_pid 4.1,safeband_pub 3.6; safeband_eps 6.6
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",recall at matched rate,6,28,63.07512315270924,0.000102817222026761,17.641150306208168,rule_xy 7.1; peers_leloux 7.2; papatheou_evs 8.0,rule_xy 7.1; papatheou_evs 8.0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",rate validity (ours),6,34,110.47983193277324,2.7441766830551103e-10,21.903266683311138,aci 2.2; safeband_pub 3.3; conformal_pid 4.5,safeband_pub 3.3; safeband_eps 6.2
+core without HoT 2016-19 (6),recall at matched rate,6,28,55.826354679802996,0.0009041632097543021,17.641150306208168,rule_xy 7.2; peers_leloux 7.8; conformal_pid 8.7,rule_xy 7.2; cambron_ewma 8.8
+core without HoT 2016-19 (6),rate validity (ours),6,34,109.2899159663866,4.2231406361511455e-10,21.903266683311138,aci 2.2; safeband_pub 3.3; conformal_pid 4.5,safeband_pub 3.3; safeband_eps 6.5
+core without HoT 2020-24 (6),recall at matched rate,6,28,67.32635467980299,2.6767335952640222e-05,17.641150306208168,rule_xy 6.5; peers_leloux 7.2; papatheou_evs 7.4,rule_xy 6.5; papatheou_evs 7.4
+core without HoT 2020-24 (6),rate validity (ours),6,34,118.47647058823539,1.4513052486501084e-11,21.903266683311138,aci 2.2; safeband_pub 3.5; conformal_pid 4.5,safeband_pub 3.5; safeband_eps 6.3
+"wind, 4 fleets",recall at matched rate,4,28,56.041256157635466,0.0008497982176474349,21.605908362976614,peers_leloux 4.0; bridges_threshold 5.0; rule_xy 5.8,rule_xy 5.8; papatheou_evs 12.9
+"wind, 4 fleets",rate validity (ours),4,34,84.6718487394958,2.0054136512188873e-06,26.825913537107574,aci 1.9; conformal_pid 3.2; martinez_gil 4.5,safeband_pub 5.5; zhao2019 7.0
+"wind, HoT merged (3 blocks)",recall at matched rate,3,28,48.84975369458131,0.006161213639930596,24.94835401890187,peers_leloux 3.2; bridges_threshold 5.0; rule_xy 5.5,rule_xy 5.5; leloux 10.8
+"wind, HoT merged (3 blocks)",rate validity (ours),3,34,62.08067226890757,0.0016113194342956658,30.97589680381337,aci 2.2; conformal_pid 3.7; martinez_gil 5.0,safeband_pub 5.7; zhao2019 8.0
+"PV, 3 fleets (labels derived from the production signal)",recall at matched rate,3,28,39.258620689655174,0.060008366285670765,24.94835401890187,papatheou_evs 4.7; ali_peer_index 5.0; cambron_ewma 5.3,papatheou_evs 4.7; ali_peer_index 5.0
+"PV, 3 fleets (labels derived from the production signal)",rate validity (ours),3,34,81.83529411764712,4.973666008919636e-06,30.97589680381337,safeband_pub 1.0; aci 2.3; safeband_eps 2.7,safeband_pub 1.0; safeband_eps 2.7

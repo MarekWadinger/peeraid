@@ -162,7 +162,7 @@ def f1_tables(R: pd.DataFrame, results: dict, tier: dict[str, str]) -> tuple[dic
     )
     o = orc.copy()
     o["fleet"] = [LABEL[f] for f in o["fleet"]]
-    o["unresolvable"] = np.where(o["unresolvable"], "UNRESOLVABLE", "")
+    o["unresolvable"] = np.where(o["unresolvable"], "UNRESOLVABLE", "-")
     L.append(
         md(
             o.rename(
@@ -722,7 +722,7 @@ def s7_table(R: pd.DataFrame, tier: dict[str, str]) -> tuple[dict, list[str]]:
             kind = "published mechanism reference (Tier C, not a fleet-problem competitor)"
         else:
             kind = "ours: variant, near-duplicate or mechanism baseline"
-        rows.append({"method": m, "kind": kind, "paper": PAPER.get(m, "")})
+        rows.append({"method": m, "kind": kind, "paper": PAPER.get(m, "-")})
     t = pd.DataFrame(rows)
     papers = sorted(set(t[t["kind"].str.startswith("published competitor")]["paper"]))
     cnt = t.groupby("kind").size()

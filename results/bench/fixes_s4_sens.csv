@@ -1,0 +1,4 @@
+competitor,variant,deviation varied,fleets,published row: false/uy exempt,variant: false/uy exempt,published row: recall,variant: recall,published row: alarm-day share,variant: alarm-day share,design per uy,variant x design
+cambron_ewma,cambron_ewma_ref365,sigma_i from the last 365 history rows (one reference year),7,2.554654972806742,2.5782929728978257,0.459392719308088,0.459392719308088,0.05823228018518877,0.05782548476454294,,
+papatheou_evs,papatheou_evs_block30,GEV block length 30 d instead of 7 d,7,3.7181698661789695,5.101430612249789,0.6060020290828744,0.624741515074937,0.022381012339461093,0.031521802297425565,3.6525,1.3966955817247884
+ali_peer_index,ali_insample_threshold,"99th-percentile threshold over the whole series (in-sample, as the code)",6,2.497663563072558,2.642706845223229,0.6308116503731849,0.6106287848016066,0.0033276652858159213,0.005088628416596447,3.6525,0.723533701635381

@@ -518,8 +518,8 @@ def main() -> None:
     L.append(
         "Each competitor scored on the metric of its own paper, on our fleets (the data of the papers are private, so these are "
         "protocols transferred, not reproductions). Eps = 0.5 for the eps-mapped rows. NMDD: mean over episodes of "
-        "min(delay, length) / length, a miss counting 1 (our reading of Farouq's normalisation). Cumulative false alarms: "
-        "final cumulative false openings over the line eps x t (Farouq, Fig. 12), and the share of months above the line. "
+        "min(delay, length) / length, a miss counting 1 (OURS: our reading of Farouq's normalisation). Cumulative false alarms: "
+        "final cumulative false openings over the line eps x t (Farouq, Fig. 12; the pooling over units and the use of OUR eps instead of the competitor's design rate are ours, see section 15 for the design-rate version), and the share of months above the line. "
         "Horizon P / R / FPR (Gabel): unit-day precision of alarms followed by an episode onset within h days, recall = onsets "
         "preceded by an alarm within h days, FPR over healthy unit-days; mean over the 7 core fleets.\n"
     )
