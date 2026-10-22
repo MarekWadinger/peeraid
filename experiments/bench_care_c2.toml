@@ -1,0 +1,6 @@
+# Unified benchmark, fleet care_c2: every method, nominal and rate-matched; protocol: experiments/bench_protocol.md.
+seeds = [0]
+fleet = "care_c2"
+eps = [0.1, 0.25, 0.5, 1.0]
+n_boot = 2000
+matched = true

@@ -1,3 +1,4 @@
+# type: ignore
 """Summarise the SolarEdge case study: results/case/*.csv and results/case/figures/*.pdf (figures read the CSVs / result
 files only, never the data).
 
@@ -7,7 +8,7 @@ Run: uv run python experiments/case_summarise.py   (the latest clean run of case
 - story.csv: module 1.6.7 per method (first alarm, ticket lengths, rank, tickets);
 - agreement_jaccard.csv, consensus.csv, top10.csv: overlap of the alarmed-module sets (epsilon = 0.5 / published level);
 - inject_summary.csv: the injected-fault check (mean and sd over seeds), kept apart from the label-free results;
-- figures: timeline_1_6_7.pdf, rate_vs_eps.pdf, string_share.pdf, agreement.pdf (8.4 cm wide, vector).
+- figures: timeline_1_6_7.pdf, story_scores.pdf, rate_vs_eps.pdf, string_share.pdf, agreement.pdf (8.4 cm wide, vector).
 """
 
 import gzip
@@ -114,7 +115,10 @@ def summary_table(res: dict) -> pd.DataFrame:
             "causal": r["causal"], "extension": r["extension"],
         }  # fmt: skip
         rec |= {k: v for k, v in m.items() if k not in ("story", "arrays")}
-        rec["rate_over_eps"] = (m["rate_per_unit_year"] / r["eps"]) if r["eps"] else np.nan
+        ok = r["status"] == "ok"
+        rec["rate_over_eps"] = (m["rate_per_unit_year"] / r["eps"]) if (r["eps"] and ok) else np.nan
+        if not ok:  # a method that cannot run has no rate
+            rec["rate_per_unit_year"] = np.nan
         rows.append(rec)
     return pd.DataFrame(rows)
 
@@ -127,7 +131,8 @@ def story_table(res: dict) -> pd.DataFrame:
         rows.append(
             {
                 "method": r["method"], "eps": r["eps"], "status": r["status"], "causal": r["causal"],
-                "extension": r["extension"], "n_tickets": s["n_tickets"], "first_open": s["first_open"],
+                "extension": r["extension"], "n_tickets": s["n_tickets"], "carried_in": s["carried_in"],
+                "first_open": s["first_open"],
                 "days_after_2021_flag": (first - STORY_FIRST_FLAG).days if first is not None else np.nan,
                 "days_before_manual": (MANUAL_SUSPICION - first).days if first is not None else np.nan,
                 "alarm_days": s["alarm_days"], "longest_ticket_days": s["longest_ticket_days"],
@@ -150,43 +155,89 @@ def primary_rows(res: dict, causal_only: bool = True, extensions: bool = True) -
             continue
         if not extensions and r["extension"]:
             continue
-        if r["metrics"]["n_modules_alarmed"] == 0:
+        if r["metrics"]["n_modules_alarm_days"] == 0:
             continue
         out.append(r)
     return out
 
 
-def agreement(res: dict, units: list[str]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def agreement(res: dict, units: list[str]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Jaccard overlap of the alarmed-module sets (>= 1 alarm day in the window), overlap of the top-10 sets, the
+    consensus table over the frozen methods and the top-10 table."""
     rows = primary_rows(res)
-    sets = {
-        r["method"]: {u for u, n in zip(units, r["metrics"]["arrays"]["unit_open"], strict=True) if n > 0} for r in rows
-    }
+    days = {r["method"]: pd.Series(r["metrics"]["arrays"]["unit_days"], index=units) for r in rows}
+    opens = {r["method"]: pd.Series(r["metrics"]["arrays"]["unit_open"], index=units) for r in rows}
+    sets = {m: set(d.index[d > 0]) for m, d in days.items()}
     names = list(sets)
     jac = pd.DataFrame(
         [[len(sets[a] & sets[b]) / len(sets[a] | sets[b]) for b in names] for a in names], index=names, columns=names
     )
+    tops: dict[str, list[str]] = {}
     top = []
-    for r in rows:
-        ser = pd.Series(r["metrics"]["arrays"]["unit_days"], index=units)
-        op = pd.Series(r["metrics"]["arrays"]["unit_open"], index=units)
-        order = (
-            pd.DataFrame({"days": ser, "open": op})
-            .sort_index()
-            .sort_values(["days", "open"], ascending=False, kind="stable")
-        )
+    for m in names:
+        order = pd.DataFrame({"days": days[m], "open": opens[m]}).sort_index()
+        order = order.sort_values(["days", "open"], ascending=False, kind="stable")
         order = order[order["days"] > 0].head(10)
-        top.append({"method": r["method"], "n_alarmed": len(sets[r["method"]]), "top10": " ".join(order.index)})
-    frozen = [r for r in rows if not r["extension"]]
+        tops[m] = list(order.index)
+        top.append({"method": m, "n_alarmed": len(sets[m]), "top10": " ".join(order.index)})
+    overlap = pd.DataFrame(
+        [[len(set(tops[a]) & set(tops[b])) for b in names] for a in names], index=names, columns=names
+    )
+    frozen = [m for m in names if not any(r["method"] == m and r["extension"] for r in rows)]
     cons = pd.DataFrame(
         {
-            "alarmed_by": pd.Series({u: sum(u in sets[r["method"]] for r in frozen) for u in units}),
-            "openings": pd.Series(np.sum([r["metrics"]["arrays"]["unit_open"] for r in frozen], axis=0), index=units),
+            "alarmed_by": pd.Series({u: sum(u in sets[m] for m in frozen) for u in units}),
+            "openings": pd.Series(np.sum([opens[m].to_numpy() for m in frozen], axis=0), index=units),
         }
     )
     cons["string"] = [u.rsplit(".", 1)[0] for u in cons.index]
     cons = cons.sort_values(["alarmed_by", "openings"], ascending=False, kind="stable")
     cons["n_methods"] = len(frozen)
-    return jac, cons, pd.DataFrame(top)
+    return jac, overlap, cons, pd.DataFrame(top)
+
+
+def story_scores_table(res: dict) -> pd.DataFrame:
+    """The story module's own detector (2021 / revised, fitted on the history or in-sample): days above its training
+    threshold, first day above, first day the trailing 7-row mean of the score is above."""
+    dates = pd.to_datetime(res["dates"])
+    hist_end = pd.Timestamp(res["hist_end"])
+    rows = []
+    for key, v in res["story_scores"].items():
+        sc = pd.Series(v["score"], index=dates)
+        above = sc > v["threshold"]
+        ma = sc.rolling(7, min_periods=7).mean()
+        mon = dates >= hist_end
+        first = dates[above.to_numpy()].min() if above.any() else None
+        first_ma = dates[(ma > v["threshold"]).to_numpy()].min() if (ma > v["threshold"]).any() else None
+        first_mon = dates[(above & mon).to_numpy()].min() if (above & mon).any() else None
+        rows.append(
+            {
+                "detector": key, "fit_rows": v["fit_rows"], "threshold": v["threshold"],
+                "days_above_all": int(above.sum()), "days_above_monitored": int((above & mon).sum()),
+                "first_above": None if first is None else str(first.date()),
+                "first_above_monitored": None if first_mon is None else str(first_mon.date()),
+                "first_ma7_above": None if first_ma is None else str(first_ma.date()),
+            }
+        )  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+def story_relative(res: dict) -> pd.DataFrame:
+    """Module 1.6.7's energy relative to its string's median module (days with string median >= 1.5 kWh), by month, and
+    the first day the trailing 7-day median of that ratio is below 0.97 / 0.90 / 0.80."""
+    dates = pd.to_datetime(res["dates"])
+    rel = pd.Series(res["story_value"], index=dates) / pd.Series(res["story_string_median"], index=dates)
+    sunny = pd.Series(res["story_string_median"], index=dates) >= 1.5
+    r = rel.where(sunny)
+    med7 = r.rolling(7, min_periods=4).median()
+    rows = [
+        {"stat": f"median_rel_{p}", "value": float(r[r.index.to_period("M") == p].median())}
+        for p in sorted(set(r.index.to_period("M")))
+    ]
+    for thr in (0.97, 0.90, 0.80):
+        hit = med7[med7 < thr]
+        rows.append({"stat": f"first_ma7_below_{thr}", "value": str(hit.index.min().date()) if len(hit) else None})
+    return pd.DataFrame(rows)
 
 
 def inject_summary(res: dict) -> pd.DataFrame:
@@ -295,6 +346,29 @@ def agreement_plot(jac: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def story_score_plot(res: dict, path: Path) -> None:
+    """The 2021 paper's view: the story module's outlier score with its 7-day moving average, 2021 estimator."""
+    dates = pd.to_datetime(res["dates"])
+    hist_end = pd.Timestamp(res["hist_end"])
+    fig, ax = plt.subplots(figsize=(WIDTH_IN, 1.9))
+    for key, col, lab in (("v2021_insample", GREY, "in-sample"), ("v2021_static", BLUE, "fit on first 60 days")):
+        v = res["story_scores"][key]
+        sc = pd.Series(v["score"], index=dates)
+        if key == "v2021_insample":
+            ax.plot(dates, sc, color=col, lw=0.3, alpha=0.7)
+        ax.plot(dates, sc.rolling(7, min_periods=7).mean(), color=col, lw=0.8, label=f"7-day mean, {lab}")
+        ax.axhline(v["threshold"], color=col, lw=0.4, ls=":")
+    ax.axvspan(dates[0], hist_end, color=GREY, alpha=0.12, lw=0)
+    ax.axvline(STORY_FIRST_FLAG, color=VERMILION, lw=0.5, ls="--")
+    ax.axvline(MANUAL_SUSPICION, color=GREEN, lw=0.5, ls="--")
+    ax.set_ylabel("outlier score of 1.6.7")
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
+    ax.legend(loc="upper left", frameon=False)
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     FIG.mkdir(parents=True, exist_ok=True)
@@ -304,14 +378,18 @@ def main() -> None:
     summary.to_csv(OUT / "summary.csv", index=False)
     story = story_table(res)
     story.to_csv(OUT / "story.csv", index=False)
-    jac, cons, top = agreement(res, res["units"])
+    jac, overlap, cons, top = agreement(res, res["units"])
     jac.to_csv(OUT / "agreement_jaccard.csv")
+    overlap.to_csv(OUT / "agreement_top10.csv")
+    story_scores_table(res).to_csv(OUT / "story_scores.csv", index=False)
+    story_relative(res).to_csv(OUT / "story_relative.csv", index=False)
     cons.to_csv(OUT / "consensus.csv")
     top.to_csv(OUT / "top10.csv", index=False)
     timeline(res, story, FIG / "timeline_1_6_7.pdf")
     rate_vs_eps(summary, FIG / "rate_vs_eps.pdf")
     string_share(summary, FIG / "string_share.pdf")
     agreement_plot(jac, FIG / "agreement.pdf")
+    story_score_plot(res, FIG / "story_scores.pdf")
     runs = {"case_main": run.name}
     try:
         inj = _latest_clean("case_inject")

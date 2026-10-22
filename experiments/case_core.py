@@ -1,4 +1,3 @@
-# type: ignore
 """Shared code of the SolarEdge case study (``case_*`` runs): one causal forward pass of every method on the fleet.
 
 Not an experiment (no TOML). Protocol: ``research/results/case_study.md``. The fleet is ``data/se_daily.json``
