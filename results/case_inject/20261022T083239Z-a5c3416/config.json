@@ -1,0 +1,30 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "history_days": 60,
+  "share": 0.04,
+  "eps": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "amr_sb": "sb|W60|fz1|xs1|n5|m7",
+  "amr_fast": "fast|W30|fz1|xs1|n5|m7",
+  "ctl_key": "block|g1|kmin1|kmax5|n2|od7",
+  "rq_window": 30,
+  "classifier": "K Nearest Neighbors",
+  "c0": 0.0046,
+  "k": 3.0,
+  "refit": 7
+}
