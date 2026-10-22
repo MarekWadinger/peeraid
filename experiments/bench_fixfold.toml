@@ -4,3 +4,4 @@ fleets = ["hot_ho", "hot_design", "penmanshiel", "kelmarsh", "2107", "7333", "90
 eps = 0.5
 consensus_k = [2, 3, 4]
 consensus_window = 3
+consensus_perm = 20
