@@ -104,9 +104,9 @@ def build_fold(name: str):
 class Bench:
     """A fleet with every context the two harnesses need."""
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, fold: Any = None) -> None:
         self.name = name
-        self.fold = build_fold(name)
+        self.fold = build_fold(name) if fold is None else fold
         self.ctx = _jam.context(self.fold)
         f = self.fold
         self.fleet = _jreal.Fleet(name=name, X=f.X, episodes=f.episodes, lost=f.lost, history_end=f.hist_end,

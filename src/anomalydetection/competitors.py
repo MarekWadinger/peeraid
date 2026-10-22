@@ -43,6 +43,61 @@ def _others_mean(y: pd.DataFrame, group_of: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(out, index=y.index, columns=y.columns)
 
 
+def _cambron_core(
+    X_history: pd.DataFrame, X_monitor: pd.DataFrame, lam: float, groups: Groups, feature: str
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(EWMA z on every row, sigma_i, enough-history flag) of the Cambron chart (history rows first)."""
+    full = pd.concat([X_history, X_monitor])
+    y = full.xs(feature, level=0, axis=1).astype(float)
+    others = _others_mean(y, _peer_groups(y.columns, groups))
+    d = (y / others.where(others > 0) - 1).to_numpy(dtype=float)
+    h = len(X_history)
+    hist = d[:h]
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        m = np.nanmean(hist, axis=0)
+        sd = np.nanstd(hist, axis=0, ddof=1)
+    enough = np.sum(~np.isnan(hist), axis=0) >= 30
+    z = np.zeros(d.shape[1])
+    zs = np.zeros(d.shape)
+    for t in range(len(d)):
+        valid = ~np.isnan(d[t])
+        z = np.where(valid, lam * (np.nan_to_num(d[t]) - np.nan_to_num(m)) + (1 - lam) * z, z)
+        zs[t] = z
+    return zs, sd, enough
+
+
+@validated
+def cambron_statistic(
+    X_history: pd.DataFrame,
+    X_monitor: pd.DataFrame,
+    lam: OpenFraction = 0.3,
+    groups: Groups = "fleet",
+    feature: str = "Values",
+) -> pd.DataFrame:
+    """Standardised deficit of the Cambron EWMA chart: -z_t / (sigma_i sqrt(lam / (2 - lam))), monitored days x unit.
+
+    The chart of ``cambron_ewma`` alarms when this exceeds k. Units with fewer than 30 valid history days are NaN;
+    a unit with zero reference sigma gets +inf on a deficit and 0 otherwise.
+
+    Parameters
+        ----------
+        X_history, X_monitor, lam, groups, feature:
+            as ``cambron_ewma``.
+
+    Returns
+        -------
+        pd.DataFrame, monitored days x unit, float.
+    """
+    zs, sd, enough = _cambron_core(X_history, X_monitor, lam, groups, feature)
+    scale = sd * np.sqrt(lam / (2 - lam))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        stat = np.where(scale > 0, -zs / scale, np.where(-zs > 0, np.inf, 0.0))
+    stat[:, ~(enough & np.isfinite(scale))] = np.nan
+    cols = X_monitor.xs(feature, level=0, axis=1).columns
+    return pd.DataFrame(stat[len(X_history) :], index=X_monitor.index, columns=cols)
+
+
 @validated
 def cambron_ewma(
     X_history: pd.DataFrame,
@@ -78,28 +133,57 @@ def cambron_ewma(
         -------
         pd.DataFrame, monitored days x unit, bool alarm state.
     """
-    full = pd.concat([X_history, X_monitor])
-    y = full.xs(feature, level=0, axis=1).astype(float)
-    others = _others_mean(y, _peer_groups(y.columns, groups))
-    d = (y / others.where(others > 0) - 1).to_numpy(dtype=float)
-    h = len(X_history)
-    hist = d[:h]
-    with np.errstate(invalid="ignore"), warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        m = np.nanmean(hist, axis=0)
-        sd = np.nanstd(hist, axis=0, ddof=1)
-    enough = np.sum(~np.isnan(hist), axis=0) >= 30
-    limit = -k * sd * np.sqrt(lam / (2 - lam))
-    z = np.zeros(d.shape[1])
-    out = np.zeros(d.shape, dtype=bool)
-    for t in range(len(d)):
-        valid = ~np.isnan(d[t])
-        z = np.where(valid, lam * (np.nan_to_num(d[t]) - np.nan_to_num(m)) + (1 - lam) * z, z)
-        out[t] = enough & np.isfinite(limit) & (z < limit)
-    return pd.DataFrame(out[h:], index=X_monitor.index, columns=y.columns)
+    stat = cambron_statistic(X_history, X_monitor, lam, groups, feature)
+    return stat.gt(k) & stat.notna()
 
 
 # ─── Papatheou 2015 ───────────────────────────────────────────────────────────────────────────────────────────
+
+
+def _papatheou_deficit(
+    X_history: pd.DataFrame, X_monitor: pd.DataFrame, groups: Groups, feature: str
+) -> tuple[np.ndarray, np.ndarray]:
+    """(relative deficit on every row, fitted-unit flag): OLS on the history, history rows first."""
+    full = pd.concat([X_history, X_monitor])
+    y = full.xs(feature, level=0, axis=1).astype(float)
+    others = _others_mean(y, _peer_groups(y.columns, groups))
+    h = len(X_history)
+    yv, ov = y.to_numpy(dtype=float), others.to_numpy(dtype=float)
+    deficit = np.full(yv.shape, np.nan)
+    fitted = np.zeros(yv.shape[1], dtype=bool)
+    for i in range(yv.shape[1]):
+        ok = ~np.isnan(yv[:h, i]) & ~np.isnan(ov[:h, i]) & (ov[:h, i] > 0)
+        if ok.sum() < 30:
+            continue
+        slope, intercept = np.polyfit(ov[:h, i][ok], yv[:h, i][ok], 1)
+        pred = intercept + slope * ov[:, i]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            d = -(yv[:, i] - pred) / pred
+        d[~(pred > 0)] = np.nan
+        deficit[:, i] = d
+        fitted[i] = True
+    return deficit, fitted
+
+
+@validated
+def papatheou_deficit(
+    X_history: pd.DataFrame, X_monitor: pd.DataFrame, groups: Groups = "fleet", feature: str = "Values"
+) -> pd.DataFrame:
+    """Relative deficit -(y - yhat) / yhat of each unit against its regression on the other units (the continuous
+    statistic of ``papatheou_evs``), monitored days x unit; NaN for units with fewer than 30 valid history days.
+
+    Parameters
+        ----------
+        X_history, X_monitor, groups, feature:
+            as ``papatheou_evs``.
+
+    Returns
+        -------
+        pd.DataFrame, monitored days x unit, float.
+    """
+    deficit, _ = _papatheou_deficit(X_history, X_monitor, groups, feature)
+    cols = X_monitor.xs(feature, level=0, axis=1).columns
+    return pd.DataFrame(deficit[len(X_history) :], index=X_monitor.index, columns=cols)
 
 
 @validated
@@ -140,36 +224,20 @@ def papatheou_evs(
         -------
         pd.DataFrame, monitored days x unit, bool alarm state (an alarm day = residual beyond the limit).
     """
-    full = pd.concat([X_history, X_monitor])
-    y = full.xs(feature, level=0, axis=1).astype(float)
-    others = _others_mean(y, _peer_groups(y.columns, groups))
+    deficit, fitted = _papatheou_deficit(X_history, X_monitor, groups, feature)
     h = len(X_history)
-    yv, ov = y.to_numpy(dtype=float), others.to_numpy(dtype=float)
-    out = np.zeros(yv.shape, dtype=bool)
-    for i in range(yv.shape[1]):
-        ok = ~np.isnan(yv[:h, i]) & ~np.isnan(ov[:h, i]) & (ov[:h, i] > 0)
-        if ok.sum() < 30:
-            continue
-        slope, intercept = np.polyfit(ov[:h, i][ok], yv[:h, i][ok], 1)
-        pred = intercept + slope * ov[:, i]
-        with np.errstate(invalid="ignore", divide="ignore"):
-            deficit = -(yv[:, i] - pred) / pred
-        deficit[~(pred > 0)] = np.nan
-        dh = deficit[:h]
+    out = np.zeros(deficit.shape, dtype=bool)
+    level = (1.0 - alpha) ** block
+    for i in np.flatnonzero(fitted):
+        dh = deficit[:h, i]
         nb = h // block
-        maxima = np.array(
-            [
-                np.nanmax(dh[j * block : (j + 1) * block])
-                for j in range(nb)
-                if np.isfinite(dh[j * block : (j + 1) * block]).any()
-            ]
-        )  # noqa: E501
+        chunks = [dh[j * block : (j + 1) * block] for j in range(nb)]
+        maxima = np.array([np.nanmax(c) for c in chunks if np.isfinite(c).any()])
         if len(maxima) < 3:
             continue
-        level = (1.0 - alpha) ** block
         try:
             if len(maxima) < 8:
-                raise ValueError
+                raise ValueError("too few blocks")
             c, loc, scale = stats.genextreme.fit(maxima)
             limit = float(stats.genextreme.ppf(level, c, loc, scale))
         except Exception:  # noqa: BLE001
@@ -177,8 +245,8 @@ def papatheou_evs(
             limit = float(stats.gumbel_r.ppf(level, loc, scale))
         if not np.isfinite(limit):
             continue
-        out[:, i] = np.nan_to_num(deficit, nan=-np.inf) > limit
-    return pd.DataFrame(out[h:], index=X_monitor.index, columns=y.columns)
+        out[:, i] = np.nan_to_num(deficit[:, i], nan=-np.inf) > limit
+    return pd.DataFrame(out[h:], index=X_monitor.index, columns=X_monitor.xs(feature, level=0, axis=1).columns)
 
 
 # ─── Ali 2026 (anomaly4.py at c3c128a) ────────────────────────────────────────────────────────────────────────
