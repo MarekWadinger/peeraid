@@ -40,6 +40,9 @@ class Config(ExperimentConfig):
     eps: float = 0.5
     consensus_k: list[int] = [2, 3, 4]
     consensus_window: int = 3
+    consensus_perm: int = 20
+    """Chance null added AFTER the first run (raw K = 3 floors on 7333 looked inflated by coincidences): every method's
+    coverage of every unit is rolled by an independent random shift and the clusters are recounted."""
     consensus_methods: list[str] = [
         "rule_xy", "peers_leloux", "daily_z", "cambron_ewma", "papatheou_evs", "cosmo_pub", "leloux_pub",
         "ticket_controller",
@@ -71,6 +74,9 @@ class FleetOut(_S):
     consensus_n_methods: int
     floor: dict[str, float]
     """K -> clusters per unit-year."""
+    floor_null: dict[str, float]
+    """K -> clusters per unit-year under independent random shifts (mean over permutations)."""
+    floor_null_sd: dict[str, float]
     floor_clusters: dict[str, int]
     false_openings_in_cluster: dict[str, float]
     """method -> share of its false non-exempt openings inside a K = 3 cluster."""
@@ -109,7 +115,15 @@ def masks(c: Any, b: Any, tickets: pd.DataFrame) -> tuple[pd.DataFrame, np.ndarr
     return tk, false, in_ex
 
 
-def consensus(c: Any, b: Any, outs: dict[str, Any], ks: list[int], window: int) -> tuple[dict, dict, dict, dict]:
+def _clusters(cover: dict[str, np.ndarray], k: int) -> int:
+    count = sum(v.astype(int) for v in cover.values())
+    hit = count >= k
+    starts = hit & ~np.vstack([np.zeros((1, hit.shape[1]), dtype=bool), hit[:-1]])
+    return int(starts.sum())
+
+
+def consensus(c: Any, b: Any, outs: dict[str, Any], ks: list[int], window: int, n_perm: int, seed: int
+              ) -> tuple[dict, dict, dict, dict, dict, dict]:  # fmt: skip
     """Clusters of days covered by >= K methods' false non-exempt openings (+- window days), per unit."""
     days = b.fold.X.index
     units = list(b.ctx.units)
@@ -125,18 +139,27 @@ def consensus(c: Any, b: Any, outs: dict[str, Any], ks: list[int], window: int) 
             i = days.get_indexer([d], method="nearest")[0]
             cover[m][max(0, i - window) : i + window + 1, j] = True
             pts[m].append((i, j))
+    uy = b.ctx.unit_years
+    floor, clusters, inshare, null_mean, null_sd = {}, {}, {}, {}, {}
     count = sum(v.astype(int) for v in cover.values())
-    floor, clusters, inshare = {}, {}, {}
+    rng = np.random.default_rng(seed)
+    perms = []
+    for _ in range(n_perm):
+        sh = {m: np.column_stack([np.roll(v[:, j], int(rng.integers(1, len(days)))) for j in range(v.shape[1])])
+              for m, v in cover.items()}  # fmt: skip
+        perms.append(sh)
     for k in ks:
         hit = count >= k
-        starts = hit & ~np.vstack([np.zeros((1, hit.shape[1]), dtype=bool), hit[:-1]])
-        n = int(starts.sum())
+        n = _clusters(cover, k)
         clusters[str(k)] = n
-        floor[str(k)] = n / b.ctx.unit_years
+        floor[str(k)] = n / uy
+        nulls = np.array([_clusters(sh, k) for sh in perms]) / uy if perms else np.array([float("nan")])
+        null_mean[str(k)] = float(nulls.mean())
+        null_sd[str(k)] = float(nulls.std())
         if k == 3:
             for m, p in pts.items():
                 inshare[m] = float(np.mean([hit[i, j] for i, j in p])) if p else float("nan")
-    return floor, clusters, inshare, nfe
+    return floor, clusters, inshare, nfe, null_mean, null_sd
 
 
 def sensitivity(c: Any, b: Any, eps: float) -> list[Sens]:
@@ -184,12 +207,14 @@ def run(config: Config) -> Result:
     for fl in config.fleets:
         b = c.Bench(fl)
         outs = {m: ms[m].nominal(b, config.eps) for m in config.consensus_methods}
-        floor, clusters, inshare, nfe = consensus(c, b, outs, config.consensus_k, config.consensus_window)
+        floor, clusters, inshare, nfe, nmean, nsd = consensus(c, b, outs, config.consensus_k, config.consensus_window,
+                                                              config.consensus_perm, config.seeds[0])  # fmt: skip
         sc = b.ctx.scored
         eps_list = [(str(u), str(pd.Timestamp(o).date()), str(pd.Timestamp(e).date()))
                     for u, o, e in zip(sc["unit"], sc["onset"], sc["end"], strict=True)]  # fmt: skip
         fleets.append(FleetOut(fleet=fl, unit_years=float(b.ctx.unit_years), episodes=eps_list,
-                               consensus_n_methods=len(outs), floor=floor, floor_clusters=clusters,
+                               consensus_n_methods=len(outs), floor=floor, floor_null=nmean,
+                               floor_null_sd=nsd, floor_clusters=clusters,
                                false_openings_in_cluster=inshare, method_false_exempt=nfe,
                                sens=sensitivity(c, b, config.eps)))  # fmt: skip
     return Result(eps=config.eps, consensus_window=config.consensus_window, fleets=fleets)
