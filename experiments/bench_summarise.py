@@ -214,6 +214,10 @@ def main() -> None:
     rvals = -rv  # higher better for rank_matrix
     rec_p = mat[mat["eps"] == PRIMARY].pivot(index="fleet", columns="method", values="recall")
     rec_all = mat.groupby(["fleet", "method"])["recall"].mean().unstack()
+    # S3: methods that cannot alarm (zero openings on >= 5 of the 7 core fleets, eps 0.5 / published) leave every rank analysis
+    zero = nom[nom["fleet"].isin(CORE) & (nom["eps"] == PRIMARY)].assign(zero=lambda d: d["n_open"] == 0)
+    dead = sorted(zero.groupby("method")["zero"].sum().loc[lambda s: s >= 5].index)
+    rvals, rec_p, rec_all = (x.drop(columns=[c for c in dead if c in x.columns]) for x in (rvals, rec_p, rec_all))
     okc = mat[mat["eps"] == PRIMARY].pivot(index="fleet", columns="method", values="match_ok")
     ranks: dict[str, pd.DataFrame] = {}
     for name, vals, hb in (
@@ -231,6 +235,7 @@ def main() -> None:
             mean_rank[(name, sc)] = rank_matrix(base.loc[list(fl)], True).mean()
     mr = pd.DataFrame(mean_rank)
     mr.columns = [f"{a}|{b}" for a, b in mr.columns]
+    mr = mr.reindex(sorted(set(df["method"])))  # cannot-alarm methods stay in the tables with no rank
     mr.to_csv(OUT / "mean_ranks.csv")
 
     fr = []
@@ -296,14 +301,14 @@ def main() -> None:
     L.append(
         "`false/uy raw` counts every opening outside a labelled episode; `exempt` drops unlabelled commanded / grid / "
         "environment / unavailable stops where a status log exists (HoT, Penmanshiel, Kelmarsh; elsewhere "
-        "exempt = raw). `ratio` = exempt / eps; `in band` = valid cells of the 4 eps. Recall by duration bin: "
+        "exempt = raw). `ratio` = exempt / eps; `in band` = cells of the 4 eps inside the band [0.5, 1.2] x eps (the band and the grid are OURS; the field's criterion is one-sided, section 14). Recall by duration bin: "
         "1 d / 2-6 d / >=7 d. `published` operating points do not depend on eps.\n"
     )
     for fl in ALL:
         g = nom[(nom["fleet"] == fl) & (nom["eps"] == PRIMARY)].copy()
         v = val[val["fleet"] == fl].set_index("method")
         g["method"] = [m + tag(fl, m) for m in g["method"]]
-        g["in band"] = [int(v.loc[m.rstrip("*~"), "cells_in_band"]) for m in g["method"]]
+        g["in band (ours)"] = [int(v.loc[m.rstrip("*~"), "cells_in_band"]) for m in g["method"]]
         g["ratio"] = g["false_rate_exempt"] / PRIMARY
         g["recall by dur"] = [
             f"{a:.2f} / {b:.2f} / {c:.2f}".replace("nan", "-")
@@ -320,7 +325,7 @@ def main() -> None:
                 "false_rate_raw",
                 "false_rate_exempt",
                 "ratio",
-                "in band",
+                "in band (ours)",
                 "far_day",
                 "mar",
                 "aad",
@@ -348,10 +353,12 @@ def main() -> None:
         L.append(md_table(t, {"ratio": ".2f", "AAD (d)": ".1f"}) + "\n")
 
     # validity matrix
-    L.append("## 3. Rate validity (cells in [0.5, 1.2] x eps, of 4 eps; exempt false rate)\n")
+    L.append(
+        "## 3. Rate validity (cells in the band [0.5, 1.2] x eps of OURS, of 4 eps of OURS; exempt false rate; the field's one-sided criterion is in section 14)\n"
+    )
     pv = val.pivot(index="method", columns="fleet", values="cells_in_band")[list(ALL)]
     pv.columns = [LABEL[c] for c in pv.columns]
-    pv["core7 total (of 28)"] = val[val["fleet"].isin(CORE)].groupby("method")["cells_in_band"].sum()
+    pv["in band, core7 (ours, of 28)"] = val[val["fleet"].isin(CORE)].groupby("method")["cells_in_band"].sum()
     pv["mean rank core7"] = mr.loc[pv.index, "validity|core7"]
     pv["mean rank PV"] = mr.loc[pv.index, "validity|pv"]
     pv["mean rank wind"] = mr.loc[pv.index, "validity|wind"]
@@ -370,7 +377,7 @@ def main() -> None:
     )
     L.append(
         "Cell = episode recall; `*` in-sample, `~` design-adjacent, `!` match not ok (realised openings outside "
-        "[0.8, 1.25] x target: the knob cannot reach it). Ranks over all methods with a knob (30); ties averaged. A `!` cell is ranked on the recall it realised, so it is favoured when the match overshoots (ali_peer_index: its silent-day rule alarms on every gap day and puts a floor under the openings) and disfavoured when it undershoots.\n"
+        "[0.8, 1.25] x target: the knob cannot reach it). Ranks over all methods with a knob that can alarm (methods with zero openings on >= 5 of 7 core fleets are shown without a rank); ties averaged. A `!` cell is ranked on the recall it realised, so it is favoured when the match overshoots (ali_peer_index: its silent-day rule alarms on every gap day and puts a floor under the openings) and disfavoured when it undershoots.\n"
     )
     m5 = mat[mat["eps"] == PRIMARY]
     cells = m5.pivot(index="method", columns="fleet", values="recall")[list(ALL)]
@@ -653,6 +660,14 @@ def main() -> None:
         )
         + "\n"
     )
+    # opponent fixes (F1-F3, S1-S4, S6-S8): tables from stored runs, see bench_fixes.py
+    spec = importlib.util.spec_from_file_location("bench_fixes", Path(__file__).with_name("bench_fixes.py"))
+    fx = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fx)
+    fx_out, fx_L, _ = fx.build(results)
+    for k, v in fx_out.items():
+        v.to_csv(OUT / f"{k}.csv", index=False)
+    L += fx_L
     NOTE.write_text("\n".join(L))
     print("wrote", NOTE, file=sys.stderr)
 

@@ -71,6 +71,10 @@ LABEL = {
     "farouq_730": "Farouq (730 d)",
     "farouq_exp": "Farouq (expanding)",
     "rule_xy": "rule_xy",
+    "cambron_ewma": "Cambron (EWMA)",
+    "papatheou_evs": "Papatheou (EVS)",
+    "ali_peer_index": "Ali (peer index)",
+    "cosmo_pub": "COSMO (1e-5)",
     "daily_z": "daily_z",
     "rolling_quantile": "rolling quantile (30)",
     "rolling_quantile_w90": "rolling quantile (90)",
@@ -257,6 +261,7 @@ def inject_summary(res: dict) -> pd.DataFrame:
 
 ORDER = [
     "v2021", "revised", "v2021_wk", "revised_wk", "leloux_pub", "cosmo", "cosmo_std", "daily_z", "rule_xy",
+    "cambron_ewma", "papatheou_evs", "ali_peer_index", "cosmo_pub",
     "amr_sb", "amr_fast", "ticket_controller", "aci", "conformal_pid", "bridges_threshold",
 ]  # fmt: skip
 

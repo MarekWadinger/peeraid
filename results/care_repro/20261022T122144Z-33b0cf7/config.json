@@ -1,0 +1,24 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "efd_python": ".venv-efd/bin/python",
+  "efd_commit": "43ee4a2b230815b832bf69f9656f7d421cb22466",
+  "scorer": "scripts/care_efd_score.py",
+  "runs": {
+    "v6": "data/external/care_v6/efd_runs/v6",
+    "v2": "data/external/care_v6/efd_runs/v2",
+    "v1": "data/external/care_v6/efd_runs/v1"
+  },
+  "expected_events": 95,
+  "published": {
+    "ae": 0.66,
+    "random": 0.5,
+    "all_anomaly": 0.0,
+    "all_normal": 0.0
+  }
+}

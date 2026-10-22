@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from anomalydetection import competitors as _cp
 from anomalydetection.baselines import _load_v2021, _pyod_layout
 from anomalydetection.baselines import fleet as fleet_method
 from anomalydetection.baselines import v2021 as v2021_method
@@ -41,7 +42,17 @@ def _sibling(name: str):
 c = _sibling("jam_core")
 _jpv = c._jpv
 ROOT = Path(__file__).resolve().parents[1]
-EPS_FREE = ("v2021", "revised", "leloux_pub", "skomedal_pub", "rule_xy")
+EPS_FREE = (
+    "v2021",
+    "revised",
+    "leloux_pub",
+    "skomedal_pub",
+    "rule_xy",
+    "cambron_ewma",
+    "papatheou_evs",
+    "ali_peer_index",
+    "cosmo_pub",
+)
 """Methods with a published / default level that does not depend on the target epsilon (run once)."""
 EXTENSIONS = ("v2021_wk", "revised_wk", "rolling_quantile_w90")
 """Additions of this study, not frozen configurations: weekly-refit replays of the two estimators; the rolling
@@ -159,6 +170,22 @@ def _tickets_of(alarms: pd.DataFrame) -> pd.DataFrame:
     return tickets_from_alarms(alarms.astype(bool))[TICKET_COLUMNS]
 
 
+def _ali_alarms(fold: Any, ctx: Any, H: int) -> pd.DataFrame:
+    """Ali's peer index at the 1 % day budget: energy over the unit's 99.5 % history quantile (no clear-sky data)."""
+    y = fold.X.xs("Values", level=0, axis=1).astype(float)
+    cap = y.iloc[:H].quantile(0.995).where(lambda s: s > 0)
+    sc, ok = _cp.ali_peer_scores(y / cap, H, None, True)
+    return _cp.ali_peer_alarms(sc, ok, H, alpha=0.01)
+
+
+def _cosmo_pub(fold: Any, ctx: Any) -> pd.DataFrame:
+    """COSMO at its published alpha = 1e-5 on the 30-day mean (as ``bench_core`` ``cosmo_pub``)."""
+    from scipy.stats import norm
+
+    k = float(-norm.ppf(1e-5) / np.sqrt(30.0))
+    return c._b.cosmo_z(ctx.hist, ctx.mon, threshold=k, standardise=True, groups=fold.groups)
+
+
 def run_methods(fold: Any, yframe: pd.DataFrame, p: dict[str, Any], eps_list: list[float], insample: bool = False,
                 extensions: bool = False) -> list[Out]:  # fmt: skip
     """Every method on one fold. ``p`` = frozen settings (amr_sb, amr_fast, ctl_key, rq_window, classifier, c0, k,
@@ -190,6 +217,18 @@ def run_methods(fold: Any, yframe: pd.DataFrame, p: dict[str, Any], eps_list: li
     rx = PEER_METHODS["rule_xy"](ctx.hist, ctx.mon, threshold=None, groups=fold.groups, feature="Values")
     rx = rx.reindex(columns=units).fillna(False).astype(bool)
     outs.append(Out("rule_xy", "native", None, rx, _tickets_of(rx), info={"x": 0.2}))
+    # published competitors of research/baselines.md that run on <= 30 history days (opponent fix M2); the history
+    # here is 60 rows. Same functions and settings as the benchmark rows (``bench_core``), groups = the whole fleet.
+    for name, make, need in (
+        ("cambron_ewma", lambda: _cp.cambron_ewma(ctx.hist, ctx.mon, k=3.0, groups="fleet"), 30),
+        ("papatheou_evs", lambda: _cp.papatheou_evs(ctx.hist, ctx.mon, alpha=0.01, groups="fleet"), 30),
+        ("ali_peer_index", lambda: _ali_alarms(fold, ctx, H), 20),
+        ("cosmo_pub", lambda: _cosmo_pub(fold, ctx), 30),
+    ):
+        a = make().reindex(columns=units).fillna(False).astype(bool)
+        outs.append(
+            Out(name, "competitor", None, a, _tickets_of(a), info={"min_history_days": need, "history_rows": H})
+        )
     if extensions:
         for which, name in (("v2021", "v2021_wk"), ("fleet", "revised_wk")):
             a = estimator_alarms(which, yframe, H, units, p["classifier"], p["c0"], p["k"], refit=p["refit"])
@@ -238,9 +277,10 @@ def run_methods(fold: Any, yframe: pd.DataFrame, p: dict[str, Any], eps_list: li
                 continue
             a, tk, info = c.rq_run(fold, win, eps, specs["fast"].n, specs["fast"].m)
             nv_max = float(c.rq_counts(fold, win)[1].max())
-            st = "ok" if nv_max >= c.RQ_MIN_VALID else (
+            need = c.rq_min_valid(win)  # corrected requirement (jam erratum): 24 for window 30, 30 for 90 / 365
+            st = "ok" if nv_max >= need else (
                 f"n/a: a window of {win} rows holds at most {nv_max:.0f} valid residuals (the low-energy gate masks "
-                f"days), the rule needs {c.RQ_MIN_VALID}; it cannot alarm")  # fmt: skip
+                f"days), the rule needs {need}; it cannot alarm")  # fmt: skip
             outs.append(Out(nm, "native", eps, a, tk, st, {**info, "window": win, "max_valid": nv_max}, extension=ext))
         for fam, spec in specs.items():
             a, tk, info = c.amr_run(fold, spec, eps)
