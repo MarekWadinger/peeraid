@@ -1,0 +1,6 @@
+# simple (exploratory): the simple fleet rule vs rule_xy / peers_leloux / amr_fast / ticket_controller on fleet hot_design.
+seeds = [0]
+fleet = "hot_design"
+eps = [0.25, 0.5, 1.0]
+references = ["rule_xy", "peers_leloux", "amr_fast", "ticket_controller"]
+sensitivity = true

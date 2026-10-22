@@ -1,0 +1,34 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot_ho",
+    "hot_design",
+    "penmanshiel",
+    "kelmarsh",
+    "2107",
+    "7333",
+    "9068",
+    "care_b2",
+    "care_c2"
+  ],
+  "eps": 0.5,
+  "consensus_k": [
+    2,
+    3,
+    4
+  ],
+  "consensus_window": 3,
+  "consensus_perm": 20,
+  "consensus_methods": [
+    "rule_xy",
+    "peers_leloux",
+    "daily_z",
+    "cambron_ewma",
+    "papatheou_evs",
+    "cosmo_pub",
+    "leloux_pub",
+    "ticket_controller"
+  ]
+}

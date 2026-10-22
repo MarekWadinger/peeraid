@@ -1,0 +1,37 @@
+method,kind,paper
+aci,"published mechanism reference (Tier C, not a fleet-problem competitor)",-
+ali_peer_index,"published competitor (Tier A, approximate port)",Ali
+amr_fast,"ours: variant, near-duplicate or mechanism baseline",-
+amr_sb,"ours: variant, near-duplicate or mechanism baseline",-
+bridges_threshold,"published mechanism reference (Tier C, not a fleet-problem competitor)",-
+cambron_ewma,"published competitor (Tier A, approximate port)",Cambron
+conformal_peer,"ours: variant, near-duplicate or mechanism baseline",-
+conformal_pid,"published mechanism reference (Tier C, not a fleet-problem competitor)",-
+cosmo,"published competitor (Tier A, approximate port)",COSMO (Rogvaldsson)
+cosmo_pub,"published competitor (Tier A, approximate port)",COSMO (Rogvaldsson)
+cosmo_std,"published competitor (Tier A, approximate port)",COSMO (Rogvaldsson)
+daily_z,"ours: variant, near-duplicate or mechanism baseline",-
+farouq_730,"published competitor (Tier A, approximate port)",Farouq
+farouq_exp,"published competitor (Tier A, approximate port)",Farouq
+fm_deep,"ours: variant, near-duplicate or mechanism baseline",-
+fm_fast,"ours: variant, near-duplicate or mechanism baseline",-
+fm_frozen,"ours: variant, near-duplicate or mechanism baseline",-
+fm_library,"ours: variant, near-duplicate or mechanism baseline",-
+leloux_gauss,"published competitor (Tier A, approximate port)",Leloux
+leloux_pub,"published competitor (Tier A, approximate port)",Leloux
+martinez_gil,"published mechanism reference (Tier C, not a fleet-problem competitor)",-
+papatheou_evs,"published competitor (Tier A, approximate port)",Papatheou
+peers_leloux,"ours: variant, near-duplicate or mechanism baseline",-
+raw_basic,"ours: variant, near-duplicate or mechanism baseline",-
+rq_90,"ours: variant, near-duplicate or mechanism baseline",-
+rule_xy,"published competitor (Tier A, approximate port)",Severiano
+safeband_eps,"published, positioning (author's own safeband, Tier B)",-
+safeband_pub,"published, positioning (author's own safeband, Tier B)",-
+shin_cfar,"published mechanism reference (Tier C, not a fleet-problem competitor)",-
+sign_test,"published competitor (Tier A, approximate port)",Gabel
+skomedal_eps,"published competitor (Tier A, approximate port)",Skomedal
+skomedal_pub,"published competitor (Tier A, approximate port)",Skomedal
+stack_fast,"ours: variant, near-duplicate or mechanism baseline",-
+ticket_controller,"ours: variant, near-duplicate or mechanism baseline",-
+v1_od7w,"ours: variant, near-duplicate or mechanism baseline",-
+zhao2019,"published competitor (Tier A, approximate port)",Zhao
