@@ -32,9 +32,9 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 import numpy as np
-from scipy.optimize import brentq
 from scipy.special import ndtr, ndtri
 
+from anomalydetection import scoring as _scoring
 from anomalydetection.core.model import MAD_TO_SIGMA
 from anomalydetection.fleetmon import AR_CLIP, AR_HALF_LIFE, FAST_WARMUP
 from anomalydetection.peer import SCALE_FLOOR
@@ -48,23 +48,9 @@ MIN_XS_UNITS = 5
 # ─── alpha(epsilon) ───────────────────────────────────────────────────────────
 
 
-def opening_rate(alpha: float, n: int, m: int) -> float:
-    """lambda(alpha; n, m): openings per valid day of the n-run / m-clear rule under i.i.d. uniform p."""
-    q = 1.0 - alpha
-    t_n = (1.0 - alpha**n) / (q * alpha**n)
-    w_m = (1.0 - q**m) / (alpha * q**m)
-    return 1.0 / (t_n + w_m)
-
-
-def alpha_of(eps: float, n: int, m: int) -> tuple[float, bool]:
-    """alpha with opening_rate(alpha, n, m) = eps / 365.25 on the increasing branch; (alpha, resolvable)."""
-    target = eps / DAYS_PER_YEAR
-    grid = np.geomspace(1e-14, 0.999, 4000)
-    lam = np.array([opening_rate(a, n, m) for a in grid])
-    peak = int(np.argmax(lam))
-    if target >= lam[peak]:
-        return float(grid[peak]), False
-    return float(brentq(lambda a: opening_rate(a, n, m) - target, grid[0], grid[peak], xtol=1e-15, rtol=1e-12)), True
+# One implementation, in src/ (validated, tested): the renewal formula and its inversion.
+opening_rate = _scoring.opening_rate
+alpha_of = _scoring.level_for_rate  # alpha_of(eps, n, m): alpha with opening_rate(alpha, n, m) = eps / 365.25
 
 
 # ─── Engines ──────────────────────────────────────────────────────────────────

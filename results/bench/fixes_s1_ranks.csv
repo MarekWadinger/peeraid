@@ -1,0 +1,197 @@
+scope,method,tier,mean rank,match not ok in blocks
+core 7,rule_xy,A,7.0,0
+core 7,peers_leloux,C,7.071428571428571,0
+core 7,bridges_threshold,C,7.785714285714286,0
+core 7,conformal_pid,C,8.714285714285714,0
+core 7,papatheou_evs,A,9.357142857142858,0
+core 7,ticket_controller,C,10.571428571428571,0
+core 7,cambron_ewma,A,10.785714285714286,0
+core 7,fm_fast,C,11.142857142857142,0
+core 7,daily_z,C,11.571428571428571,0
+core 7,leloux,A,11.857142857142858,0
+core 7,martinez_gil,C,12.571428571428571,0
+core 7,stack_fast,C,13.0,0
+core 7,raw_basic,C,13.928571428571429,0
+core 7,aci,C,14.214285714285714,0
+core 7,farouq_exp,A,14.285714285714286,0
+core 7,ali_peer_index,A,14.357142857142858,5
+core 7,fm_deep,C,15.071428571428571,5
+core 7,conformal_peer,C,15.5,0
+core 7,amr_sb,C,15.857142857142858,1
+core 7,v1_od7w,C,16.214285714285715,2
+core 7,amr_fast,C,16.214285714285715,1
+core 7,cosmo,A,17.0,0
+core 7,rq_90,C,18.785714285714285,0
+core 7,safeband,B,20.357142857142858,5
+core 7,fm_frozen,C,22.285714285714285,0
+core 7,shin_cfar,C,22.714285714285715,5
+core 7,fm_library,C,22.785714285714285,0
+core 7,skomedal,A,25.0,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",rule_xy,A,7.083333333333333,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",peers_leloux,C,7.166666666666667,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",papatheou_evs,A,8.0,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",bridges_threshold,C,8.25,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",conformal_pid,C,8.833333333333334,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",cambron_ewma,A,8.916666666666666,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",leloux,A,10.583333333333334,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",daily_z,C,10.666666666666666,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",ticket_controller,C,11.083333333333334,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",fm_fast,C,11.583333333333334,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",martinez_gil,C,13.75,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",farouq_exp,A,13.916666666666666,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",ali_peer_index,A,13.916666666666666,4
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",stack_fast,C,13.916666666666666,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",raw_basic,C,14.0,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",aci,C,14.25,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",fm_deep,C,14.833333333333334,5
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",amr_fast,C,15.5,1
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",amr_sb,C,15.75,1
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",conformal_peer,C,16.083333333333332,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",cosmo,A,17.083333333333332,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",v1_od7w,C,17.416666666666668,2
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",rq_90,C,18.75,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",safeband,B,20.833333333333332,5
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",shin_cfar,C,21.833333333333332,5
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",fm_frozen,C,23.083333333333332,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",fm_library,C,23.583333333333332,0
+"core, HoT 2016-19 and 2020-24 merged (6 blocks)",skomedal,A,25.333333333333332,0
+core without HoT 2016-19 (6),rule_xy,A,7.25,0
+core without HoT 2016-19 (6),peers_leloux,C,7.833333333333333,0
+core without HoT 2016-19 (6),conformal_pid,C,8.666666666666666,0
+core without HoT 2016-19 (6),cambron_ewma,A,8.833333333333334,0
+core without HoT 2016-19 (6),bridges_threshold,C,8.916666666666666,0
+core without HoT 2016-19 (6),papatheou_evs,A,9.166666666666666,0
+core without HoT 2016-19 (6),leloux,A,11.083333333333334,0
+core without HoT 2016-19 (6),fm_fast,C,11.25,0
+core without HoT 2016-19 (6),ticket_controller,C,11.416666666666666,0
+core without HoT 2016-19 (6),ali_peer_index,A,12.416666666666666,4
+core without HoT 2016-19 (6),daily_z,C,12.583333333333334,0
+core without HoT 2016-19 (6),aci,C,13.333333333333334,0
+core without HoT 2016-19 (6),conformal_peer,C,13.583333333333334,0
+core without HoT 2016-19 (6),raw_basic,C,14.166666666666666,0
+core without HoT 2016-19 (6),stack_fast,C,14.25,0
+core without HoT 2016-19 (6),martinez_gil,C,14.25,0
+core without HoT 2016-19 (6),fm_deep,C,15.166666666666666,4
+core without HoT 2016-19 (6),farouq_exp,A,15.333333333333334,0
+core without HoT 2016-19 (6),amr_fast,C,15.666666666666666,1
+core without HoT 2016-19 (6),amr_sb,C,16.083333333333332,1
+core without HoT 2016-19 (6),cosmo,A,16.583333333333332,0
+core without HoT 2016-19 (6),v1_od7w,C,16.833333333333332,2
+core without HoT 2016-19 (6),rq_90,C,18.666666666666668,0
+core without HoT 2016-19 (6),safeband,B,21.0,5
+core without HoT 2016-19 (6),shin_cfar,C,21.833333333333332,4
+core without HoT 2016-19 (6),fm_frozen,C,21.916666666666668,0
+core without HoT 2016-19 (6),fm_library,C,22.833333333333332,0
+core without HoT 2016-19 (6),skomedal,A,25.083333333333332,0
+core without HoT 2020-24 (6),rule_xy,A,6.5,0
+core without HoT 2020-24 (6),peers_leloux,C,7.25,0
+core without HoT 2020-24 (6),papatheou_evs,A,7.416666666666667,0
+core without HoT 2020-24 (6),bridges_threshold,C,7.75,0
+core without HoT 2020-24 (6),cambron_ewma,A,8.166666666666666,0
+core without HoT 2020-24 (6),daily_z,C,9.583333333333334,0
+core without HoT 2020-24 (6),conformal_pid,C,9.666666666666666,0
+core without HoT 2020-24 (6),leloux,A,10.333333333333334,0
+core without HoT 2020-24 (6),ticket_controller,C,11.833333333333334,0
+core without HoT 2020-24 (6),fm_fast,C,12.0,0
+core without HoT 2020-24 (6),farouq_exp,A,12.25,0
+core without HoT 2020-24 (6),martinez_gil,C,12.5,0
+core without HoT 2020-24 (6),raw_basic,C,14.083333333333334,0
+core without HoT 2020-24 (6),stack_fast,C,14.166666666666666,0
+core without HoT 2020-24 (6),ali_peer_index,A,14.583333333333334,4
+core without HoT 2020-24 (6),fm_deep,C,14.666666666666666,5
+core without HoT 2020-24 (6),amr_fast,C,15.416666666666666,1
+core without HoT 2020-24 (6),amr_sb,C,15.583333333333334,1
+core without HoT 2020-24 (6),conformal_peer,C,16.25,0
+core without HoT 2020-24 (6),aci,C,16.416666666666668,0
+core without HoT 2020-24 (6),cosmo,A,18.333333333333332,0
+core without HoT 2020-24 (6),v1_od7w,C,18.416666666666668,2
+core without HoT 2020-24 (6),rq_90,C,19.0,0
+core without HoT 2020-24 (6),safeband,B,19.583333333333332,4
+core without HoT 2020-24 (6),shin_cfar,C,21.833333333333332,5
+core without HoT 2020-24 (6),fm_frozen,C,23.5,0
+core without HoT 2020-24 (6),fm_library,C,23.666666666666668,0
+core without HoT 2020-24 (6),skomedal,A,25.25,0
+"wind, 4 fleets",peers_leloux,C,4.0,0
+"wind, 4 fleets",bridges_threshold,C,5.0,0
+"wind, 4 fleets",rule_xy,A,5.75,0
+"wind, 4 fleets",conformal_pid,C,7.75,0
+"wind, 4 fleets",fm_fast,C,8.5,0
+"wind, 4 fleets",ticket_controller,C,9.5,0
+"wind, 4 fleets",daily_z,C,10.0,0
+"wind, 4 fleets",stack_fast,C,10.75,0
+"wind, 4 fleets",martinez_gil,C,11.0,0
+"wind, 4 fleets",raw_basic,C,12.125,0
+"wind, 4 fleets",papatheou_evs,A,12.875,0
+"wind, 4 fleets",leloux,A,13.0,0
+"wind, 4 fleets",aci,C,13.25,0
+"wind, 4 fleets",v1_od7w,C,14.375,1
+"wind, 4 fleets",cambron_ewma,A,14.875,0
+"wind, 4 fleets",safeband,B,14.875,2
+"wind, 4 fleets",amr_sb,C,15.625,0
+"wind, 4 fleets",farouq_exp,A,15.75,0
+"wind, 4 fleets",amr_fast,C,16.75,0
+"wind, 4 fleets",fm_deep,C,17.375,3
+"wind, 4 fleets",conformal_peer,C,18.0,0
+"wind, 4 fleets",rq_90,C,18.5,0
+"wind, 4 fleets",cosmo,A,18.625,0
+"wind, 4 fleets",fm_frozen,C,21.0,0
+"wind, 4 fleets",ali_peer_index,A,21.375,3
+"wind, 4 fleets",fm_library,C,22.25,0
+"wind, 4 fleets",skomedal,A,25.25,0
+"wind, 4 fleets",shin_cfar,C,27.875,3
+"wind, HoT merged (3 blocks)",peers_leloux,C,3.1666666666666665,0
+"wind, HoT merged (3 blocks)",bridges_threshold,C,5.0,0
+"wind, HoT merged (3 blocks)",rule_xy,A,5.5,0
+"wind, HoT merged (3 blocks)",daily_z,C,7.666666666666667,0
+"wind, HoT merged (3 blocks)",conformal_pid,C,7.666666666666667,0
+"wind, HoT merged (3 blocks)",fm_fast,C,8.5,0
+"wind, HoT merged (3 blocks)",ticket_controller,C,10.166666666666666,0
+"wind, HoT merged (3 blocks)",leloux,A,10.833333333333334,0
+"wind, HoT merged (3 blocks)",papatheou_evs,A,11.333333333333334,0
+"wind, HoT merged (3 blocks)",raw_basic,C,11.666666666666666,0
+"wind, HoT merged (3 blocks)",stack_fast,C,11.833333333333334,0
+"wind, HoT merged (3 blocks)",cambron_ewma,A,12.5,0
+"wind, HoT merged (3 blocks)",martinez_gil,C,12.833333333333334,0
+"wind, HoT merged (3 blocks)",aci,C,13.0,0
+"wind, HoT merged (3 blocks)",safeband,B,14.0,2
+"wind, HoT merged (3 blocks)",amr_sb,C,15.333333333333334,0
+"wind, HoT merged (3 blocks)",farouq_exp,A,15.5,0
+"wind, HoT merged (3 blocks)",amr_fast,C,15.5,0
+"wind, HoT merged (3 blocks)",v1_od7w,C,16.166666666666668,1
+"wind, HoT merged (3 blocks)",fm_deep,C,17.666666666666668,3
+"wind, HoT merged (3 blocks)",rq_90,C,18.333333333333332,0
+"wind, HoT merged (3 blocks)",cosmo,A,19.333333333333332,0
+"wind, HoT merged (3 blocks)",conformal_peer,C,20.0,0
+"wind, HoT merged (3 blocks)",fm_frozen,C,22.166666666666668,0
+"wind, HoT merged (3 blocks)",ali_peer_index,A,22.833333333333332,2
+"wind, HoT merged (3 blocks)",fm_library,C,23.666666666666668,0
+"wind, HoT merged (3 blocks)",skomedal,A,26.0,0
+"wind, HoT merged (3 blocks)",shin_cfar,C,27.833333333333332,3
+"PV, 3 fleets (labels derived from the production signal)",papatheou_evs,A,4.666666666666667,0
+"PV, 3 fleets (labels derived from the production signal)",ali_peer_index,A,5.0,2
+"PV, 3 fleets (labels derived from the production signal)",cambron_ewma,A,5.333333333333333,0
+"PV, 3 fleets (labels derived from the production signal)",rule_xy,A,8.666666666666666,0
+"PV, 3 fleets (labels derived from the production signal)",conformal_pid,C,10.0,0
+"PV, 3 fleets (labels derived from the production signal)",leloux,A,10.333333333333334,0
+"PV, 3 fleets (labels derived from the production signal)",peers_leloux,C,11.166666666666666,0
+"PV, 3 fleets (labels derived from the production signal)",bridges_threshold,C,11.5,0
+"PV, 3 fleets (labels derived from the production signal)",ticket_controller,C,12.0,0
+"PV, 3 fleets (labels derived from the production signal)",fm_deep,C,12.0,2
+"PV, 3 fleets (labels derived from the production signal)",conformal_peer,C,12.166666666666666,0
+"PV, 3 fleets (labels derived from the production signal)",farouq_exp,A,12.333333333333334,0
+"PV, 3 fleets (labels derived from the production signal)",daily_z,C,13.666666666666666,0
+"PV, 3 fleets (labels derived from the production signal)",martinez_gil,C,14.666666666666666,0
+"PV, 3 fleets (labels derived from the production signal)",fm_fast,C,14.666666666666666,0
+"PV, 3 fleets (labels derived from the production signal)",cosmo,A,14.833333333333334,0
+"PV, 3 fleets (labels derived from the production signal)",amr_fast,C,15.5,1
+"PV, 3 fleets (labels derived from the production signal)",aci,C,15.5,0
+"PV, 3 fleets (labels derived from the production signal)",shin_cfar,C,15.833333333333334,2
+"PV, 3 fleets (labels derived from the production signal)",stack_fast,C,16.0,0
+"PV, 3 fleets (labels derived from the production signal)",amr_sb,C,16.166666666666668,1
+"PV, 3 fleets (labels derived from the production signal)",raw_basic,C,16.333333333333332,0
+"PV, 3 fleets (labels derived from the production signal)",v1_od7w,C,18.666666666666668,1
+"PV, 3 fleets (labels derived from the production signal)",rq_90,C,19.166666666666668,0
+"PV, 3 fleets (labels derived from the production signal)",fm_library,C,23.5,0
+"PV, 3 fleets (labels derived from the production signal)",fm_frozen,C,24.0,0
+"PV, 3 fleets (labels derived from the production signal)",skomedal,A,24.666666666666668,0
+"PV, 3 fleets (labels derived from the production signal)",safeband,B,27.666666666666668,3

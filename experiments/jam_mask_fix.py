@@ -1,4 +1,3 @@
-# type: ignore
 """Post-hoc correction of the G3 masking scenario (opponent fix F3; pre-stated in research/results/bench_fixes.md).
 
 Same injected scenario and scoring as ``jam_mask`` (PVDAQ 7333, 8 ramps + 8 steps, seeds 0-19), but the point-level
