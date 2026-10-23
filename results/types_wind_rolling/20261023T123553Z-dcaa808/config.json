@@ -1,0 +1,16 @@
+{
+  "seeds": [
+    0
+  ],
+  "baseline": "rolling",
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "competitors": [
+    "rule_xy",
+    "peers_leloux",
+    "v2021"
+  ]
+}

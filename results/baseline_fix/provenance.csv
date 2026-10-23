@@ -1,0 +1,5 @@
+variant,run,commit
+A_frozen,types_wind/20261023T123246Z-dcaa808,dcaa808
+A_frozen,types_pv/20261023T123553Z-dcaa808,dcaa808
+C_rolling,types_wind_rolling/20261023T123553Z-dcaa808,dcaa808
+C_rolling,types_pv_rolling/20261023T123553Z-dcaa808,dcaa808

@@ -16,7 +16,8 @@ from typing import Any
 import pandas as pd
 from pydantic import BaseModel, ConfigDict
 
-from anomalydetection.alarm_types import fleet_wide_events, unit_alarm_episodes
+from anomalydetection.alarm_types import fleet_wide_events
+from anomalydetection.alarm_types import unit_alarm_episodes as _unit_alarm_episodes
 from anomalydetection.datasets import EXTERNAL_DIR, HOT_HELDOUT, load_hill_of_towie
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
 
@@ -42,7 +43,16 @@ D_BIG_BRACKET = (0.06, 1.5)
 """Bracket of the outage cut for the label-free match to a competitor's false-alarm count (d_small stays 0.05)."""
 
 
+BASELINE = "frozen"
+"""Set by ``run`` from ``Config.baseline``: A = "frozen", C = "rolling" (``baseline_fix_prestatement.md``)."""
+
+
+def _uae(*a, **k):
+    return _unit_alarm_episodes(*a, baseline=BASELINE, **k)
+
+
 class Config(ExperimentConfig):
+    baseline: str = "frozen"
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
     competitors: list[str] = ["rule_xy", "peers_leloux", "v2021"]
 
@@ -129,7 +139,7 @@ def _matched(c: Any, sc: Any, b: Any, competitors: list[str]) -> list[Any]:
     pub["v2021"] = c._alarm_out(c._units(b, v21))
 
     def out_of(d_big: float) -> Any:
-        ep = unit_alarm_episodes(b.ctx.hist, b.ctx.mon, d_big=d_big, groups="string")
+        ep = _uae(b.ctx.hist, b.ctx.mon, d_big=d_big, groups="string")
         ep = ep[ep["unit"].isin(units) & (ep["type"] == "outage")]
         return c._alarm_out(c._units(b, tc.alarm_frame(ep, b.ctx.mon.index, units)))
 
@@ -155,6 +165,8 @@ def _matched(c: Any, sc: Any, b: Any, competitors: list[str]) -> list[Any]:
 
 
 def run(config: Config) -> Result:
+    global BASELINE
+    BASELINE = config.baseline
     t0 = time.time()
     sc = _sb._core()
     c = sc.bench_core()
@@ -162,7 +174,7 @@ def run(config: Config) -> Result:
     for name in config.fleets:
         b = c.Bench("hot", fold=_w6.hot_fold(c)) if name == "hot" else c.Bench(name)
         units, hist_end = b.ctx.units, b.fold.hist_end
-        ep = unit_alarm_episodes(b.ctx.hist, b.ctx.mon, groups="string")
+        ep = _uae(b.ctx.hist, b.ctx.mon, groups="string")
         ep = ep[ep["unit"].isin(units)]
         mon = ep[ep["open"] >= hist_end]
         frame = tc.alarm_frame(ep[ep["type"] == "outage"], b.ctx.mon.index, units)
