@@ -25,7 +25,7 @@ from anomalydetection.simple_rule import simple_rule_episodes
 
 D_SMALL_BRACKET = (0.002, 0.5)
 ITERS = 24
-COMPETITORS = ("rule_xy", "peers_leloux", "ali_peer_index")
+COMPETITORS = ("rule_xy", "peers_leloux", "ali_peer_index", "v2021")
 
 
 def _sibling(name: str):
@@ -40,6 +40,7 @@ def _sibling(name: str):
 
 si = _sibling("simple_inject")
 sc = _sibling("simple_core")
+v6 = _sibling("v6_core")
 HIST = si.HIST
 
 
@@ -119,6 +120,11 @@ def _leloux_episodes(X: pd.DataFrame) -> pd.DataFrame:
     return _episodes_alarms(a)
 
 
+def _v2021_episodes(X: pd.DataFrame) -> pd.DataFrame:
+    v = X["Values"]
+    return _episodes_alarms(v6.v2021_alarms(v, HIST, list(v.columns)))
+
+
 def _simple_episodes(X: pd.DataFrame, cfg: Config, d_small: float | None = None) -> pd.DataFrame:
     kw = {"window": cfg.window, "d_big": cfg.d_big, "d_small": cfg.d_small, "n": cfg.n, "groups": "string"}
     if d_small is not None:
@@ -127,8 +133,13 @@ def _simple_episodes(X: pd.DataFrame, cfg: Config, d_small: float | None = None)
 
 
 def _published(X: pd.DataFrame, cfg: Config) -> dict[str, pd.DataFrame]:
-    return {"simple_published": _simple_episodes(X, cfg), "rule_xy": si._episodes_xy(X),
-            "peers_leloux": _leloux_episodes(X), "ali_peer_index": _ali_episodes(X)}  # fmt: skip
+    return {
+        "simple_published": _simple_episodes(X, cfg),
+        "rule_xy": si._episodes_xy(X),
+        "peers_leloux": _leloux_episodes(X),
+        "ali_peer_index": _ali_episodes(X),
+        "v2021": _v2021_episodes(X),
+    }
 
 
 def _count(ep: pd.DataFrame, X: pd.DataFrame, ok: list[str]) -> int:

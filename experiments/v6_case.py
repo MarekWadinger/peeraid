@@ -1,4 +1,3 @@
-# type: ignore
 """v6 case study: the author's SolarEdge fleet, descriptive (no labels, no accuracy claim).
 
 Pipeline: ``research/PIPELINE_V6.md``. Harness = ``case_core`` / ``simple_case`` (60 history rows, the rest monitored,
@@ -46,7 +45,7 @@ class Result(ExperimentResult):
 def run(config: Config) -> Result:
     case = _sibling("case_core")
     sc = _sibling("simple_core")
-    fold, _ = case.real_fold(config.history_days)
+    fold, yframe = case.real_fold(config.history_days)
     ctx = case.c.context(fold)
     units = ctx.units
     window = ctx.mon.index
@@ -70,6 +69,7 @@ def run(config: Config) -> Result:
     add("peers_leloux", PEER_METHODS["peers_leloux"](ctx.hist, ctx.mon, threshold=None, groups=fold.groups,
                                                      feature="Values"))  # fmt: skip
     add("ali_peer_index", case._ali_alarms(fold, ctx, H))
+    add("v2021", case.estimator_alarms("v2021", yframe, H, units, "K Nearest Neighbors", 0.0046, 3.0))
     nv = ctx.hist["Values"].notna().sum()
     return Result(n_modules=len(units), hist_end=str(fold.hist_end.date()), n_monitored_rows=len(window),
                   n_valid_hist_days_median=float(nv[units].median()), rows=rows)  # fmt: skip

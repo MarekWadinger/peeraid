@@ -1,4 +1,3 @@
-# type: ignore
 """v6 CARE: the simple rule under the existing native CARE harness (``care_native``), one farm per run.
 
 Pipeline: ``research/PIPELINE_V6.md``. Only ``simple_rule`` (pre-stated defaults) is run; the stored AE, ``leloux_pub``
@@ -29,6 +28,7 @@ def _sibling(name: str):
 
 _cn = _sibling("care_native")
 _sc = _sibling("simple_core")
+_v6 = _sibling("v6_core")
 Result = _cn.Result
 
 
@@ -39,12 +39,16 @@ class Config(ExperimentConfig):
 def _daily_alarms(fold, unit, config, cfg, specs) -> dict[str, pd.Series]:
     ctx = _cn.c.context(fold)
     a = _sc.simple_alarms(ctx.hist, ctx.mon, fold.groups)
-    return {"simple|eps=na": a.reindex(columns=ctx.units).fillna(False)[unit].astype(bool)}
+    v = _v6.v2021_alarms(fold.X["Values"], len(ctx.hist), ctx.units)
+    return {
+        "simple|eps=na": a.reindex(columns=ctx.units).fillna(False)[unit].astype(bool),
+        "v2021|eps=na": v.reindex(columns=ctx.units).fillna(False)[unit].astype(bool),
+    }
 
 
 def run(config: Config) -> Result:
     _cn._daily_alarms = _daily_alarms
-    _cn._keys = lambda cfg: ["simple|eps=na|lag=1", "simple|eps=na|lag=0"]
+    _cn._keys = lambda cfg: [f"{m}|eps=na|lag={g}" for m in ("simple", "v2021") for g in (1, 0)]
     inner = _cn.Config(
         farm=config.farm, eps=[], amr_sb="sb|W60|fz1|xs1|n5|m7", amr_fast="fast|W30|fz1|xs1|n5|m7",
         ctl_key="block|g1|kmin1|kmax5|n2|od7",
