@@ -116,3 +116,21 @@ def test_outage_inside_an_open_persistent_alarm_is_a_new_outage_alarm_but_not_a_
     types = unit_alarm_episodes(h, m, window=W, n=N)
     assert list(combined["rule"]) == ["persistent"]  # nothing opens at the zero days
     assert ((types["type"] == "outage") & (types["open"] == zero_day)).sum() == 1
+
+
+def test_frozen_baseline_latches_high_after_excursion_and_rolling_recovers() -> None:
+    """T13's behaviour in miniature: a unit 70 % above its peers for a stretch, then back at parity. The persistent
+    alarm cannot close (x stays < -d_small against the high baseline), the baseline is frozen, so it never learns parity
+    again and the outage flag fires on every later day. A rolling baseline recovers. A design latch."""
+    from anomalydetection.simple_rule import _simulate
+
+    rng = np.random.default_rng(0)
+    d = rng.normal(0, 0.1, (700, 1))
+    d[100:190] += 0.7
+    for freeze in (True, False):
+        _, _, x, b = _simulate(d, 100, 90, 0.5, 0.05, 7, freeze=freeze)
+        late_out = int((x[400:, 0] < -0.5).sum())
+        if freeze:
+            assert b[-1, 0] > 0.6 and late_out > 250
+        else:
+            assert abs(b[-1, 0]) < 0.1 and late_out == 0
