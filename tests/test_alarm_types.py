@@ -134,3 +134,36 @@ def test_frozen_baseline_latches_high_after_excursion_and_rolling_recovers() -> 
             assert b[-1, 0] > 0.6 and late_out > 250
         else:
             assert abs(b[-1, 0]) < 0.1 and late_out == 0
+
+
+def test_split_baselines_each_type_uses_its_own_baseline() -> None:
+    """Variant D: outage from the rolling run, persistent from the frozen run. The excursion fleet makes the two
+    baselines disagree on both types, so the equalities below are not vacuous."""
+    f = np.ones(400)
+    f[100:190] = 1.7
+    X = _fleet(n_days=400, factor={"1.1.3": f})
+    h, m = X.iloc[:N_HIST], X.iloc[N_HIST:]
+
+    def ep(**kw):
+        return unit_alarm_episodes(h, m, window=W, n=N, **kw)
+
+    def of(df: pd.DataFrame, kind: str) -> pd.DataFrame:
+        return df[df["type"] == kind].reset_index(drop=True)
+
+    frozen, rolling = ep(baseline="frozen"), ep(baseline="rolling")
+    split = ep(outage_baseline="rolling", persistent_baseline="frozen")
+    assert not of(frozen, "outage").equals(of(rolling, "outage"))
+    assert not of(frozen, "persistent").equals(of(rolling, "persistent"))
+    pd.testing.assert_frame_equal(of(split, "outage"), of(rolling, "outage"), check_dtype=False)
+    pd.testing.assert_frame_equal(of(split, "persistent"), of(frozen, "persistent"), check_dtype=False)
+
+
+def test_split_baselines_default_equals_baseline_argument() -> None:
+    f = np.ones(400)
+    f[100:190] = 1.7
+    X = _fleet(n_days=400, factor={"1.1.3": f})
+    h, m = X.iloc[:N_HIST], X.iloc[N_HIST:]
+    for base in ("frozen", "rolling"):
+        a = unit_alarm_episodes(h, m, window=W, n=N, baseline=base)
+        b = unit_alarm_episodes(h, m, window=W, n=N, outage_baseline=base, persistent_baseline=base)
+        pd.testing.assert_frame_equal(a, b)
