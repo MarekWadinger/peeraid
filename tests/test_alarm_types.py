@@ -1,0 +1,100 @@
+"""The decoupled alarm types on tiny inline daily fleets: one test group per type."""
+
+import numpy as np
+import pandas as pd
+
+from anomalydetection.alarm_types import data_alarms, fleet_wide_events, slow_loss_reports, unit_alarm_episodes
+
+W, N_HIST, N = 20, 40, 5
+
+
+def _fleet(n_days: int = 120, n_units: int = 8, factor: dict[str, np.ndarray] | None = None, seed: int = 0):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2021-01-01", periods=n_days)
+    weather = 5.0 + rng.uniform(0, 3, n_days)
+    cols = [f"1.1.{k}" for k in range(n_units)]
+    y = pd.DataFrame({c: weather * (1 + rng.normal(0, 0.005, n_days)) for c in cols}, index=idx)
+    for u, f in (factor or {}).items():
+        y[u] = y[u] * f
+    y.columns = pd.MultiIndex.from_product([["Values"], y.columns])
+    return y
+
+
+def _ep(X: pd.DataFrame) -> pd.DataFrame:
+    return unit_alarm_episodes(X.iloc[:N_HIST], X.iloc[N_HIST:], window=W, n=N)
+
+
+def _factor(start: int, stop: int, level: float) -> np.ndarray:
+    f = np.ones(120)
+    f[start:stop] = level
+    return f
+
+
+def test_outage_two_day_zero_opens_outage_only() -> None:
+    ep = _ep(_fleet(factor={"1.1.2": _factor(70, 72, 0.0)}))
+    assert list(ep["type"]) == ["outage"]
+    assert ep["unit"].iloc[0] == "1.1.2" and ep["open"].iloc[0] == pd.Timestamp("2021-01-01") + pd.Timedelta(days=70)
+
+
+def test_outage_closes_when_unit_recovers() -> None:
+    ep = _ep(_fleet(factor={"1.1.2": _factor(70, 72, 0.0)}))
+    assert ep["close"].iloc[0] == pd.Timestamp("2021-01-01") + pd.Timedelta(days=72)
+
+
+def test_persistent_step_opens_persistent_not_outage() -> None:
+    ep = _ep(_fleet(factor={"1.1.3": _factor(70, 120, 0.8)}))
+    assert set(ep["type"]) == {"persistent"} and (ep["unit"] == "1.1.3").all()
+
+
+def test_clean_fleet_has_no_unit_alarms() -> None:
+    assert _ep(_fleet()).empty
+
+
+def test_no_alarm_opens_in_warm_up() -> None:
+    X = _fleet(factor={"1.1.2": _factor(2, 4, 0.0)})
+    ep = unit_alarm_episodes(X.iloc[:N_HIST], X.iloc[N_HIST:], window=W, n=N)
+    assert ep.empty
+
+
+def test_slow_loss_ramp_is_reported_and_clean_unit_is_not() -> None:
+    f = np.ones(120)
+    f[N_HIST:] = 1 - 0.3 * np.minimum(np.arange(120 - N_HIST) / 60, 1.0)
+    X = _fleet(factor={"1.1.4": f})
+    rep = slow_loss_reports(X.iloc[:N_HIST], X.iloc[N_HIST:])
+    assert rep.loc[rep["unit"] == "1.1.4", "report"].any()
+    assert not rep.loc[rep["unit"] != "1.1.4", "report"].any()
+    assert (rep["month_end"] > X.index[N_HIST - 1]).all()
+
+
+def test_slow_loss_clean_fleet_has_no_report() -> None:
+    X = _fleet()
+    assert not slow_loss_reports(X.iloc[:N_HIST], X.iloc[N_HIST:])["report"].any()
+
+
+def test_fleet_wide_event_folds_simultaneous_openings() -> None:
+    factor = {f"1.1.{k}": _factor(70, 72, 0.0) for k in range(3)}  # 3 of 8 units, same day
+    X = _fleet(factor=factor)
+    ep = _ep(X)
+    events, folded = fleet_wide_events(ep, [str(u) for u in X["Values"].columns])
+    assert len(events) == 1 and events["n_unit_alarms"].iloc[0] == 3 and len(folded) == 3
+
+
+def test_fleet_wide_event_ignores_a_single_unit() -> None:
+    X = _fleet(factor={"1.1.2": _factor(70, 72, 0.0)})
+    events, folded = fleet_wide_events(_ep(X), [str(u) for u in X["Values"].columns])
+    assert events.empty and folded.empty
+
+
+def test_data_alarm_needs_two_consecutive_missing_days() -> None:
+    X = _fleet()
+    X.iloc[10, 0] = np.nan  # one day only
+    X.iloc[30:34, 1] = np.nan  # four days
+    a = data_alarms(X)
+    assert list(a["unit"]) == ["1.1.1"]
+    assert a["open"].iloc[0] == X.index[31] and a["close"].iloc[0] == X.index[34]
+
+
+def test_data_alarm_silent_when_peers_are_missing_too() -> None:
+    X = _fleet()
+    X.iloc[30:34, :] = np.nan  # whole fleet missing: a fleet problem, not a unit one
+    assert data_alarms(X).empty
