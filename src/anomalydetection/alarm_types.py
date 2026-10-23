@@ -16,6 +16,8 @@ Episode frames have the columns unit, open, close (first day with the alarm off;
 Days with no residual hold the state (as in ``simple_rule``). Causal: day t uses days <= t.
 """
 
+from typing import Literal
+
 import numpy as np
 import pandas as pd
 from pydantic import PositiveFloat, PositiveInt
@@ -65,6 +67,7 @@ def unit_alarm_episodes(
     n: PositiveInt = 7,
     groups: Groups = "string",
     feature: str = "Values",
+    baseline: Literal["frozen", "rolling"] = "frozen",
 ) -> pd.DataFrame:
     """Outage and persistent-loss alarm episodes, each type with its own state (history episodes included).
 
@@ -78,7 +81,7 @@ def unit_alarm_episodes(
     """
     r, n_hist = _prepare(X_history, X_monitor, d_big, d_small, groups, feature)
     arr = r.to_numpy(dtype=float)
-    _, _, x, _ = _simulate(arr, n_hist, window, d_big, d_small, n)
+    _, _, x, _ = _simulate(arr, n_hist, window, d_big, d_small, n, freeze=baseline == "frozen")
     valid = ~np.isnan(arr)
     enabled = (np.cumsum(valid, axis=0) > window) | (np.arange(len(r))[:, None] >= n_hist)
     rows: list[tuple] = []
