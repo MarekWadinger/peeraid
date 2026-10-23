@@ -38,8 +38,13 @@ _w6 = _sibling("v6_wind")
 SHARE = 0.3
 
 
+D_BIG_BRACKET = (0.06, 1.5)
+"""Bracket of the outage cut for the label-free match to a competitor's false-alarm count (d_small stays 0.05)."""
+
+
 class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
+    competitors: list[str] = ["rule_xy", "peers_leloux", "v2021"]
 
 
 class _S(BaseModel):
@@ -55,6 +60,7 @@ class Fleet(_S):
     units: list[str]
     cell_years: list[list[float]]
     outage: _sb.Row
+    matched: list[_sb.Row]
     n_outage_open: int
     n_persistent_open: int
     n_events: int
@@ -113,6 +119,41 @@ def _stop_check(events: pd.DataFrame, truth: pd.DataFrame, hist_end: pd.Timestam
     }  # fmt: skip
 
 
+def _matched(c: Any, sc: Any, b: Any, competitors: list[str]) -> list[Any]:
+    """Outage type with d_big set (log bisection, ``tc.match_count``) so that its exempt false-alarm count equals each
+    competitor's published count on this fleet. The count uses the harness's own ticket flags, as in v6."""
+    units = b.ctx.units
+    v21 = _w6.v6.v2021_alarms(b.fold.X["Values"], b.n_hist, units).reindex(columns=units)
+    methods = {m.name: m for m in c.methods()}
+    pub = {n: methods[n].nominal(b, c.PRIMARY_EPS) for n in competitors if n != "v2021"}
+    pub["v2021"] = c._alarm_out(c._units(b, v21))
+
+    def out_of(d_big: float) -> Any:
+        ep = unit_alarm_episodes(b.ctx.hist, b.ctx.mon, d_big=d_big, groups="string")
+        ep = ep[ep["unit"].isin(units) & (ep["type"] == "outage")]
+        return c._alarm_out(c._units(b, tc.alarm_frame(ep, b.ctx.mon.index, units)))
+
+    rows = []
+    false_at: dict[float, int] = {}
+
+    def false_count(d: float) -> int:
+        if d not in false_at:
+            false_at[d] = int(sc.ticket_flags(c, b, out_of(d)[1])["false_ex"].sum())
+        return false_at[d]
+
+    for name in competitors:
+        met, _, _ = _sb._metrics(c, sc, b, pub[name], None)
+        target = int(met["n_false_exempt"])
+        x, n = tc.match_count(false_count, target, D_BIG_BRACKET)
+        m, tk, es = _sb._metrics(c, sc, b, out_of(x), None)
+        ok = bool(c.MATCH_OK[0] * target <= n <= c.MATCH_OK[1] * target) if target > 0 else n == 0
+        rows.append(_sb.Row(method="outage_type", mode=f"matched:{name}", eps=None, knob=float(x),
+                            params={"d_big": float(x), "target_false_exempt": float(target),
+                                    "realised_false_exempt": float(n)}, metrics=m, ok=ok, tickets=tk,
+                            episodes=es))  # fmt: skip
+    return rows
+
+
 def run(config: Config) -> Result:
     t0 = time.time()
     sc = _sb._core()
@@ -128,6 +169,7 @@ def run(config: Config) -> Result:
         met, tk, es = _sb._metrics(c, sc, b, c._alarm_out(c._units(b, frame)), None)
         row = _sb.Row(method="outage_type", mode="published", eps=None, knob=None,
                       params={"d_big": 0.5, "window": 90.0}, metrics=met, ok=None, tickets=tk, episodes=es)  # fmt: skip
+        matched = _matched(c, sc, b, config.competitors)
         events, folded = fleet_wide_events(mon, list(units), groups="string", share=SHARE)
         fo = folded[folded["type"] == "outage"]
         if len(fo):
@@ -141,7 +183,7 @@ def run(config: Config) -> Result:
             stops = _stop_check(events, truth, hist_end)
         fleets.append(Fleet(
             fleet=name, n_units=len(units), unit_years=float(b.ctx.unit_years), n_episodes=len(b.ctx.scored),
-            months=list(b.ctx.months), units=list(units), cell_years=sc.cell_years(b), outage=row,
+            months=list(b.ctx.months), units=list(units), cell_years=sc.cell_years(b), outage=row, matched=matched,
             n_outage_open=int((mon["type"] == "outage").sum()),
             n_persistent_open=int((mon["type"] == "persistent").sum()),
             n_events=len(events), n_folded_openings=len(folded), n_folded_outage=len(fo),

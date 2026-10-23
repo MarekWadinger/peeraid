@@ -1,0 +1,10 @@
+fleet,kind,episodes,data_alarm,outage_type,persistent_type,data_delay_median,outage_delay_median,outage_uncaught_no_residual,outage_uncaught_alarm_already_open,outage_uncaught_other
+7333,missing,125,88,2,4,0.0,7.5,123,0,0
+7333,mixed,1,1,1,0,4.0,0.0,0,0,0
+7333,zero,1,0,1,0,,0.0,0,0,0
+9068,missing,23,23,0,0,1.0,,23,0,0
+9068,mixed,26,24,15,15,5.0,0.0,11,0,0
+9068,zero,60,0,16,3,,1.0,31,13,0
+both,missing,148,111,2,4,0.0,7.5,146,0,0
+both,mixed,27,25,16,15,4.0,0.0,11,0,0
+both,zero,61,0,17,3,,1.0,31,13,0
