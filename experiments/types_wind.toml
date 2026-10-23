@@ -1,0 +1,3 @@
+# types (research/ALARM_TYPES.md): outage type and fleet-wide events on the three wind fleets (v6 folds).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]

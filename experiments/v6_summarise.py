@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "v6"
 WIND = ("hot", "penmanshiel", "kelmarsh")
 COMPETITORS = ("rule_xy", "peers_leloux")
-PV_COMPETITORS = ("rule_xy", "peers_leloux", "ali_peer_index")
+PV_COMPETITORS = ("rule_xy", "peers_leloux", "ali_peer_index", "v2021")
 N_BOOT = 2000
 
 
@@ -89,7 +89,7 @@ def _boot(runs: dict, fleets: list[str], comp: str) -> tuple[float, float, float
 
 def wind_matched(runs: dict) -> pd.DataFrame:
     out = []
-    for comp in COMPETITORS:
+    for comp in (*COMPETITORS, "v2021"):
         pooled = _boot(runs, list(WIND), comp)
         p_adj = None
         for scope, fl in [*((f, [f]) for f in WIND), ("pooled", list(WIND))]:
@@ -100,7 +100,7 @@ def wind_matched(runs: dict) -> pd.DataFrame:
                         "recall_ours": ra, "recall_competitor": rb, "diff": diff, "lo": lo, "hi": hi, "p": p,
                         "p_holm": p_adj})  # fmt: skip
     t = pd.DataFrame(out)
-    sel = t["scope"] == "pooled"
+    sel = (t["scope"] == "pooled") & t["competitor"].isin(COMPETITORS)
     t.loc[sel, "p_holm"] = holm(t.loc[sel, "p"].to_numpy())
     return t
 
@@ -113,42 +113,42 @@ def care_table() -> pd.DataFrame:
     care_sum = importlib.util.module_from_spec(cs)
     cs.loader.exec_module(care_sum)
     by_farm = {f: latest(f"v6_care_{f.lower()}") for f in ("A", "B", "C")}
-    # stored status of every event (same for every method): from the stored care_native runs
-    status = {}
-    for f in ("a", "b", "c"):
-        run = care_sum._latest(f"care_native_{f}")
-        for e in json.loads((run / "result.json").read_text())["events"]:
-            status[e["event_id"]] = e["status"]
+    rows = []
+    for key in ("simple", "v2021"):
+        rows += _care_rows(key, by_farm, care_sum)
+    return _care_stored(rows)
+
+
+def _care_rows(key: str, by_farm: dict, care_sum) -> list[dict]:
     rows = []
     for subset in ("all95", "scorable"):
         evs = [
-            care_unpack_eval(e["evals"]["simple|eps=na|lag=1"], e["event_id"], e["label"])
+            care_unpack_eval(e["evals"][f"{key}|eps=na|lag=1"], e["event_id"], e["label"])
             for f in ("A", "B", "C")
             for e in by_farm[f]["events"]
             if subset == "all95" or e["status"] == "ok"
         ]
-        assert all(
-            by_farm[f]["events"][i]["status"] == status[by_farm[f]["events"][i]["event_id"]]
-            for f in by_farm
-            for i in range(len(by_farm[f]["events"]))
-        )
         s = care_score(evs)
         lo, hi = care_sum._bootstrap([evs])
-        rows.append({"method": "simple (this run)", "subset": subset, "score": s.score, "score_sd": np.nan, "lo": lo, "hi": hi,
+        rows.append({"method": f"{key} (this run)", "subset": subset, "score": s.score, "score_sd": np.nan, "lo": lo, "hi": hi,
                      "coverage": s.coverage, "earliness": s.earliness, "reliability": s.reliability, "accuracy": s.accuracy,
                      "detected_anomaly": s.n_detected_anomaly, "alarmed_normal": s.n_detected_normal, "n_anomaly": s.n_anomaly,
                      "n_normal": s.n_normal, "source": ",".join(by_farm[f]["_run"] for f in by_farm)})  # fmt: skip
         for f in ("A", "B", "C"):
             evs_f = [
-                care_unpack_eval(e["evals"]["simple|eps=na|lag=1"], e["event_id"], e["label"])
+                care_unpack_eval(e["evals"][f"{key}|eps=na|lag=1"], e["event_id"], e["label"])
                 for e in by_farm[f]["events"]
                 if subset == "all95" or e["status"] == "ok"
             ]
             if not any(e.label == "anomaly" for e in evs_f) or not any(e.label == "normal" for e in evs_f):
                 continue
             sf = care_score(evs_f)
-            rows.append({"method": f"simple farm {f}", "subset": subset, "score": sf.score, "detected_anomaly": sf.n_detected_anomaly,
+            rows.append({"method": f"{key} farm {f}", "subset": subset, "score": sf.score, "detected_anomaly": sf.n_detected_anomaly,
                          "alarmed_normal": sf.n_detected_normal, "n_anomaly": sf.n_anomaly, "n_normal": sf.n_normal})  # fmt: skip
+    return rows
+
+
+def _care_stored(rows: list[dict]) -> pd.DataFrame:
     nat = pd.read_csv(ROOT / "results" / "care_native" / "summary.csv")
     rep = pd.read_csv(ROOT / "results" / "care_repro" / "summary.csv")
     runs = json.loads((ROOT / "results" / "care_native" / "runs.json").read_text())

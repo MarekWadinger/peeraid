@@ -1,0 +1,353 @@
+{
+  "farm": "B",
+  "n_events": 15,
+  "n_ok": 12,
+  "events": [
+    {
+      "event_id": 2,
+      "asset_id": 13,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2215,
+      "n_history_days": 346,
+      "n_monitored_days": 16,
+      "n_evaluable_days": 15,
+      "median_peers": 8.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|1000|0|1676|484|0",
+        "simple|eps=na|lag=0": "nan|1000|0|1676|484|0",
+        "v2021|eps=na|lag=1": "nan|143|0|170|1990|0",
+        "v2021|eps=na|lag=0": "nan|144|0|288|1872|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.7801354401805869,
+        "simple|eps=na|lag=0": 0.7801354401805869,
+        "v2021|eps=na|lag=1": 0.07720090293453724,
+        "v2021|eps=na|lag=0": 0.13002257336343115
+      }
+    },
+    {
+      "event_id": 7,
+      "asset_id": 13,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 5329,
+      "n_history_days": 332,
+      "n_monitored_days": 38,
+      "n_evaluable_days": 37,
+      "median_peers": 8.0,
+      "evals": {
+        "simple|eps=na|lag=1": "0.6505185357545478|1000|3208|568|133|1002",
+        "simple|eps=na|lag=0": "0.6444275209463398|1000|3213|701|0|997",
+        "v2021|eps=na|lag=1": "0.06994892515557215|144|399|0|701|3811",
+        "v2021|eps=na|lag=0": "0.07660522465823356|107|319|0|701|3891"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.7838243572902983,
+        "simple|eps=na|lag=0": 0.8108463126290111,
+        "v2021|eps=na|lag=1": 0.08106586601613812,
+        "v2021|eps=na|lag=0": 0.08106586601613812
+      }
+    },
+    {
+      "event_id": 19,
+      "asset_id": 11,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 3745,
+      "n_history_days": 342,
+      "n_monitored_days": 27,
+      "n_evaluable_days": 5,
+      "median_peers": 0.0,
+      "evals": {
+        "simple|eps=na|lag=1": "0.0|0|0|0|841|2855",
+        "simple|eps=na|lag=0": "0.0|0|0|0|841|2855",
+        "v2021|eps=na|lag=1": "0.0|0|0|0|841|2855",
+        "v2021|eps=na|lag=0": "0.0|0|0|0|841|2855"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.0,
+        "simple|eps=na|lag=0": 0.0,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 21,
+      "asset_id": 0,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 1297,
+      "n_history_days": 343,
+      "n_monitored_days": 9,
+      "n_evaluable_days": 9,
+      "median_peers": 6.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|0|0|0|1269|0",
+        "simple|eps=na|lag=0": "nan|0|0|0|1269|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|1269|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|1269|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.0,
+        "simple|eps=na|lag=0": 0.0,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 23,
+      "asset_id": 6,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 1983,
+      "n_history_days": 345,
+      "n_monitored_days": 14,
+      "n_evaluable_days": 13,
+      "median_peers": 6.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|0|0|57|1686|0",
+        "simple|eps=na|lag=0": "nan|0|0|49|1694|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|1743|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|1743|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.07261724659606657,
+        "simple|eps=na|lag=0": 0.07261724659606657,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 27,
+      "asset_id": 7,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 9937,
+      "n_history_days": 344,
+      "n_monitored_days": 70,
+      "n_evaluable_days": 63,
+      "median_peers": 5.0,
+      "evals": {
+        "simple|eps=na|lag=1": "0.675013931664635|1000|4224|0|288|4180",
+        "simple|eps=na|lag=0": "0.6863363274019009|1000|4279|0|288|4125",
+        "v2021|eps=na|lag=1": "2.073106536826785e-08|0|0|0|288|8404",
+        "v2021|eps=na|lag=0": "0.00029156170333916975|54|54|0|288|8350"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.5217872597363389,
+        "simple|eps=na|lag=0": 0.5362785548958439,
+        "v2021|eps=na|lag=1": 0.014491295159504881,
+        "v2021|eps=na|lag=0": 0.014491295159504881
+      }
+    },
+    {
+      "event_id": 34,
+      "asset_id": 14,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 4033,
+      "n_history_days": 346,
+      "n_monitored_days": 29,
+      "n_evaluable_days": 25,
+      "median_peers": 7.0,
+      "evals": {
+        "simple|eps=na|lag=1": "0.9273082932467565|1000|2931|843|0|115",
+        "simple|eps=na|lag=0": "1.0|1000|3046|843|0|0",
+        "v2021|eps=na|lag=1": "0.028667582760595414|144|144|0|843|2902",
+        "v2021|eps=na|lag=0": "0.03307209801002271|102|102|0|843|2944"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.964294569799157,
+        "simple|eps=na|lag=0": 1.0,
+        "v2021|eps=na|lag=1": 0.03570543020084305,
+        "v2021|eps=na|lag=0": 0.03570543020084305
+      }
+    },
+    {
+      "event_id": 52,
+      "asset_id": 14,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2737,
+      "n_history_days": 345,
+      "n_monitored_days": 20,
+      "n_evaluable_days": 19,
+      "median_peers": 8.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|717|0|717|2013|0",
+        "simple|eps=na|lag=0": "nan|717|0|717|2013|0",
+        "v2021|eps=na|lag=1": "nan|144|0|144|2586|0",
+        "v2021|eps=na|lag=0": "nan|144|0|144|2586|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.2630617464377055,
+        "simple|eps=na|lag=0": 0.2630617464377055,
+        "v2021|eps=na|lag=1": 0.052612349287541105,
+        "v2021|eps=na|lag=0": 0.052612349287541105
+      }
+    },
+    {
+      "event_id": 53,
+      "asset_id": 6,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 6048,
+      "n_history_days": 341,
+      "n_monitored_days": 42,
+      "n_evaluable_days": 37,
+      "median_peers": 3.0,
+      "evals": {
+        "simple|eps=na|lag=1": "0.0|0|0|0|0|5711",
+        "simple|eps=na|lag=0": "0.0|0|0|0|0|5711",
+        "v2021|eps=na|lag=1": "0.0|0|0|0|0|5711",
+        "v2021|eps=na|lag=0": "0.0|0|0|0|0|5711"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.0,
+        "simple|eps=na|lag=0": 0.0,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 74,
+      "asset_id": 11,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 3073,
+      "n_history_days": 341,
+      "n_monitored_days": 22,
+      "n_evaluable_days": 19,
+      "median_peers": 3.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|1000|0|1256|1763|0",
+        "simple|eps=na|lag=0": "nan|1000|0|1256|1763|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|3019|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|3019|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.4217377155873739,
+        "simple|eps=na|lag=0": 0.4217377155873739,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 77,
+      "asset_id": 12,
+      "label": "anomaly",
+      "status": "no_monitored_day",
+      "n_pred_steps": 9217,
+      "n_history_days": 238,
+      "n_monitored_days": 65,
+      "n_evaluable_days": 0,
+      "median_peers": 0.0,
+      "evals": {
+        "simple|eps=na|lag=1": "0.0|0|0|0|361|7862",
+        "simple|eps=na|lag=0": "0.0|0|0|0|361|7862",
+        "v2021|eps=na|lag=1": "0.0|0|0|0|361|7862",
+        "v2021|eps=na|lag=0": "0.0|0|0|0|361|7862"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.0,
+        "simple|eps=na|lag=0": 0.0,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 82,
+      "asset_id": 5,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2449,
+      "n_history_days": 344,
+      "n_monitored_days": 17,
+      "n_evaluable_days": 16,
+      "median_peers": 5.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|1000|0|2096|291|0",
+        "simple|eps=na|lag=0": "nan|1000|0|2100|287|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|2387|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|2387|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.87995100040833,
+        "simple|eps=na|lag=0": 0.8819926500612495,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 83,
+      "asset_id": 2,
+      "label": "normal",
+      "status": "target_not_monitored",
+      "n_pred_steps": 14113,
+      "n_history_days": 0,
+      "n_monitored_days": 99,
+      "n_evaluable_days": 82,
+      "median_peers": 3.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|0|0|0|12859|0",
+        "simple|eps=na|lag=0": "nan|0|0|0|12859|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|12859|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|12859|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.0,
+        "simple|eps=na|lag=0": 0.0,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 86,
+      "asset_id": 12,
+      "label": "normal",
+      "status": "no_monitored_day",
+      "n_pred_steps": 2927,
+      "n_history_days": 268,
+      "n_monitored_days": 21,
+      "n_evaluable_days": 0,
+      "median_peers": 0.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|0|0|0|2856|0",
+        "simple|eps=na|lag=0": "nan|0|0|0|2856|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|2856|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|2856|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.0,
+        "simple|eps=na|lag=0": 0.0,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 87,
+      "asset_id": 7,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 3025,
+      "n_history_days": 345,
+      "n_monitored_days": 21,
+      "n_evaluable_days": 18,
+      "median_peers": 6.0,
+      "evals": {
+        "simple|eps=na|lag=1": "nan|1000|0|2784|150|0",
+        "simple|eps=na|lag=0": "nan|1000|0|2928|6|0",
+        "v2021|eps=na|lag=1": "nan|0|0|0|2934|0",
+        "v2021|eps=na|lag=0": "nan|0|0|0|2934|0"
+      },
+      "true_share": {
+        "simple|eps=na|lag=1": 0.9504132231404959,
+        "simple|eps=na|lag=0": 0.9980165289256199,
+        "v2021|eps=na|lag=1": 0.0,
+        "v2021|eps=na|lag=0": 0.0
+      }
+    }
+  ],
+  "zip_sha_note": "data/external/care_v6/SOURCE.json"
+}
