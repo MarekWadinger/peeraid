@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrr}
+\toprule
+method & <= eps cells & spent & R nominal & R matched \\
+\midrule
+fm\_library & 28/28 & 0.87 & 0.10 [0.04, 0.17] & 0.12 [0.06, 0.20] \\
+stack\_fast & 28/28 & 0.89 & 0.22 [0.13, 0.32] & 0.25 [0.16, 0.35] \\
+ticket\_controller & 28/28 & 0.88 & 0.23 [0.15, 0.32] & 0.26 [0.18, 0.36] \\
+fm\_fast & 28/28 & 0.81 & 0.21 [0.14, 0.30] & 0.26 [0.17, 0.36] \\
+conformal\_peer & 28/28 & 0.75 & 0.16 [0.09, 0.24] & 0.16 [0.09, 0.24] \\
+farouq\_exp & 28/28 & 0.83 & 0.14 [0.07, 0.22] & 0.20 [0.11, 0.30] \\
+rule\_xy (Severiano-style) &  &  &  & 0.27 [0.19, 0.37] \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize Wind (4 fleets), eps = 0.5. spent = nominal openings / (eps x unit-years). R = pooled episode recall with two-way (unit x month) 95 \% interval. First six rows: the methods at or under the ceiling eps in all 28 cells (ours: the band and grid); several of them (ticket\_controller, stack\_fast, fm\_fast, fm\_library: ours; conformal\_peer, farouq\_exp: published designs) are ours or approximate ports. farouq\_exp: approximate port of Farouq 2022; main deviation: scalar NCM, one-sided, plug-in peer group, daily data. rule\_xy (Severiano-style): approximate port of Severiano 2026; main deviation: peer median replaces the physical expectation.}

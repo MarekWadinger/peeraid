@@ -15,7 +15,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy import stats
+
+from anomalydetection import scoring as _scoring
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -112,13 +113,7 @@ def md(df: pd.DataFrame, fmt: dict[str, str] | None = None) -> str:
 
 
 # ── F1 ───────────────────────────────────────────────────────────────────────────────────────────────────────
-def poisson_oracle(uy: float, eps: float) -> dict:
-    mu = eps * uy
-    lo = math.ceil(BAND[0] * mu - 1e-9)
-    hi = math.floor(BAND[1] * mu + 1e-9)
-    p_band = float(stats.poisson.cdf(hi, mu) - stats.poisson.cdf(lo - 1, mu)) if hi >= lo else 0.0
-    return {"mu": mu, "p_band": p_band, "p_le_eps": float(stats.poisson.cdf(math.floor(mu + 1e-9), mu)),
-            "p_le_12eps": float(stats.poisson.cdf(hi, mu)), "unresolvable": bool(mu < UNRESOLVABLE_MU)}  # fmt: skip
+poisson_oracle = _scoring.poisson_oracle  # one implementation, in src/ (validated, tested)
 
 
 def f1_tables(R: pd.DataFrame, results: dict, tier: dict[str, str]) -> tuple[dict, list[str]]:

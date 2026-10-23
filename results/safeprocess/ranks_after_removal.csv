@@ -1,0 +1,7 @@
+scope,version,methods,chi2,p,Nemenyi CD,top 5,removed methods
+"wind, HoT merged (3 blocks)",old (unmatched cells kept),28,48.84975369458131,0.006161213639930596,24.94835401890187,peers_leloux 3.2; bridges_threshold 5.0; rule_xy 5.5; daily_z 7.7; conformal_pid 7.7,
+"wind, HoT merged (3 blocks)",new (unmatched removed),23,37.21739130434784,0.022388498117639308,20.022543316894748,peers_leloux 3.0; rule_xy 5.0; bridges_threshold 5.0; conformal_pid 7.3; daily_z 7.3,"ali_peer_index, fm_deep, safeband, shin_cfar, v1_od7w"
+"PV, 3 fleets",old (unmatched cells kept),28,39.258620689655174,0.060008366285670765,24.94835401890187,papatheou_evs 4.7; ali_peer_index 5.0; cambron_ewma 5.3; rule_xy 8.7; conformal_pid 10.0,
+"PV, 3 fleets",new (unmatched removed),21,30.502164502164494,0.06211520314466345,18.08157071555705,papatheou_evs 3.3; cambron_ewma 3.5; rule_xy 7.0; conformal_pid 7.8; leloux 8.0,"ali_peer_index, amr_fast, amr_sb, fm_deep, safeband, shin_cfar, v1_od7w"
+core 7,old (unmatched cells kept),28,67.64567206192821,2.4148356075743062e-05,16.33253153659622,rule_xy 7.0; peers_leloux 7.1; bridges_threshold 7.8; conformal_pid 8.7; papatheou_evs 9.4,
+core 7,new (unmatched removed),21,58.359925788497264,1.2736838250805707e-05,11.837166641105286,peers_leloux 5.9; rule_xy 6.1; bridges_threshold 6.1; conformal_pid 7.4; papatheou_evs 7.9,"ali_peer_index, amr_fast, amr_sb, fm_deep, safeband, shin_cfar, v1_od7w"

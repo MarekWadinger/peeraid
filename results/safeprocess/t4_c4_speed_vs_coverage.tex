@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrr}
+\toprule
+method & ADT d=1 [d] (n of 10) & ADT all d [d] & never & recall <=2 d & recall >=7 d \\
+\midrule
+amr\_fast (ours) & 7 [7, 7] (2) & 5 [4, 5] & 12 \% & 0.01 [0.00, 0.06] & 0.74 [0.41, 1.00] \\
+amr\_sb (ours) & 8 [7, 8] (5) & 6 [6, 7] & 7 \% & 0.01 [0.00, 0.06] & 0.74 [0.41, 1.00] \\
+ticket\_controller (ours) & 116 [79, 152] (2) & 23 [14, 35] & 10 \% & 0.25 [0.12, 0.40] & 0.52 [0.19, 0.86] \\
+Skomedal-style & 77 [38, 126] (5) & 38 [30, 46] & 12 \% & 0.06 [0.00, 0.17] & 0.13 [0.00, 0.43] \\
+rule\_xy (Severiano-style) & 49 [49, 49] (1) & 28 [14, 46] & 30 \% & 0.03 [0.00, 0.13] & 0.70 [0.36, 0.96] \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize ADT: mean days to first alarm over detected injected steps, PVDAQ 9069, matched rate eps = 0.5 (matched cells only), 10 strings at delta = 1 MAD and 100 over all deltas, interval by resampling strings (all faults start on day 366: no calendar dimension). never = share of injected strings not detected in 366 d. Recall by episode length: 4 wind fleets, matched, two-way interval; n-run rules cannot see episodes shorter than their on-delay. Injected faults only for ADT. Ours: amr\_fast, amr\_sb, ticket\_controller. Skomedal-style: approximate port of Skomedal 2021; main deviation: budget replay replaces the 10-year rule. rule\_xy (Severiano-style): approximate port of Severiano 2026; main deviation: peer median replaces the physical expectation.}

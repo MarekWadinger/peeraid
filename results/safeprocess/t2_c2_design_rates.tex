@@ -1,0 +1,19 @@
+\begin{tabular}{lrrr}
+\toprule
+competitor & design / uy & measured / uy & x design \\
+\midrule
+Papatheou & 3.653 & 3.72 & 1.02 [0.85, 1.20] \\
+Papatheou (alarm days) & 3.653 &  & 2.24 [1.71, 2.80] \\
+Papatheou, 30-day GEV block & 3.653 & 5.10 & 1.40 [1.19, 1.61] \\
+Ali (code release) & 3.653 & 2.50 & 0.68 [0.53, 0.87] \\
+Ali (code release) (alarm days) & 3.653 &  & 0.33 [0.21, 0.51] \\
+Leloux & 1.096 & 3.66 & 3.34 [2.73, 3.99] \\
+Leloux (alarm days) & 1.096 &  & 9.51 [7.29, 11.82] \\
+Cambron & 0.4103* & 2.55 & no published design rate \\
+COSMO & 0.1 & 1.41 & not assessable with these labels \\
+Skomedal & 0.001005 & 0.27 & not assessable with these labels \\
+Leloux, 6 fleets with design >= floor & 1.096 &  & 1.58 [1.16, 2.12] \\
+label-free floor (ours) &  & 0.24-2.19 & unlabelled events \\
+\bottomrule
+\end{tabular}
+\par\smallskip{\footnotesize Published operating points, 7 core fleets (Ali: 6, Kelmarsh has too few peers), exempt false openings per unit-year over the design rate, 95 \% two-way (unit x month) interval. Alarm days: false-alarm day share over the per-test level. COSMO (0.1) and Skomedal (0.001) have design rates below the floor of every core fleet: not assessable with these labels, no multiple reported. *Cambron states no rate; the one shown is implied by its chart (simulated, ours). Ali: code release only (MIT, commit c3c128a). All competitor rows are approximate ports. papatheou\_evs: approximate port of Papatheou 2015; main deviation: regression on the others' mean replaces the power-curve model. Ali code release: code release, approximate port of Ali 2026 (code release only: MIT, commit c3c128a); main deviation: no clear-sky normalisation; history-only threshold; needs >= 6 peers. leloux\_pub: approximate port of Leloux 2014; main deviation: fleet/group median replaces correlation-weighted neighbours within 10 km. cambron\_ewma: approximate port of Cambron 2018; main deviation: daily yield ratio replaces a generator-temperature difference; one-sided; < 25 turbines. cosmo\_pub: approximate port of Rogvaldsson 2018 (COSMO); main deviation: Gaussian robust z replaces the uniform conformal z; 30-day mean. skomedal\_pub: approximate port of Skomedal 2021; main deviation: budget replay of the history (surrogate) replaces the 10-year rule.}

@@ -1,0 +1,3 @@
+# v6 (PIPELINE_V6.md): simple_rule under the CARE native harness, farm B.
+seeds = [0]
+farm = "B"

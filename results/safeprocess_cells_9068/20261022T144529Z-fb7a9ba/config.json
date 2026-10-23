@@ -1,0 +1,16 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleet": "9068",
+  "methods": [
+    "papatheou_evs",
+    "ali_peer_index",
+    "leloux_pub",
+    "cosmo_pub",
+    "cambron_ewma",
+    "skomedal_pub",
+    "rule_xy",
+    "papatheou_evs_block30"
+  ]
+}
