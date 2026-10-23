@@ -1,4 +1,3 @@
-# type: ignore
 """v6 wind fleets: every method at its published setting, then the simple rule at each competitor's operating point.
 
 Pipeline: ``research/PIPELINE_V6.md`` (fixed before any v6 run). One fleet per run (wrappers ``v6_wind_<fleet>.py``).
@@ -44,6 +43,7 @@ class Config(ExperimentConfig):
 
 
 _sb = _sibling("simple_bench")
+v6 = _sibling("v6_core")
 Row = _sb.Row
 
 
@@ -124,10 +124,14 @@ def run(config: Config) -> Result:
     add("simple", "published", simple_out(), {k: float(v) for k, v in sc.DEFAULTS.items()})
     for name in config.competitors:
         add(name, "published", methods[name].nominal(b, c.PRIMARY_EPS), {})
+    v21 = c._alarm_out(
+        c._units(b, v6.v2021_alarms(b.fold.X["Values"], b.n_hist, b.ctx.units).reindex(columns=b.ctx.units))
+    )
+    add("v2021", "published", v21, {"c0": v6.C0_2021})
     seconds["published"] = time.time() - t0
 
     t0 = time.time()
-    for name in config.competitors:
+    for name in [*config.competitors, "v2021"]:
         ref = next(r for r in rows if r.method == name and r.mode == "published")
         target = int(ref.metrics["n_false_exempt"])
 
