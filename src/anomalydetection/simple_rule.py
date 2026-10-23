@@ -45,7 +45,7 @@ def _median_cols(buf: np.ndarray, cols: np.ndarray, count: np.ndarray, need: int
 
 
 def _simulate(
-    r: np.ndarray, n_hist: int, window: int, d_big: float, d_small: float, n: int
+    r: np.ndarray, n_hist: int, window: int, d_big: float, d_small: float, n: int, freeze: bool = True
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Run the rule on a residual matrix (days x units). Returns (alarm, rule opened, x, baseline), all days x units."""
     n_days, n_units = r.shape
@@ -88,7 +88,7 @@ def _simulate(
         opened[t, outage] = RULE_OUTAGE
         state = (state | outage | persistent) & ~close
         alarm[t] = state
-        learn = np.flatnonzero(valid & ~state)
+        learn = np.flatnonzero(valid & ~state) if freeze else vi
         buf[b_ptr[learn], learn] = d[learn]
         b_ptr[learn] = (b_ptr[learn] + 1) % window
         b_count[learn] = np.minimum(b_count[learn] + 1, window)

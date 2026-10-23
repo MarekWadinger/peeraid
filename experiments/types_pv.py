@@ -16,7 +16,8 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict
 
-from anomalydetection.alarm_types import fleet_wide_events, slow_loss_reports, unit_alarm_episodes
+from anomalydetection.alarm_types import fleet_wide_events, slow_loss_reports
+from anomalydetection.alarm_types import unit_alarm_episodes as _unit_alarm_episodes
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
 
 
@@ -41,7 +42,16 @@ D_SMALL_BRACKET = (0.002, 0.5)
 TYPE_OF = {"outage": "outage", "step": "persistent", "ramp": "slow"}
 
 
+BASELINE = "frozen"
+"""Set by ``run`` from ``Config.baseline``: A = "frozen", C = "rolling" (``baseline_fix_prestatement.md``)."""
+
+
+def _uae(*a, **k):
+    return _unit_alarm_episodes(*a, baseline=BASELINE, **k)
+
+
 class Config(ExperimentConfig):
+    baseline: str = "frozen"
     fleets: list[str] = ["9069", "7333"]
     per_step: int = 2
     per_ramp: int = 2
@@ -110,7 +120,7 @@ def _episodes(Y: pd.DataFrame, kind_type: str, ok: list[str], knob: float | None
     kw = {}
     if knob is not None:  # matched: outage varies d_big; persistent varies d_small with d_big = 10 d_small (as v6_pv)
         kw = {"d_big": knob} if kind_type == "outage" else {"d_small": knob, "d_big": 10.0 * knob}
-    ep = unit_alarm_episodes(Y.iloc[:HIST], Y.iloc[HIST:], groups="string", **kw)
+    ep = _uae(Y.iloc[:HIST], Y.iloc[HIST:], groups="string", **kw)
     ep = ep[ep["type"] == kind_type].assign(rule=kind_type, x_open=0.0)
     return ep[ep["unit"].isin(ok)]
 
@@ -141,13 +151,15 @@ def _slow_true(rep: pd.DataFrame, idx: pd.DatetimeIndex, faults: list[tuple]) ->
 
 
 def run(config: Config) -> Result:
+    global BASELINE
+    BASELINE = config.baseline
     icfg = si.Config(per_step=config.per_step, per_ramp=config.per_ramp, per_outage=config.per_outage)
     faults, copies, clean, matched = [], [], [], []
     for fleet in config.fleets:
         X = si._load(fleet)
         ok = si._eligible(X)
         uy = float(X["Values"].iloc[HIST:][ok].notna().to_numpy().sum() / 365.25)
-        ep = unit_alarm_episodes(X.iloc[:HIST], X.iloc[HIST:], groups="string")
+        ep = _uae(X.iloc[:HIST], X.iloc[HIST:], groups="string")
         mon = ep[(ep["open"] >= X.index[HIST]) & ep["unit"].isin(ok)]
         events, folded = fleet_wide_events(mon, ok, groups="string")
         clean.append(Clean(fleet=fleet, unit_years=uy, n_units=len(ok), n_outage=int((mon["type"] == "outage").sum()),
@@ -175,6 +187,12 @@ def run(config: Config) -> Result:
                                             duration=f[3], detected=d is not None, delay=d))  # fmt: skip
                     copies.append(Copy(fleet=fleet, seed=seed, method="ours", kind=kind, type=typ, n_alarms=len(rep),
                                        n_true=_slow_true(rep, idx, fl)))  # fmt: skip
+                    pe = _episodes(Y, "persistent", ok)
+                    for f in fl:  # extra for baseline_fix: persistent type on the same ramps
+                        r = si._score(pe, idx, f, Y["Values"].notna()[f[0]].to_numpy(), 1.0)
+                        faults.append(Fault(fleet=fleet, seed=seed, method="ours_persistent", kind=kind,
+                                            type="persistent", depth=f[2], duration=f[3],
+                                            detected=r["detected"], delay=r["delay"]))  # fmt: skip
                     continue
                 valid = Y["Values"].notna()
                 for method, knob in (("ours", None), *((f"matched:{c}", knobs[(typ, c)]) for c in COMPETITORS)):
