@@ -10,6 +10,8 @@ folds into group events. Competitors are NOT rerun: read the stored ``v6_pv`` ru
 ``types_summarise.py``). EXPLORATORY: both fleets were seen before; thresholds are ours.
 """
 
+from functools import partial
+
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict
@@ -31,7 +33,11 @@ def _sibling(name: str):
 
 si = _sibling("simple_inject")
 v6p = _sibling("v6_pv")
+tc = _sibling("types_core")
 HIST = si.HIST
+COMPETITORS = ("rule_xy", "peers_leloux", "ali_peer_index", "v2021")
+D_BIG_BRACKET = (0.06, 1.5)
+D_SMALL_BRACKET = (0.002, 0.5)
 TYPE_OF = {"outage": "outage", "step": "persistent", "ramp": "slow"}
 
 
@@ -49,6 +55,7 @@ class _S(BaseModel):
 class Fault(_S):
     fleet: str
     seed: int
+    method: str
     kind: str
     type: str
     depth: float
@@ -62,10 +69,22 @@ class Copy(_S):
 
     fleet: str
     seed: int
+    method: str
     kind: str
     type: str
     n_alarms: int
     n_true: int
+
+
+class Matched(_S):
+    """Label-free match of our knob to a competitor's opening count on the fault-free fleet (follow-up)."""
+
+    fleet: str
+    competitor: str
+    type: str
+    knob: float
+    target: int
+    n_open: int
 
 
 class Clean(_S):
@@ -84,12 +103,21 @@ class Result(ExperimentResult):
     faults: list[Fault]
     copies: list[Copy]
     clean: list[Clean]
+    matched: list[Matched]
 
 
-def _episodes(Y: pd.DataFrame, kind_type: str, ok: list[str]) -> pd.DataFrame:
-    ep = unit_alarm_episodes(Y.iloc[:HIST], Y.iloc[HIST:], groups="string")
+def _episodes(Y: pd.DataFrame, kind_type: str, ok: list[str], knob: float | None = None) -> pd.DataFrame:
+    kw = {}
+    if knob is not None:  # matched: outage varies d_big; persistent varies d_small with d_big = 10 d_small (as v6_pv)
+        kw = {"d_big": knob} if kind_type == "outage" else {"d_small": knob, "d_big": 10.0 * knob}
+    ep = unit_alarm_episodes(Y.iloc[:HIST], Y.iloc[HIST:], groups="string", **kw)
     ep = ep[ep["type"] == kind_type].assign(rule=kind_type, x_open=0.0)
     return ep[ep["unit"].isin(ok)]
+
+
+def _n_open(X: pd.DataFrame, typ: str, ok: list[str], knob: float) -> int:
+    """Openings of the type in the follow-up of the (fault-free) fleet X at the knob."""
+    return int((_episodes(X, typ, ok, knob)["open"] >= X.index[HIST]).sum())
 
 
 def _reports(Y: pd.DataFrame, ok: list[str]) -> pd.DataFrame:
@@ -114,7 +142,7 @@ def _slow_true(rep: pd.DataFrame, idx: pd.DatetimeIndex, faults: list[tuple]) ->
 
 def run(config: Config) -> Result:
     icfg = si.Config(per_step=config.per_step, per_ramp=config.per_ramp, per_outage=config.per_outage)
-    faults, copies, clean = [], [], []
+    faults, copies, clean, matched = [], [], [], []
     for fleet in config.fleets:
         X = si._load(fleet)
         ok = si._eligible(X)
@@ -126,6 +154,13 @@ def run(config: Config) -> Result:
                            n_persistent=int((mon["type"] == "persistent").sum()), n_report_lines=len(_reports(X, ok)),
                            n_events=len(events), n_folded=len(folded),
                            event_sizes=[int(v) for v in events["n_unit_alarms"]]))  # fmt: skip
+        counts = {m: v6p._count(ep_, X, ok) for m, ep_ in v6p._published(X, v6p.Config()).items() if m in COMPETITORS}
+        knobs: dict[tuple[str, str], float] = {}
+        for typ, bracket in (("outage", D_BIG_BRACKET), ("persistent", D_SMALL_BRACKET)):
+            for comp in COMPETITORS:
+                x, n = tc.match_count(partial(_n_open, X, typ, ok), counts[comp], bracket)
+                knobs[(typ, comp)] = x
+                matched.append(Matched(fleet=fleet, competitor=comp, type=typ, knob=x, target=counts[comp], n_open=n))
         for seed in config.seeds:
             rng = np.random.default_rng(seed)
             for kind in ("step", "ramp", "outage"):
@@ -136,17 +171,19 @@ def run(config: Config) -> Result:
                     rep = _reports(Y, ok)
                     for f in fl:
                         d = _slow_hit(rep, idx, f)
-                        faults.append(Fault(fleet=fleet, seed=seed, kind=kind, type=typ, depth=f[2], duration=f[3],
-                                            detected=d is not None, delay=d))  # fmt: skip
-                    copies.append(Copy(fleet=fleet, seed=seed, kind=kind, type=typ, n_alarms=len(rep),
+                        faults.append(Fault(fleet=fleet, seed=seed, method="ours", kind=kind, type=typ, depth=f[2],
+                                            duration=f[3], detected=d is not None, delay=d))  # fmt: skip
+                    copies.append(Copy(fleet=fleet, seed=seed, method="ours", kind=kind, type=typ, n_alarms=len(rep),
                                        n_true=_slow_true(rep, idx, fl)))  # fmt: skip
                     continue
-                e = _episodes(Y, typ, ok)
                 valid = Y["Values"].notna()
-                for f in fl:
-                    r = si._score(e, idx, f, valid[f[0]].to_numpy(), 1.0)
-                    faults.append(Fault(fleet=fleet, seed=seed, kind=kind, type=typ, depth=f[2], duration=f[3],
-                                        detected=r["detected"], delay=r["delay"]))  # fmt: skip
-                ne, nt = v6p._covers(e, idx, fl, ok)
-                copies.append(Copy(fleet=fleet, seed=seed, kind=kind, type=typ, n_alarms=ne, n_true=nt))
-    return Result(faults=faults, copies=copies, clean=clean)
+                for method, knob in (("ours", None), *((f"matched:{c}", knobs[(typ, c)]) for c in COMPETITORS)):
+                    e = _episodes(Y, typ, ok, knob)
+                    for f in fl:
+                        r = si._score(e, idx, f, valid[f[0]].to_numpy(), 1.0)
+                        faults.append(Fault(fleet=fleet, seed=seed, method=method, kind=kind, type=typ, depth=f[2],
+                                            duration=f[3], detected=r["detected"], delay=r["delay"]))  # fmt: skip
+                    ne, nt = v6p._covers(e, idx, fl, ok)
+                    copies.append(Copy(fleet=fleet, seed=seed, method=method, kind=kind, type=typ, n_alarms=ne,
+                                       n_true=nt))  # fmt: skip
+    return Result(faults=faults, copies=copies, clean=clean, matched=matched)

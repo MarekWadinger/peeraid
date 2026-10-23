@@ -48,13 +48,27 @@ def _pooled_wind(rows: list[dict], name: str) -> dict:
     }  # fmt: skip
 
 
-def outage_wind(tw: dict, runs: dict) -> pd.DataFrame:
-    ours = {f["fleet"]: f["outage"] for f in tw["fleets"]}
+def outage_wind(tw: dict, runs: dict, mode: str) -> pd.DataFrame:
+    """mode "published": ours at d_big 0.5 vs each competitor as published; "matched": ours with d_big set so that its
+    exempt false-alarm count equals that competitor's, on each fleet."""
     out = []
     for scope in (*WIND, "pooled"):
         fl = list(WIND) if scope == "pooled" else [scope]
-        out.append({"scope": scope, **_pooled_wind([ours[f] for f in fl], "ours_outage_type")})
+        by = {f["fleet"]: f for f in tw["fleets"]}
+        if mode == "published":
+            out.append({"scope": scope, "vs": "all", **_pooled_wind([by[f]["outage"] for f in fl], "ours_outage_type")})
         for comp in COMP_WIND:
+            ours = {
+                f: (
+                    by[f]["outage"]
+                    if mode == "published"
+                    else v6s.row({"rows": by[f]["matched"]}, "outage_type", f"matched:{comp}")
+                )
+                for f in fl
+            }
+            if mode == "matched":
+                out.append({"scope": scope, "vs": comp, **_pooled_wind([ours[f] for f in fl], "ours_outage_type"),
+                            "knob_d_big": [ours[f]["knob"] for f in fl] if scope != "pooled" else np.nan})  # fmt: skip
             row = _pooled_wind([v6s.row(runs[f], comp, "published") for f in fl], comp)
             # pair: v6_summarise._boot reads rows "simple" / "matched:<comp>" for ours and (comp, "published")
             fake = {
@@ -67,7 +81,9 @@ def outage_wind(tw: dict, runs: dict) -> pd.DataFrame:
                 a, b = ours[f]["episodes"], v6s.row(runs[f], comp, "published")["episodes"]
                 assert a["u"] == b["u"] and a["m"] == b["m"], "episode tables not paired"
             diff, lo, hi, p, ra, rb, n = v6s._boot(fake, fl, comp)
-            out.append({"scope": scope, **row, "diff_recall_ours_minus_comp": diff, "ci_lo": lo, "ci_hi": hi})
+            out.append(
+                {"scope": scope, "vs": comp, **row, "diff_recall_ours_minus_comp": diff, "ci_lo": lo, "ci_hi": hi}
+            )
     return pd.DataFrame(out)
 
 
@@ -75,36 +91,48 @@ def _per_seed(f: pd.DataFrame) -> pd.Series:
     return f.groupby(["fleet", "seed"])["detected"].mean()
 
 
-def _pv_rows(tp: dict, v6: dict) -> pd.DataFrame:
-    mine = pd.DataFrame(tp["faults"])
+def _pv_rows(tp: dict, v6: dict, mode: str) -> pd.DataFrame:
+    """mode "published": ours at the spec's thresholds; "matched": ours with the knob set so that its openings on the
+    fault-free fleet equal each competitor's (per fleet). The slow-loss report is published only."""
+    f = pd.DataFrame(tp["faults"])
     mc = pd.DataFrame(tp["copies"])
     mcl = pd.DataFrame(tp["clean"])
+    mm = pd.DataFrame(tp["matched"])
     sf, sc, scl = pd.DataFrame(v6["faults"]), pd.DataFrame(v6["copies"]), pd.DataFrame(v6["clean"])
+    uy = float(mcl["unit_years"].sum())
     out = []
     for typ, kind in (("outage", "outage"), ("persistent", "step"), ("slow", "ramp")):
-        a = mine[mine["kind"] == kind].reset_index(drop=True)
-        ac = mc[mc["kind"] == kind]
+        if mode == "matched" and typ == "slow":
+            continue
         key = ["fleet", "seed", "depth", "duration"]
-        uy = float(mcl["unit_years"].sum())
-        n_clean = {"outage": mcl["n_outage"].sum(), "persistent": mcl["n_persistent"].sum(),
-                   "slow": mcl["n_report_lines"].sum()}[typ]  # fmt: skip
-        ours = _pv_row("ours", a, ac, n_clean / uy)
-        ours["recall_diff"] = ours["recall_diff_lo"] = ours["recall_diff_hi"] = np.nan
-        rows = [ours]
         for comp in COMP_PV:
+            meth = f"matched:{comp}" if mode == "matched" else "ours"
+            a = f[(f["method"] == meth) & (f["kind"] == kind)].reset_index(drop=True)
+            ac = mc[(mc["method"] == meth) & (mc["kind"] == kind)]
+            if mode == "matched":
+                n_ours = mm[(mm["type"] == typ) & (mm["competitor"] == comp)]["n_open"].sum() / uy
+            else:
+                n_ours = {"outage": mcl["n_outage"].sum(), "persistent": mcl["n_persistent"].sum(),
+                          "slow": mcl["n_report_lines"].sum()}[typ] / uy  # fmt: skip
             b = sf[(sf["method"] == comp) & (sf["kind"] == kind)].reset_index(drop=True)
             assert a[key].equals(b[key]), "injected faults differ from the stored v6_pv run"
             bc = sc[(sc["method"] == comp) & (sc["kind"] == kind)]
             cl = scl[scl["method"] == comp]
-            r = _pv_row(
-                comp, b, bc.rename(columns={"n_episodes": "n_alarms"}), cl["n_open"].sum() / cl["unit_years"].sum()
-            )
+            ours = {"type": typ, "kind": kind, "vs": comp, **_pv_row("ours", a, ac, n_ours)}
+            theirs = {"type": typ, "kind": kind, "vs": comp,
+                      **_pv_row(comp, b, bc.rename(columns={"n_episodes": "n_alarms"}), cl["n_open"].sum() / cl["unit_years"].sum())}  # fmt: skip
             d = _per_seed(a).sub(_per_seed(b))
             half = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
-            r["recall_diff"], r["recall_diff_lo"], r["recall_diff_hi"] = d.mean(), d.mean() - half, d.mean() + half
-            rows.append(r)
-        out += [{"type": typ, "kind": kind, **r} for r in rows]
-    return pd.DataFrame(out)
+            ours["recall_diff"], ours["recall_diff_lo"], ours["recall_diff_hi"] = (
+                d.mean(),
+                d.mean() - half,
+                d.mean() + half,
+            )
+            out += [ours, theirs]
+            if mode == "published":  # ours is the same row for every competitor; keep the first only
+                pass
+    t = pd.DataFrame(out)
+    return t
 
 
 def _pv_row(name: str, f: pd.DataFrame, c: pd.DataFrame, fa: float) -> dict:
@@ -135,6 +163,21 @@ def fleet_wide(tw: dict, tp: dict) -> pd.DataFrame:
                      "group_events": f["n_events"], "folded": f["n_folded"], "folded_share": f["n_folded"] / max(n_unit, 1),
                      "alarms_per_event_median": float(np.median(s)) if len(s) else np.nan,
                      "alarms_per_event_max": int(s.max()) if len(s) else 0, "unit_years": f["unit_years"]})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+BUDGET = {"Reder (failures per turbine-year)": 0.5, "Walgern (onshore)": 3.3, "offshore corrective capacity": 8.0}
+
+
+def budget(tw: dict) -> pd.DataFrame:
+    """Our outage type's rates per turbine-year against the three published budget rungs."""
+    rows = []
+    for f in tw["fleets"]:
+        m = f["outage"]["metrics"]
+        rows.append({"fleet": f["fleet"], "openings_per_unit_year": m["open_rate"],
+                     "false_per_unit_year_exempt": m["false_rate_exempt"], "false_per_unit_year_raw": m["false_rate_raw"],
+                     "unit_alarms_both_types_per_unit_year": (f["n_outage_open"] + f["n_persistent_open"]) / f["unit_years"],
+                     **{f"above_{v}": m["open_rate"] > v for v in BUDGET.values()}})  # fmt: skip
     return pd.DataFrame(rows)
 
 
@@ -181,7 +224,9 @@ def main() -> None:
     runs = {f: v6s.latest(f"v6_wind_{f}") for f in WIND}
     v6 = v6s.latest("v6_pv")
     prov = [{"experiment": r["_run"], "commit": r["_commit"]} for r in (tw, tp, td, v6, *runs.values())]
-    tables = {"outage_wind": outage_wind(tw, runs), "pv_types": _pv_rows(tp, v6), "fleet_wide": fleet_wide(tw, tp),
+    tables = {"outage_wind_matched": outage_wind(tw, runs, "matched"), "outage_wind_published": outage_wind(tw, runs, "published"),
+              "pv_types_matched": _pv_rows(tp, v6, "matched"), "pv_types_published": _pv_rows(tp, v6, "published"),
+              "budget": budget(tw), "fleet_wide": fleet_wide(tw, tp),
               "stops_hot": stops_table(tw), "provenance": pd.DataFrame(prov)}  # fmt: skip
     tables["pvdata_episodes"], tables["pvdata_fleets"] = pv_data(td)
     for k, t in tables.items():

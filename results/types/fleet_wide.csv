@@ -1,0 +1,6 @@
+fleet,n_units,unit_alarms,group_events,folded,folded_share,alarms_per_event_median,alarms_per_event_max,folded_outage,folded_outage_in_labelled_fault,unit_years
+hot,21,3718,24,188,0.05056481979558903,7.0,9,147.0,8.0,165.28952772073922
+penmanshiel,14,1250,4,21,0.0168,5.0,6,17.0,3.0,91.05270362765229
+kelmarsh,6,662,56,116,0.17522658610271905,2.0,4,25.0,4.0,46.0041067761807
+pv_9069_clean,143,90,6,26,0.28888888888888886,4.0,5,,,139.8028747433265
+pv_7333_clean,102,90,0,0,0.0,,0,,,99.30184804928132

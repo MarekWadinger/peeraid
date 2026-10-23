@@ -47,3 +47,31 @@ def runs_of(flag: pd.Series) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
     return [
         (flag.index[i], flag.index[j - 1]) for i, j in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=True)
     ]
+
+
+def match_count(count_of, target: int, bracket: tuple[float, float], iters: int = 24) -> tuple[float, int]:
+    """Knob (log bisection over ``bracket``; count falls as the knob grows) whose count is closest to ``target``.
+
+    As ``v6_wind.match_false`` except ties: of the knobs with the same (closest, then smaller) count, the smallest
+    is returned (the most sensitive one). With a target of 0 this keeps the most sensitive silent setting, not the edge
+    of the bracket. The caller's closure may cache ``count_of``.
+    """
+    lo, hi = np.log(bracket[0]), np.log(bracket[1])
+    cache: dict[float, int] = {}
+
+    def f(y: float) -> int:
+        x = float(np.exp(y))
+        if x not in cache:
+            cache[x] = int(count_of(x))
+        return cache[x]
+
+    f(lo)
+    f(hi)
+    for _ in range(iters):
+        mid = 0.5 * (lo + hi)
+        if f(mid) > target:
+            lo = mid
+        else:
+            hi = mid
+    x, n = min(cache.items(), key=lambda kv: (abs(kv[1] - target), kv[1], kv[0]))
+    return x, n

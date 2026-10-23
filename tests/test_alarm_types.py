@@ -98,3 +98,21 @@ def test_data_alarm_silent_when_peers_are_missing_too() -> None:
     X = _fleet()
     X.iloc[30:34, :] = np.nan  # whole fleet missing: a fleet problem, not a unit one
     assert data_alarms(X).empty
+
+
+def test_outage_inside_an_open_persistent_alarm_is_a_new_outage_alarm_but_not_a_new_simple_rule_opening() -> None:
+    """Pins the v6 discrepancy (recall 0.36 combined vs 0.80 outage type on Hill of Towie): the simple rule has one
+    alarm state per unit, so a zero day inside an already-open persistent alarm opens nothing; the outage type has its
+    own state and opens."""
+    from anomalydetection.simple_rule import simple_rule_episodes
+
+    f = np.ones(120)
+    f[60:] = 0.8  # persistent loss from day 60, opens a few days later
+    f[90:92] = 0.0  # two zero days inside it
+    X = _fleet(factor={"1.1.3": f})
+    h, m = X.iloc[:N_HIST], X.iloc[N_HIST:]
+    zero_day = X.index[90]
+    combined = simple_rule_episodes(h, m, window=W, n=N, d_small=0.05, d_big=0.5)
+    types = unit_alarm_episodes(h, m, window=W, n=N)
+    assert list(combined["rule"]) == ["persistent"]  # nothing opens at the zero days
+    assert ((types["type"] == "outage") & (types["open"] == zero_day)).sum() == 1
