@@ -1,0 +1,18 @@
+{
+  "experiment": "types_diag",
+  "run_id": "20261023T111526Z-20b8223",
+  "git_commit": "20b8223adcd18dfa838bf2d34762684951d4cde0",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-23T11:15:26.328062Z",
+  "finished": "2026-10-23T11:16:09.760819Z"
+}

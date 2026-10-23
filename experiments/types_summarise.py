@@ -53,11 +53,18 @@ def outage_wind(tw: dict, runs: dict, mode: str) -> pd.DataFrame:
     exempt false-alarm count equals that competitor's, on each fleet."""
     out = []
     for scope in (*WIND, "pooled"):
-        fl = list(WIND) if scope == "pooled" else [scope]
+        fl_all = list(WIND) if scope == "pooled" else [scope]
         by = {f["fleet"]: f for f in tw["fleets"]}
         if mode == "published":
-            out.append({"scope": scope, "vs": "all", **_pooled_wind([by[f]["outage"] for f in fl], "ours_outage_type")})
+            out.append(
+                {"scope": scope, "vs": "all", **_pooled_wind([by[f]["outage"] for f in fl_all], "ours_outage_type")}
+            )
         for comp in COMP_WIND:
+            fl = fl_all
+            if mode == "matched":  # a fleet whose match did not reach the competitor's count is not comparable: dropped
+                fl = [f for f in fl_all if v6s.row({"rows": by[f]["matched"]}, "outage_type", f"matched:{comp}")["ok"]]
+                if not fl:
+                    continue
             ours = {
                 f: (
                     by[f]["outage"]
@@ -68,7 +75,7 @@ def outage_wind(tw: dict, runs: dict, mode: str) -> pd.DataFrame:
             }
             if mode == "matched":
                 out.append({"scope": scope, "vs": comp, **_pooled_wind([ours[f] for f in fl], "ours_outage_type"),
-                            "knob_d_big": [ours[f]["knob"] for f in fl] if scope != "pooled" else np.nan})  # fmt: skip
+                            "fleets_used": ",".join(fl), "fleets_dropped": ",".join(set(fl_all) - set(fl))})  # fmt: skip
             row = _pooled_wind([v6s.row(runs[f], comp, "published") for f in fl], comp)
             # pair: v6_summarise._boot reads rows "simple" / "matched:<comp>" for ours and (comp, "published")
             fake = {
@@ -107,19 +114,34 @@ def _pv_rows(tp: dict, v6: dict, mode: str) -> pd.DataFrame:
         key = ["fleet", "seed", "depth", "duration"]
         for comp in COMP_PV:
             meth = f"matched:{comp}" if mode == "matched" else "ours"
-            a = f[(f["method"] == meth) & (f["kind"] == kind)].reset_index(drop=True)
-            ac = mc[(mc["method"] == meth) & (mc["kind"] == kind)]
+            use = list(mcl["fleet"])
+            if mode == "matched":  # fleets whose match did not reach the competitor's count are not comparable
+                k = mm[(mm["type"] == typ) & (mm["competitor"] == comp)]
+                use = list(k.loc[k["n_open"] == k["target"], "fleet"])
+                if not use:
+                    continue
+            uy = float(mcl.loc[mcl["fleet"].isin(use), "unit_years"].sum())
+            a = f[(f["method"] == meth) & (f["kind"] == kind) & f["fleet"].isin(use)].reset_index(drop=True)
+            ac = mc[(mc["method"] == meth) & (mc["kind"] == kind) & mc["fleet"].isin(use)]
             if mode == "matched":
-                n_ours = mm[(mm["type"] == typ) & (mm["competitor"] == comp)]["n_open"].sum() / uy
+                n_ours = (
+                    mm[(mm["type"] == typ) & (mm["competitor"] == comp) & mm["fleet"].isin(use)]["n_open"].sum() / uy
+                )
             else:
                 n_ours = {"outage": mcl["n_outage"].sum(), "persistent": mcl["n_persistent"].sum(),
-                          "slow": mcl["n_report_lines"].sum()}[typ] / uy  # fmt: skip
-            b = sf[(sf["method"] == comp) & (sf["kind"] == kind)].reset_index(drop=True)
+                          "slow": mcl["n_report_lines"].sum()}[typ] / float(mcl["unit_years"].sum())  # fmt: skip
+            b = sf[(sf["method"] == comp) & (sf["kind"] == kind) & sf["fleet"].isin(use)].reset_index(drop=True)
             assert a[key].equals(b[key]), "injected faults differ from the stored v6_pv run"
-            bc = sc[(sc["method"] == comp) & (sc["kind"] == kind)]
-            cl = scl[scl["method"] == comp]
-            ours = {"type": typ, "kind": kind, "vs": comp, **_pv_row("ours", a, ac, n_ours)}
-            theirs = {"type": typ, "kind": kind, "vs": comp,
+            bc = sc[(sc["method"] == comp) & (sc["kind"] == kind) & sc["fleet"].isin(use)]
+            cl = scl[(scl["method"] == comp) & scl["fleet"].isin(use)]
+            ours = {
+                "type": typ,
+                "kind": kind,
+                "vs": comp,
+                "fleets_used": ",".join(use),
+                **_pv_row("ours", a, ac, n_ours),
+            }
+            theirs = {"type": typ, "kind": kind, "vs": comp, "fleets_used": ",".join(use),
                       **_pv_row(comp, b, bc.rename(columns={"n_episodes": "n_alarms"}), cl["n_open"].sum() / cl["unit_years"].sum())}  # fmt: skip
             d = _per_seed(a).sub(_per_seed(b))
             half = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
@@ -228,6 +250,11 @@ def main() -> None:
               "pv_types_matched": _pv_rows(tp, v6, "matched"), "pv_types_published": _pv_rows(tp, v6, "published"),
               "budget": budget(tw), "fleet_wide": fleet_wide(tw, tp),
               "stops_hot": stops_table(tw), "provenance": pd.DataFrame(prov)}  # fmt: skip
+    tables["diag"] = pd.DataFrame(v6s.latest("types_diag")["fleets"])
+    tables["matched_pv_knobs"] = pd.DataFrame(tp["matched"]).assign(reached=lambda t: t["n_open"] == t["target"])
+    tables["matched_wind_knobs"] = pd.DataFrame(
+        [{"fleet": f["fleet"], **r["params"], "ok": r["ok"]} for f in tw["fleets"] for r in f["matched"]]
+    )
     tables["pvdata_episodes"], tables["pvdata_fleets"] = pv_data(td)
     for k, t in tables.items():
         t.to_csv(OUT / f"{k}.csv", index=False)
