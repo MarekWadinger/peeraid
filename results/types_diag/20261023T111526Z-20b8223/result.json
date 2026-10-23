@@ -1,0 +1,55 @@
+{
+  "fleets": [
+    {
+      "fleet": "hot",
+      "n_episodes": 184,
+      "recall_combined": 0.358695652173913,
+      "recall_outage_rule_openings_only": 0.32608695652173914,
+      "recall_outage_type": 0.8043478260869565,
+      "openings_combined": 2152,
+      "openings_combined_outage_rule": 355,
+      "openings_combined_persistent_rule": 1797,
+      "openings_outage_type": 1696,
+      "combined_new_opening_in_window": 66,
+      "combined_state_on_in_window": 177,
+      "combined_already_open_at_onset_no_new_opening": 111,
+      "outage_type_only_catches": 85,
+      "outage_type_only_catches_under_open_combined_alarm": 85,
+      "combined_state_share_of_unit_days": 0.657241767706884
+    },
+    {
+      "fleet": "penmanshiel",
+      "n_episodes": 81,
+      "recall_combined": 0.4567901234567901,
+      "recall_outage_rule_openings_only": 0.4444444444444444,
+      "recall_outage_type": 0.8518518518518519,
+      "openings_combined": 1053,
+      "openings_combined_outage_rule": 119,
+      "openings_combined_persistent_rule": 934,
+      "openings_outage_type": 247,
+      "combined_new_opening_in_window": 37,
+      "combined_state_on_in_window": 77,
+      "combined_already_open_at_onset_no_new_opening": 40,
+      "outage_type_only_catches": 33,
+      "outage_type_only_catches_under_open_combined_alarm": 33,
+      "combined_state_share_of_unit_days": 0.4485070812159846
+    },
+    {
+      "fleet": "kelmarsh",
+      "n_episodes": 28,
+      "recall_combined": 0.5714285714285714,
+      "recall_outage_rule_openings_only": 0.5357142857142857,
+      "recall_outage_type": 0.9285714285714286,
+      "openings_combined": 553,
+      "openings_combined_outage_rule": 58,
+      "openings_combined_persistent_rule": 495,
+      "openings_outage_type": 139,
+      "combined_new_opening_in_window": 16,
+      "combined_state_on_in_window": 27,
+      "combined_already_open_at_onset_no_new_opening": 11,
+      "outage_type_only_catches": 10,
+      "outage_type_only_catches_under_open_combined_alarm": 10,
+      "combined_state_share_of_unit_days": 0.5595429387609355
+    }
+  ]
+}
