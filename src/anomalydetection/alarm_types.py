@@ -68,8 +68,14 @@ def unit_alarm_episodes(
     groups: Groups = "string",
     feature: str = "Values",
     baseline: Literal["frozen", "rolling"] = "frozen",
+    outage_baseline: Literal["frozen", "rolling"] | None = None,
+    persistent_baseline: Literal["frozen", "rolling"] | None = None,
 ) -> pd.DataFrame:
     """Outage and persistent-loss alarm episodes, each type with its own state (history episodes included).
+
+    ``outage_baseline`` / ``persistent_baseline`` give each type its own baseline (variant D of
+    ``experiments/split_baselines_prestatement.md``); None means ``baseline``. When they differ, the rule is simulated
+    once per baseline kind and each type is read from its own run (each run's baseline is frozen by its own alarm).
 
     Outage opens on a valid day with x < -d_big and closes on the first valid day with x >= -d_big. Persistent loss
     opens when the median of x over the last n valid days is < -d_small and closes when it is >= -d_small / 2. No
@@ -81,24 +87,35 @@ def unit_alarm_episodes(
     """
     r, n_hist = _prepare(X_history, X_monitor, d_big, d_small, groups, feature)
     arr = r.to_numpy(dtype=float)
-    _, _, x, _ = _simulate(arr, n_hist, window, d_big, d_small, n, freeze=baseline == "frozen")
+    base = {"outage": outage_baseline or baseline, "persistent": persistent_baseline or baseline}
+    xs = {
+        kind: _simulate(arr, n_hist, window, d_big, d_small, n, freeze=b == "frozen")[2]
+        for b in set(base.values())
+        for kind in base
+        if base[kind] == b
+    }
     valid = ~np.isnan(arr)
     enabled = (np.cumsum(valid, axis=0) > window) | (np.arange(len(r))[:, None] >= n_hist)
     rows: list[tuple] = []
     for j, unit in enumerate(r.columns):
-        xj = x[:, j]
-        pos = np.flatnonzero(~np.isnan(xj))
-        if not len(pos):
-            continue
-        xv = xj[pos]
-        med = pd.Series(xv).rolling(n, min_periods=n).median().to_numpy()
-        en = enabled[pos, j]
-        with np.errstate(invalid="ignore"):
-            o_open, o_close = _machine(en & (xv < -d_big), xv >= -d_big)
-            p_open, p_close = _machine(en & (med < -d_small), med >= -d_small / 2)
-        for kind, opens, closes in (("outage", o_open, o_close), ("persistent", p_open, p_close)):
+        found: dict[str, tuple[list[int], list[int | None], np.ndarray]] = {}
+        for kind in ("outage", "persistent"):
+            xj = xs[kind][:, j]
+            pos = np.flatnonzero(~np.isnan(xj))
+            if not len(pos):
+                break
+            xv = xj[pos]
+            en = enabled[pos, j]
+            with np.errstate(invalid="ignore"):
+                if kind == "outage":
+                    opens, closes = _machine(en & (xv < -d_big), xv >= -d_big)
+                else:
+                    med = pd.Series(xv).rolling(n, min_periods=n).median().to_numpy()
+                    opens, closes = _machine(en & (med < -d_small), med >= -d_small / 2)
+            found[kind] = (opens, closes, pos)
+        for kind, (opens, closes, p) in found.items():
             rows += [
-                (unit, r.index[pos[o]], pd.NaT if c is None else r.index[pos[c]], kind)
+                (unit, r.index[p[o]], pd.NaT if c is None else r.index[p[c]], kind)
                 for o, c in zip(opens, closes, strict=True)
             ]
     out = pd.DataFrame(rows, columns=EPISODE_COLUMNS)
