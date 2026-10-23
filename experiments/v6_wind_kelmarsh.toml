@@ -1,0 +1,4 @@
+# v6 (PIPELINE_V6.md): published settings and the operating-point match on wind fleet kelmarsh.
+seeds = [0]
+fleet = "kelmarsh"
+competitors = ["rule_xy", "peers_leloux"]

@@ -1,0 +1,64 @@
+{
+ "ports": {
+  "papatheou_evs": [
+   "Papatheou 2015",
+   "approximate port",
+   "regression on the others' mean replaces the power-curve model"
+  ],
+  "ali_peer_index": [
+   "Ali 2026 (code release only: MIT, commit c3c128a)",
+   "code release, approximate port",
+   "no clear-sky normalisation; history-only threshold; needs >= 6 peers"
+  ],
+  "leloux_pub": [
+   "Leloux 2014",
+   "approximate port",
+   "fleet/group median replaces correlation-weighted neighbours within 10 km"
+  ],
+  "cosmo_pub": [
+   "Rogvaldsson 2018 (COSMO)",
+   "approximate port",
+   "Gaussian robust z replaces the uniform conformal z; 30-day mean"
+  ],
+  "cambron_ewma": [
+   "Cambron 2018",
+   "approximate port",
+   "daily yield ratio replaces a generator-temperature difference; one-sided; < 25 turbines"
+  ],
+  "skomedal_pub": [
+   "Skomedal 2021",
+   "approximate port",
+   "budget replay of the history (surrogate) replaces the 10-year rule"
+  ],
+  "rule_xy": [
+   "Severiano 2026",
+   "approximate port",
+   "peer median replaces the physical expectation"
+  ],
+  "skomedal": [
+   "Skomedal 2021",
+   "approximate port",
+   "budget replay replaces the 10-year rule"
+  ],
+  "leloux": [
+   "Leloux 2014",
+   "approximate port",
+   "group median replaces neighbour weights"
+  ],
+  "cosmo": [
+   "Rogvaldsson 2018 (COSMO)",
+   "approximate port",
+   "Gaussian robust z replaces the conformal z"
+  ],
+  "farouq_exp": [
+   "Farouq 2022",
+   "approximate port",
+   "scalar NCM, one-sided, plug-in peer group, daily data"
+  ]
+ },
+ "dropped": {
+  "zhao2019": "dropped: the port cannot be made faithful on daily data (LAI is an intra-day share over 1-min string currents per combiner box; here one daily value, one fleet-wide peer group, a trailing 30-day LAI), its knee rule differs from Algorithm 2 (descending sort and first positive second difference, not ascending and first peak; strict > on the knee centroid), and its Ali-protocol threshold sits on the LAI cap 1.0 with a strict > (0 alarms, tie artefact)",
+  "sign_test": "never alarms on daily data (Gabel's bound needs 5-min aggregates); removed from rankings",
+  "farouq_730": "never alarms on daily data (smallest p 1/22 > 0.01); removed from rankings"
+ }
+}

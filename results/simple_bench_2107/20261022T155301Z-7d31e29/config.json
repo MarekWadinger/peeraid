@@ -1,0 +1,18 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleet": "2107",
+  "eps": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "references": [
+    "rule_xy",
+    "peers_leloux",
+    "amr_fast",
+    "ticket_controller"
+  ],
+  "sensitivity": true
+}

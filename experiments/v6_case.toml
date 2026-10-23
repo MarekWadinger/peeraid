@@ -1,0 +1,6 @@
+# v6 (PIPELINE_V6.md): SolarEdge case study, descriptive; protocol of simple_case (60 history rows).
+seeds = [0]
+history_days = 60
+story_module = "1.6.7"
+hot_strings = ["1.3", "1.5"]
+cluster_min = 3

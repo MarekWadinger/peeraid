@@ -1,3 +1,4 @@
+# type: ignore
 """simple on injected faults: PVDAQ 9069 and 7333 (EXPLORATORY; pre-statement ``simple_prestatement.md``, H3).
 
 History = the first 365 days, follow-up = the next 365 days (both fleets truncated to 730 days). Per seed and
