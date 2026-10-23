@@ -1,0 +1,4 @@
+fleet,n_episodes,recall_combined,recall_outage_rule_openings_only,recall_outage_type,openings_combined,openings_combined_outage_rule,openings_combined_persistent_rule,openings_outage_type,combined_new_opening_in_window,combined_state_on_in_window,combined_already_open_at_onset_no_new_opening,outage_type_only_catches,outage_type_only_catches_under_open_combined_alarm,combined_state_share_of_unit_days
+hot,184,0.358695652173913,0.32608695652173914,0.8043478260869565,2152,355,1797,1696,66,177,111,85,85,0.657241767706884
+penmanshiel,81,0.4567901234567901,0.4444444444444444,0.8518518518518519,1053,119,934,247,37,77,40,33,33,0.4485070812159846
+kelmarsh,28,0.5714285714285714,0.5357142857142857,0.9285714285714286,553,58,495,139,16,27,11,10,10,0.5595429387609355

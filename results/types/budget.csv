@@ -1,0 +1,4 @@
+fleet,openings_per_unit_year,false_per_unit_year_exempt,false_per_unit_year_raw,unit_alarms_both_types_per_unit_year,above_0.5,above_3.3,above_8.0
+hot,10.260783144504074,8.60913585768237,9.335134665076525,22.49386304909561,True,True,True
+penmanshiel,2.7127146164717204,1.3728312836395344,1.943929097633581,13.728312836395345,True,False,False
+kelmarsh,3.0214693804677735,1.738975183003035,2.456302445991787,14.390019639350117,True,False,False
