@@ -1,0 +1,18 @@
+{
+  "seeds": [
+    0
+  ],
+  "baseline": "optA",
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "competitors": [
+    "rule_xy",
+    "peers_leloux",
+    "v2021"
+  ],
+  "clip_quantile": null,
+  "off_delay": 1
+}
