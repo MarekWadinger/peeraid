@@ -1,0 +1,5 @@
+# option A (split baselines) on the types_wind harness (option_b_prestatement.md).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+competitors = ["rule_xy", "peers_leloux", "v2021"]
+baseline = "optA"

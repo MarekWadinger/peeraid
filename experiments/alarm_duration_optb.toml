@@ -1,0 +1,10 @@
+# alarm duration (option_b_prestatement.md): option A (split) and option B information point q = 0.8, m = 7.
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+fleets = ["9069", "7333"]
+per_step = 2
+clip_quantile = 0.8
+off_delay = 7
+
+[variants]
+A = "optA"
+B = "optB"
