@@ -41,20 +41,37 @@ def _episodes(index: pd.Index, unit: str, kind: str, opens: list[int], closes: l
     return [(unit, index[o], pd.NaT if c is None else index[c], kind) for o, c in zip(opens, closes, strict=True)]
 
 
-def _machine(open_on: np.ndarray, close_on: np.ndarray) -> tuple[list[int], list[int | None]]:
-    """Two-state machine over days: closed -> open where ``open_on``, open -> closed where ``close_on``."""
+def _machine(open_on: np.ndarray, close_on: np.ndarray, off_delay: int = 1) -> tuple[list[int], list[int | None]]:
+    """Two-state machine over days: closed -> open where ``open_on``, open -> closed on the ``off_delay``-th
+    consecutive day with ``close_on`` (1 = the first such day; a day without it resets the count)."""
     opens: list[int] = []
     closes: list[int | None] = []
     state = False
+    clear = 0
     for t in range(len(open_on)):
         if not state and open_on[t]:
             state = True
+            clear = 0
             opens.append(t)
             closes.append(None)
-        elif state and close_on[t]:
-            state = False
-            closes[-1] = t
+        elif state:
+            clear = clear + 1 if close_on[t] else 0
+            if clear >= off_delay:
+                state = False
+                closes[-1] = t
     return opens, closes
+
+
+def _near_rated(
+    X_history: pd.DataFrame, X_monitor: pd.DataFrame | None, feature: str, groups: Groups, q: float
+) -> np.ndarray:
+    """Day x unit bool: the unit's peer-median daily value is >= ``q`` times the largest peer median of the history."""
+    full = X_history if X_monitor is None else pd.concat([X_history, X_monitor])
+    y = full.xs(feature, level=0, axis=1).astype(float)
+    peer = y.T.groupby(_peer_groups(y.columns, groups)).transform("median").T
+    top = peer.iloc[: len(X_history)].max()
+    with np.errstate(invalid="ignore"):
+        return (peer >= q * top).to_numpy()
 
 
 @validated
@@ -70,8 +87,15 @@ def unit_alarm_episodes(
     baseline: Literal["frozen", "rolling"] = "frozen",
     outage_baseline: Literal["frozen", "rolling"] | None = None,
     persistent_baseline: Literal["frozen", "rolling"] | None = None,
+    clip_quantile: Fraction | None = None,
+    off_delay: PositiveInt = 1,
 ) -> pd.DataFrame:
     """Outage and persistent-loss alarm episodes, each type with its own state (history episodes included).
+
+    Option B (``experiments/option_b_prestatement.md``), outage type only, both off by default: ``clip_quantile`` q
+    skips the outage rule on days when the unit's peer-median daily value is >= q times the history maximum of that
+    median (peer ratio saturates near rated output; the state holds as on NaN days); ``off_delay`` m closes an outage
+    alarm only on the m-th consecutive evaluated clear day (m = 1: the first).
 
     ``outage_baseline`` / ``persistent_baseline`` give each type its own baseline (variant D of
     ``experiments/split_baselines_prestatement.md``); None means ``baseline``. When they differ, the rule is simulated
@@ -96,6 +120,7 @@ def unit_alarm_episodes(
     }
     valid = ~np.isnan(arr)
     enabled = (np.cumsum(valid, axis=0) > window) | (np.arange(len(r))[:, None] >= n_hist)
+    near = None if clip_quantile is None else _near_rated(X_history, X_monitor, feature, groups, clip_quantile)
     rows: list[tuple] = []
     for j, unit in enumerate(r.columns):
         found: dict[str, tuple[list[int], list[int | None], np.ndarray]] = {}
@@ -104,11 +129,13 @@ def unit_alarm_episodes(
             pos = np.flatnonzero(~np.isnan(xj))
             if not len(pos):
                 break
+            if kind == "outage" and near is not None:
+                pos = pos[~near[pos, j]]
             xv = xj[pos]
             en = enabled[pos, j]
             with np.errstate(invalid="ignore"):
                 if kind == "outage":
-                    opens, closes = _machine(en & (xv < -d_big), xv >= -d_big)
+                    opens, closes = _machine(en & (xv < -d_big), xv >= -d_big, off_delay)
                 else:
                     med = pd.Series(xv).rolling(n, min_periods=n).median().to_numpy()
                     opens, closes = _machine(en & (med < -d_small), med >= -d_small / 2)
