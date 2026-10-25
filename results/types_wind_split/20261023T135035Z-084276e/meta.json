@@ -1,0 +1,18 @@
+{
+  "experiment": "types_wind_split",
+  "run_id": "20261023T135035Z-084276e",
+  "git_commit": "084276eb513bd56c4bcea381031fa325713dcf8a",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-23T13:50:35.383433Z",
+  "finished": "2026-10-23T13:55:28.614466Z"
+}

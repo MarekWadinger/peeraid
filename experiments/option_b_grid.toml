@@ -1,0 +1,5 @@
+# option B tuning grid (option_b_prestatement.md): wind outage type, seen fleets only.
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+quantiles = [0.8, 0.9, 0.95]
+delays = [2, 3, 5, 7]

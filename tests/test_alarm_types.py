@@ -167,3 +167,44 @@ def test_split_baselines_default_equals_baseline_argument() -> None:
         a = unit_alarm_episodes(h, m, window=W, n=N, baseline=base)
         b = unit_alarm_episodes(h, m, window=W, n=N, outage_baseline=base, persistent_baseline=base)
         pd.testing.assert_frame_equal(a, b)
+
+
+def _outage_fleet() -> pd.DataFrame:
+    f = np.ones(120)
+    f[[70, 71, 73, 74]] = 0.0
+    return _fleet(factor={"1.1.2": f})
+
+
+def test_off_delay_bridges_a_one_day_recovery_and_closes_after_m_clear_days() -> None:
+    X = _outage_fleet()
+    h, m = X.iloc[:N_HIST], X.iloc[N_HIST:]
+    day = pd.Timestamp("2021-01-01")
+    base = unit_alarm_episodes(h, m, window=W, n=N)
+    delayed = unit_alarm_episodes(h, m, window=W, n=N, off_delay=3)
+    assert (base["type"] == "outage").sum() == 2
+    out = delayed[delayed["type"] == "outage"]
+    assert len(out) == 1 and out["open"].iloc[0] == day + pd.Timedelta(days=70)
+    assert out["close"].iloc[0] == day + pd.Timedelta(days=77)
+
+
+def test_off_delay_one_and_no_gate_equal_the_default() -> None:
+    X = _outage_fleet()
+    h, m = X.iloc[:N_HIST], X.iloc[N_HIST:]
+    a = unit_alarm_episodes(h, m, window=W, n=N)
+    b = unit_alarm_episodes(h, m, window=W, n=N, off_delay=1, clip_quantile=None)
+    pd.testing.assert_frame_equal(a, b)
+
+
+def test_clip_gate_skips_outage_rule_on_near_rated_days_and_holds_state() -> None:
+    X = _outage_fleet()
+    h, m = X.iloc[:N_HIST], X.iloc[N_HIST:]
+    day = pd.Timestamp("2021-01-01")
+    peer = X.xs("Values", level=0, axis=1).median(axis=1)
+    ratio = peer / peer.iloc[:N_HIST].max()
+    # a gate that covers every day: the rule never evaluates, so no outage opens
+    assert unit_alarm_episodes(h, m, window=W, n=N, clip_quantile=0.01).query("type == 'outage'").empty
+    # a gate covering only day 70 (and any other day at least as bright): that day cannot open the alarm
+    q = float(min(ratio.iloc[70] * 0.999, 1.0))
+    assert ratio.iloc[70] >= q
+    ep = unit_alarm_episodes(h, m, window=W, n=N, clip_quantile=q).query("type == 'outage'")
+    assert day + pd.Timedelta(days=70) not in set(ep["open"])
