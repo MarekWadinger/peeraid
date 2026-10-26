@@ -1,0 +1,5 @@
+# ESWA 2024 (safeband / AID) reference row on the wind fleets, option A harness (eswa2024_reference_prestatement.md).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+competitors = ["safeband", "safeband_deficit"]
+baseline = "optA"

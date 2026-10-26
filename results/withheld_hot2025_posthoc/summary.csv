@@ -1,0 +1,12 @@
+item,value,n,recall_ours_matched,recall_competitor,diff,ci_lo,ci_hi
+episodes,29,,,,,,
+episodes on an onset day shared by >= 5 turbines,9,,,,,,
+onset days of those clusters,2025-10-03,,,,,,
+all: matched rule_xy,,29.0,0.8275862068965517,0.3103448275862069,0.5172413793103448,0.14285714285714285,0.8571428571428571
+all: matched peers_leloux,,29.0,0.034482758620689655,0.06896551724137931,-0.034482758620689655,-0.25,0.15384615384615385
+all: matched v2021,,29.0,0.896551724137931,0.0,0.896551724137931,0.6,1.0
+all: ours published recall,,29.0,0.8620689655172413,,,,
+without_cluster: matched rule_xy,,20.0,0.75,0.25,0.5,0.07400793650793662,0.9375
+without_cluster: matched peers_leloux,,20.0,0.05,0.1,-0.05,-0.30443143812709017,0.23529411764705882
+without_cluster: matched v2021,,20.0,0.85,0.0,0.85,0.5312040441176471,1.0
+without_cluster: ours published recall,,20.0,0.8,,,,

@@ -1,0 +1,103 @@
+{
+  "exploratory": false,
+  "n_episodes": 29,
+  "P1": {
+    "pass": false,
+    "value": 3.7361906710310966,
+    "limit": 3.3
+  },
+  "P2": {
+    "pass": true,
+    "matchable": true,
+    "diff": 0.5172413793103448,
+    "lo": 0.14285714285714285,
+    "reason": "lower bound > 0"
+  },
+  "P3": {
+    "pass": true,
+    "matchable": false,
+    "diff": -0.034482758620689655,
+    "reason": "Leloux not matchable"
+  },
+  "P4": {
+    "pass": true,
+    "matchable": true,
+    "diff": 0.896551724137931,
+    "lo": 0.6,
+    "reason": "lower bound > 0"
+  },
+  "holm_p": {
+    "rule_xy": 0.02,
+    "peers_leloux": 1.0,
+    "v2021": 0.0015
+  },
+  "run": "withheld_hot2025/20261025T203807Z-4b3ac9a",
+  "commit": "4b3ac9a96d327052a451466008467b027d9cff79",
+  "ours_published": {
+    "n_open": 109.0,
+    "n_false": 84.0,
+    "n_false_exempt": 75.0,
+    "n_detected": 25.0,
+    "n_episodes": 29.0,
+    "recall": 0.8620689655172413,
+    "precision": 0.22935779816513763,
+    "false_rate_raw": 4.1845335515548285,
+    "false_rate_exempt": 3.7361906710310966,
+    "open_rate": 5.429930441898527,
+    "ttd_median": 1.0,
+    "ttd_p90": 1.0,
+    "unit_years": 20.073921971252567
+  },
+  "persistent_published_secondary": {
+    "n_open": 292.0,
+    "n_false": 284.0,
+    "n_false_exempt": 275.0,
+    "n_detected": 7.0,
+    "recall": 0.2413793103448276,
+    "precision": 0.0273972602739726,
+    "false_rate_raw": 14.147708674304418,
+    "false_rate_exempt": 13.699365793780688,
+    "open_rate": 14.546235679214403
+  },
+  "competitors_published": {
+    "rule_xy": {
+      "n_open": 82.0,
+      "n_false": 73.0,
+      "n_false_exempt": 69.0,
+      "n_detected": 9.0,
+      "n_episodes": 29.0,
+      "recall": 0.3103448275862069,
+      "precision": 0.10975609756097561,
+      "false_rate_raw": 3.636558919803601,
+      "false_rate_exempt": 3.4372954173486088,
+      "ttd_median": 3.0,
+      "ttd_p90": 3.0
+    },
+    "peers_leloux": {
+      "n_open": 3.0,
+      "n_false": 1.0,
+      "n_false_exempt": 0.0,
+      "n_detected": 2.0,
+      "n_episodes": 29.0,
+      "recall": 0.06896551724137931,
+      "precision": 0.6666666666666666,
+      "false_rate_raw": 0.04981587561374795,
+      "false_rate_exempt": 0.0,
+      "ttd_median": 2.0,
+      "ttd_p90": 2.0
+    },
+    "v2021": {
+      "n_open": 106.0,
+      "n_false": 106.0,
+      "n_false_exempt": 106.0,
+      "n_detected": 0.0,
+      "n_episodes": 29.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "false_rate_raw": 5.280482815057283,
+      "false_rate_exempt": 5.280482815057283,
+      "ttd_median": null,
+      "ttd_p90": null
+    }
+  }
+}

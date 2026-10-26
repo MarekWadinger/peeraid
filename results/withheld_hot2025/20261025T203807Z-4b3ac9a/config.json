@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    0
+  ],
+  "history_year": 2024,
+  "scored_year": 2025,
+  "history_root": "",
+  "scored_root": "heldout_hot_2025",
+  "competitors": [
+    "rule_xy",
+    "peers_leloux",
+    "v2021"
+  ],
+  "outage_baseline": "rolling",
+  "persistent_baseline": "frozen",
+  "clip_quantile": null,
+  "off_delay": 1,
+  "window": 90,
+  "d_big": 0.5,
+  "d_small": 0.05,
+  "n": 7
+}
