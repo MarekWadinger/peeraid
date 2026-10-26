@@ -28,7 +28,7 @@ COMPETITORS = ("rule_xy", "peers_leloux", "v2021")
 
 
 def latest_clean(name: str) -> tuple[dict, str, str]:
-    for d in reversed(sorted((ROOT / "results" / name).glob("*"))):
+    for d in reversed(sorted(p for p in (ROOT / "results" / name).glob("*") if p.is_dir())):
         meta = json.loads((d / "meta.json").read_text())
         if not meta["git_dirty"]:
             gz = d / "result.json.gz"
