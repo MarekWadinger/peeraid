@@ -1,0 +1,3 @@
+# trigger-by-budget curves (trigger_budget_prestatement.md)
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]

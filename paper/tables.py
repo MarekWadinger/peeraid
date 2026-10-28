@@ -276,6 +276,47 @@ def main():
         ],
     )
 
+    # on-delay ablation (review analyses B): pooled wind, each pair at the same false-alarm count
+    trig = {
+        "ours_1d": ("Ours", "1 d"),
+        "ours_3d": ("Ours", "3 d"),
+        "rule_xy": ("Duration rule", "3 d"),
+        "rule_xy_1d": ("Duration rule", "1 d"),
+        "peers_leloux": ("Peer rule (Leloux)", "3 d"),
+        "leloux_pub": ("Peer rule (Leloux)", "1 d"),
+    }
+    keep = [
+        "ref ours_1d vs rule_xy published (as split_baselines)",
+        "ref ours_1d vs Leloux published",
+        "B1 ours_1d vs rule_xy with major rule at 1 day",
+        "B1 ours_1d vs Leloux n=1 (leloux_pub)",
+        "B2 ours_3d vs rule_xy published (3-day major)",
+        "B2 ours_3d vs Leloux published (n=3)",
+        "B cost: ours_3d minus ours_1d at the target of rule_xy",
+    ]
+    od = {r["pair"]: r for r in rows("results/review/B_on_delay.csv", scope="pooled", bin="all")}
+    body = []
+    for k in keep:
+        r = od[k]
+        a, b = (x.split("|")[0].split(":")[-1] for x in (r["a"], r["b"]))
+        (na, ta), (nb, tb) = trig[a], trig[b]
+        body.append(
+            [
+                f"{na}, {ta}",
+                f"{nb}, {tb}",
+                n(r["false_per_unit_year_a"]),
+                n(r["recall_a"]),
+                n(r["recall_b"]),
+                ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
+                r["n_faults"].split(".")[0],
+            ]
+        )
+    write(
+        "ondelay",
+        ["A (trigger)", "B (trigger)", "FA/turbine-yr", "Recall A", "Recall B", "A $-$ B [95\\% CI]", "Faults"],
+        body,
+    )
+
     write(
         "withheld",
         ["Competitor", "", "Matchable", "Recall ours", "Recall theirs", "Diff. [95\\% CI]", "Holm $p$"],

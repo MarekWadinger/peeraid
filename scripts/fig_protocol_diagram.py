@@ -2,9 +2,10 @@
 
 Top: one time axis per wind farm, the first year as history (warm-up only) and the rest as the forward, causal
 test; Hill of Towie 2025 as a separate withheld block (sealed, one run, pre-registered). Bottom: the matched
-comparison loop (competitor at its published setting -> its false-alarm count -> bisect our outage cut to the
-same count -> recall on the same faults -> paired bootstrap, Holm), with side boxes for the PV injection runs
-and the CARE benchmark. Dates, sizes and protocol from ``research/results/FINAL_EXPERIMENT.md`` (sections c, d, f).
+comparison loop (competitor at its published setting -> its false-alarm count against the fault labels -> bisect
+our outage cut to the same count, accepted within 0.8-1.25 x the target -> recall on the same faults -> paired
+bootstrap over turbines x months, Holm correction). Dates, sizes and protocol from
+``research/results/FINAL_EXPERIMENT.md`` (sections c, d, f).
 
 Drawn entirely with matplotlib patches; palette, font sizes and the turbine icon from
 ``scripts/graphical_abstract.py``.
@@ -212,16 +213,21 @@ def timeline(ax: Axes) -> None:
 
 
 def comparison(ax: Axes) -> None:
-    """Matched comparison chain with its bisection loop, plus the PV and CARE side boxes."""
+    """Matched comparison chain with its bisection loop and acceptance band."""
     yc, h = 31.0, 15.0
-    label(ax, 2.0, 43.5, "matched comparison, per fleet and competitor (wind)")
-    xs = [(2.0, 28.0), (32.0, 60.0), (64.0, 90.0), (94.0, 118.0), (122.0, 146.0)]
+    label(ax, 2.0, 43.5, "matched comparison, per wind farm and competitor")
+    xs = [(2.0, 30.0), (35.0, 79.0), (84.0, 116.0), (121.0, 149.0), (154.0, 189.0)]
     texts = [
-        ["competitor at", "published setting"],
-        ["its false-alarm count", "on this fleet", "(exempt stops excluded;", "uses labels)"],
-        ["bisect our outage", r"cut $D_{\mathrm{big}}$ to the", "same count"],
+        ["competitor at its", "published setting"],
+        [
+            "its false-alarm count,",
+            "counted against the fault labels",
+            "(alarms in logged non-fault",
+            "stops excluded)",
+        ],
+        ["bisect our outage cut", "to the same count"],
         ["compare recall", "on the same faults"],
-        ["paired bootstrap", r"over turbines $\times$", "months, Holm"],
+        ["paired bootstrap over", r"turbines $\times$ months;", "Holm correction"],
     ]
     for k, (x, t) in enumerate(zip(xs, texts, strict=True)):
         block(ax, x, yc, h, t, ours=k == 2)
@@ -234,7 +240,7 @@ def comparison(ax: Axes) -> None:
         FancyArrowPatch(
             (x1 - 5.0, yc - h / 2),
             (x0 + 5.0, yc - h / 2),
-            connectionstyle="arc3,rad=-0.55",
+            connectionstyle="arc3,rad=-0.3",
             arrowstyle="-|>,head_length=1.5,head_width=0.9",
             mutation_scale=3.0,
             linewidth=LW,
@@ -242,17 +248,12 @@ def comparison(ax: Axes) -> None:
         )
     )
     loop = [
-        "log bisection, 24 steps, until",
-        "our count is 0.8 to 1.25 times the target;",
+        r"match accepted within 0.8–1.25 $\times$ the target",
+        "(log bisection, 24 steps);",
         "no match: marked not comparable",
     ]
     for k, s in enumerate(loop):
-        ax.text((x0 + x1) / 2, 17.0 - k * LINE_MM, s, ha="center", va="center", fontsize=FS_SMALL, color=INK_SOFT)
-
-    sx = (153.0, 189.0)
-    label(ax, sx[0], 43.5, "other evidence")
-    block(ax, sx, 31.0, 15.0, ["PV", "injected steps, ramps,", "1–2 d outages, 20 seeds"], bold_first=True)
-    block(ax, sx, 13.5, 11.0, ["CARE", "native protocol"], bold_first=True)
+        ax.text((x0 + x1) / 2, 15.4 - k * LINE_MM, s, ha="center", va="center", fontsize=FS_SMALL, color=INK_SOFT)
 
 
 def main() -> None:

@@ -1,0 +1,86 @@
+# ruff: noqa: E501
+"""Recall against exempt false alarms per turbine-year for the 1-day and 3-day outage trigger (pooled wind).
+
+Reads only ``results/trigger_budget/curves.csv`` (built by ``experiments/trigger_budget_summarise.py``). 9 cm wide.
+Run from the repository root::
+
+    uv run python scripts/fig_trigger_budget.py
+
+Writes ``paper/figures/trigger_budget.pdf`` and a 300-dpi ``.png``.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+CSV = ROOT / "results" / "trigger_budget" / "curves.csv"
+OUT_DIR = ROOT / "paper" / "figures"
+ACCENT = "#d95926"
+GREY = "#8f8e88"
+INK_SOFT = "#52514e"
+WIDTH_MM, HEIGHT_MM = 90.0, 78.0
+MM_PER_INCH = 25.4
+
+# method -> (label, (dx, dy) in points, horizontal alignment)
+POINTS = {
+    "rule_xy": ("Duration rule, 3-day", (6, -4), "left"),
+    "peers_leloux": ("Peer rule (Leloux), 3-day", (4, 2), "left"),
+    "leloux_pub": ("Peer rule (Leloux), 1-day", (-4, 3), "right"),
+    "v2021": ("2021 method", (-4, 4), "right"),
+    "papatheou_evs": ("Papatheou", (5, 0), "left"),
+    "cambron_ewma": ("Cambron EWMA", (4, -13), "left"),
+    "skomedal_pub": ("Skomedal", (4, -5), "left"),
+}
+REFS = (
+    (0.5, "0.5 component-failure stops"),
+    (3.3, "3.3 onshore failures (spare part)"),
+    (8.0, "8 offshore corrective visits"),
+)
+
+
+def main() -> None:
+    mpl.rcParams.update(
+        {"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "font.size": 6.5,
+         "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5}
+    )  # fmt: skip
+    df = pd.read_csv(CSV)
+    df = df[df.scope == "pooled"]
+    fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH), constrained_layout=True)
+    for x, label in REFS:
+        ax.axvline(x, color=GREY, lw=0.5, ls=":", zorder=0)
+        ax.text(x * 1.04, 1.02, label, rotation=90, fontsize=5.2, color=INK_SOFT, va="bottom", ha="left")
+    for m, ls, lab in (("ours_1d", "-", "Ours, 1-day"), ("ours_3d", "--", "Ours, 3-day")):
+        c = df[(df.method == m) & (df.false_per_turbine_year > 0)].sort_values("false_per_turbine_year")
+        ax.plot(c.false_per_turbine_year, c.recall, color=ACCENT, ls=ls, lw=1.2, label=lab, zorder=3)
+    for m, (lab, off, ha) in POINTS.items():
+        p = df[(df.method == m) & (df.kind == "competitor")].iloc[0]
+        ax.scatter(p.false_per_turbine_year, p.recall, s=14, color=GREY, edgecolor="#6f6e69", lw=0.4, zorder=4)
+        ax.annotate(
+            lab,
+            (p.false_per_turbine_year, p.recall),
+            xytext=off,
+            textcoords="offset points",
+            fontsize=5.5,
+            color=INK_SOFT,
+            ha=ha,
+            va="center",
+        )
+    ax.set_xscale("log")
+    ax.set_xlim(0.003, 60)
+    ax.set_ylim(0, 1.0)
+    ax.set_xlabel("false alarms per turbine-year")
+    ax.set_ylabel("recall of labelled stops")
+    ax.legend(loc="upper left", frameon=False, fontsize=6.5)
+    ax.spines[["top", "right"]].set_visible(False)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT_DIR / "trigger_budget.pdf")
+    fig.savefig(OUT_DIR / "trigger_budget.png", dpi=300)
+
+
+if __name__ == "__main__":
+    main()

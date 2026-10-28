@@ -1,9 +1,10 @@
 """Graphical abstract of the manuscript.
 
 Draws a 13 cm x 5 cm landscape panel (problem -> method -> result) entirely with
-matplotlib shapes; no external or generated images. The result block reads the
-matched-false-alarm recall of our outage-type alarm and of the established
-duration rule from ``results/split_baselines/wind.csv``.
+matplotlib shapes; no external or generated images. The result block reads, from
+the on-delay ablation ``results/review/B_on_delay.csv`` (pooled wind, all stops),
+the recall of our alarm with a 1-day and a 3-day trigger and of the published
+duration rule (3-day), all at the duration rule's false-alarm count.
 
 Run from the repository root::
 
@@ -27,7 +28,7 @@ from matplotlib.axes import Axes
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
-CSV = ROOT / "results" / "split_baselines" / "wind.csv"
+CSV = ROOT / "results" / "review" / "B_on_delay.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
 WIDTH_MM = 130.0
@@ -54,35 +55,38 @@ FS_SMALL = 7.0
 ROUND_EDGE = {ACCENT: ACCENT_EDGE, GREY: GREY_EDGE, OURS: OURS_EDGE}
 
 # Shared guidelines (mm) that all three panels snap to.
-TOP = 48.5  # top of bell columns, "unit" label, alarm boxes, result title
-GROUND = 15.5  # turbine bases, peer turbines, lower alarm box, bell pile
+TOP = 48.5  # top of bell columns, middle header, result title
+GROUND = 15.5  # turbine bases, trigger boxes, bell pile
 CAPTION_TOP = 10.5
 
 
 @dataclass(frozen=True)
 class Comparison:
-    """Matched-operating-point comparison read from the results table."""
+    """Recall of three alarms at the duration rule's false-alarm count (pooled wind, recorded stops)."""
 
-    recall_ours: float
-    recall_rule: float
+    ours_1d: float
+    ours_3d: float
+    rule_3d: float
     false_per_unit_year: float
+    n_faults: int
 
 
 def read_comparison(path: Path = CSV) -> Comparison:
-    """Return the pooled wind recall of ours vs the duration rule at matched false alarms."""
+    """Read the on-delay ablation pairs matched to the published duration rule's false-alarm count."""
     df = pd.read_csv(path)
-    sel = df[
-        (df["variant"] == "D_split") & (df["mode"] == "matched") & (df["scope"] == "pooled") & (df["vs"] == "rule_xy")
-    ].set_index("method")
-    ours = sel.loc["ours_outage_type"]
-    rule = sel.loc["rule_xy"]
-    if not math.isclose(ours["fa_per_unit_year"], rule["fa_per_unit_year"], rel_tol=1e-9):
-        msg = "false-alarm rates differ; the comparison is not at a matched operating point"
-        raise ValueError(msg)
+    df = df[(df["scope"] == "pooled") & (df["bin"] == "all") & (df["b"] == "rule_xy|published")].set_index("a")
+    one = df.loc["ours_1d|matched:rule_xy"]
+    three = df.loc["ours_3d|matched:rule_xy"]
+    for col in ("false_per_unit_year_a", "recall_b", "n_faults"):
+        if not math.isclose(float(one[col]), float(three[col]), rel_tol=1e-9):
+            msg = f"pairs differ in {col}; the three bars are not at one operating point"
+            raise ValueError(msg)
     return Comparison(
-        recall_ours=float(ours["recall"]),
-        recall_rule=float(rule["recall"]),
-        false_per_unit_year=float(ours["fa_per_unit_year"]),
+        ours_1d=float(one["recall_a"]),
+        ours_3d=float(three["recall_a"]),
+        rule_3d=float(one["recall_b"]),
+        false_per_unit_year=float(one["false_per_unit_year_a"]),
+        n_faults=int(one["n_faults"]),
     )
 
 
@@ -195,8 +199,30 @@ def problem_block(ax: Axes) -> None:
     panel_label(ax, 20.0, "Alarm flood: crews can\nfollow up only a few")
 
 
-def _alarm_box(ax: Axes, x0: float, x1: float, y0: float, y1: float, name: str, caption: str, step: bool) -> None:
-    """One alarm channel: name, sparkline vs dashed baseline, caption."""
+def _day_cells(ax: Axes, x0: float, y: float, bad: set[int], n: int = 6) -> list[float]:
+    """Row of day cells (orange = a day of the fault stop); returns the cell centres."""
+    w, gap = 2.6, 0.45
+    centres = []
+    for i in range(n):
+        color = ACCENT if i in bad else GREY
+        ax.add_patch(
+            FancyBboxPatch(
+                (x0 + i * (w + gap), y),
+                w,
+                w,
+                boxstyle="round,pad=0,rounding_size=0.4",
+                facecolor=color,
+                edgecolor=ROUND_EDGE[color],
+                linewidth=EDGE_LW,
+            )
+        )
+        centres.append(x0 + i * (w + gap) + w / 2)
+    return centres
+
+
+def _trigger_box(ax: Axes, x0: float, x1: float, days: int, outcome: str, fires: bool) -> None:
+    """One trigger variant: title, the fault stop as day cells, and whether the alarm fires."""
+    y0, y1 = GROUND, 35.0
     ax.add_patch(
         FancyBboxPatch(
             (x0, y0),
@@ -208,100 +234,99 @@ def _alarm_box(ax: Axes, x0: float, x1: float, y0: float, y1: float, name: str, 
             linewidth=0.8,
         )
     )
-    ax.text(x0 + 1.5, y1 - 1.1, name, ha="left", va="top", fontsize=FS_MAIN, fontweight="bold", color=INK)
-    ax.text(x0 + 1.5, y0 + 0.9, caption, ha="left", va="bottom", fontsize=FS_SMALL, color=INK_SOFT)
-    t = np.linspace(0.0, 1.0, 240)
-    sx = x0 + 1.5 + t * (x1 - x0 - 3.0)
-    top = y1 - 5.6
-    wiggle = 0.6 + 0.15 * np.sin(2 * np.pi * 6.0 * t)
-    if step:
-        line = np.where(t < 0.42, top + wiggle, top - 3.4 + wiggle)
-    else:
-        spike = np.clip(1.0 - np.abs(t - 0.55) / 0.05, 0.0, 1.0)
-        line = top + wiggle - 4.4 * spike
-    ax.plot([sx[0], sx[-1]], [top, top], color=GREY_DARK, linewidth=0.9, linestyle=(0, (2.2, 1.6)))
-    ax.plot(sx, line, color=ACCENT, linewidth=1.3, solid_capstyle="round", solid_joinstyle="round")
+    cx = 0.5 * (x0 + x1)
+    unit = "day" if days == 1 else "days"
+    ax.text(
+        cx,
+        y1 - 1.0,
+        f"alarm after\n{days} bad {unit}",
+        ha="center",
+        va="top",
+        fontsize=FS_MAIN,
+        fontweight="bold",
+        color=INK,
+        linespacing=1.1,
+    )
+    n = 6
+    strip_w = n * 2.6 + (n - 1) * 0.45
+    centres = _day_cells(ax, cx - strip_w / 2, 22.6, bad={2, 3}, n=n)
+    if fires:
+        bell(ax, centres[2], 25.6, 2.2, ACCENT)
+    ax.text(cx, y0 + 0.9, outcome, ha="center", va="bottom", fontsize=FS_SMALL, color=INK_SOFT, linespacing=1.05)
 
 
 def method_block(ax: Axes) -> None:
-    """A unit judged against its same-day peers, feeding two decoupled alarm channels."""
-    uh = 8.0
-    ux, ubase = 53.8, TOP - 3.0 - 1.5 * uh
-    turbine(ax, ux, ubase, uh, ACCENT)
-    ax.text(ux, TOP, "unit", ha="center", va="top", fontsize=FS_SMALL, color=INK_SOFT)
+    """The unit's daily energy against its peers with a 2-day stop, judged by two triggers."""
+    x0, x1 = 44.5, 89.0
+    ax.text(x0, TOP, "daily energy, unit vs peers", ha="left", va="top", fontsize=FS_SMALL, color=INK_SOFT)
+    ratio = np.array([1.02, 0.97, 1.04, 0.99, 0.05, 0.04, 1.01, 0.96, 1.03, 0.98, 1.0, 0.97])
+    days = np.arange(ratio.size)
+    y_zero, y_one = 38.2, 44.0
+    xs = x0 + 0.5 + days * (x1 - x0 - 12.0) / (ratio.size - 1)
+    ys = y_zero + ratio * (y_one - y_zero)
+    y_cut = y_zero + 0.5 * (y_one - y_zero)
+    ax.plot([xs[0], xs[-1]], [y_cut, y_cut], color=GREY_DARK, linewidth=0.8, linestyle=(0, (2.2, 1.6)))
+    ax.plot(xs, ys, color=GREY_DARK, linewidth=1.0, solid_joinstyle="round", zorder=3)
+    bad = ratio < 0.5
+    ax.scatter(xs[~bad], ys[~bad], s=5, color=GREY_DARK, linewidths=0, zorder=4)
+    ax.scatter(xs[bad], ys[bad], s=14, color=ACCENT, edgecolors="white", linewidths=0.4, zorder=5)
+    ax.text(xs[-1] + 1.2, y_cut, "bad-day\nlimit", fontsize=FS_SMALL, color=INK_SOFT, va="center", linespacing=1.0)
+    ax.text(
+        0.5 * (xs[4] + xs[5]), y_zero - 1.7, "2-day stop", fontsize=FS_SMALL, color=INK_SOFT, ha="center", va="center"
+    )
 
-    peers = np.linspace(46.6, 61.0, 5)
-    ph = 4.0
-    for x in peers:
-        turbine(ax, float(x), GROUND, ph, GREY)
-    ax.plot([peers[0] - 2.0, peers[-1] + 2.0], [GROUND, GROUND], color=GREY, linewidth=0.8, solid_capstyle="round")
-    bracket_y = GROUND + 1.5 * ph + 2.3
-    kw: dict[str, Any] = {"color": GREY_DARK, "linewidth": 0.7, "solid_capstyle": "round"}
-    ax.plot([ux, ux], [ubase, bracket_y], **kw)
-    ax.plot([peers[0], peers[-1]], [bracket_y, bracket_y], **kw)
-    for x in peers:
-        ax.plot([x, x], [bracket_y, bracket_y - 1.2], **kw)
-    ax.text(ux, GROUND - 0.6, "peers", ha="center", va="top", fontsize=FS_SMALL, color=INK_SOFT)
+    _trigger_box(ax, x0, 65.8, 1, "fires on\nday 1", fires=True)
+    _trigger_box(ax, 67.7, x1, 3, "misses a\n2-day stop", fires=False)
 
-    fork_x, box_x0, box_x1 = 63.6, 65.6, 89.0
-    box_h = (TOP - GROUND - 3.5) / 2  # two boxes span GROUND..TOP with a 3.5 mm gap
-    top_c, bot_c = TOP - box_h / 2, GROUND + box_h / 2
-    ax.plot([ux + 0.6, fork_x], [ubase + 1.0, ubase + 1.0], **kw)
-    ax.plot([fork_x, fork_x], [bot_c, top_c], **kw)
-    arrow(ax, (fork_x, top_c), (box_x0, top_c), lw=0.7, head=3.0)
-    arrow(ax, (fork_x, bot_c), (box_x0, bot_c), lw=0.7, head=3.0)
-    _alarm_box(ax, box_x0, box_x1, TOP - box_h, TOP, "Outage", "rolling baseline", step=False)
-    _alarm_box(ax, box_x0, box_x1, GROUND, GROUND + box_h, "Lasting loss", "protected baseline", step=True)
-
-    panel_label(ax, 67.0, "Decoupled alarms,\neach against its peers")
+    panel_label(ax, 66.75, "At equal false alarms,\nthe trigger decides")
 
 
 def result_block(ax: Axes, cmp: Comparison) -> None:
-    """Real faults found by ours vs the duration rule, both over one shared pile of false alarms."""
-    bx = 97.0
-    scale = 24.0
+    """Real faults found by trigger length, all at the duration rule's false-alarm count."""
+    bx = 96.5
+    scale = 20.0
+    bar_h = 2.8
     # Orange marks real faults only: a small orange bell keys the title; bars are coloured by method.
     bell(ax, bx - 0.6, TOP - 2.2, 2.2, ACCENT)
     ax.text(bx + 1.1, TOP, "Real faults found", fontsize=FS_SMALL, color=INK, va="top")
-    rows = [("Ours", cmp.recall_ours, OURS, 43.4), ("Duration rule", cmp.recall_rule, GREY, 35.4)]
-    bar_h = 3.2
-    bracket_x = bx - 1.5
+    groups = [
+        ("1-day trigger", 43.6, [("ours", cmp.ours_1d, OURS)]),
+        ("3-day trigger", 36.4, [("ours", cmp.ours_3d, OURS), ("duration rule", cmp.rule_3d, GREY)]),
+    ]
     centres = []
-    for name, value, color, y_name in rows:
-        ax.text(bx, y_name, name, fontsize=FS_SMALL, color=INK, va="center")
-        y_bar = y_name - 2.0 - bar_h
-        centres.append(y_bar + bar_h / 2)
-        ax.add_patch(
-            FancyBboxPatch(
-                (bx, y_bar),
-                value * scale,
-                bar_h,
-                boxstyle="round,pad=0,rounding_size=0.6",
-                facecolor=color,
-                edgecolor=ROUND_EDGE[color],
-                linewidth=EDGE_LW,
+    for heading, y_head, bars in groups:
+        ax.text(bx, y_head, heading, fontsize=FS_SMALL, color=INK_SOFT, va="center")
+        y_bar = y_head - 1.7 - bar_h
+        for name, value, color in bars:
+            ax.add_patch(
+                FancyBboxPatch(
+                    (bx, y_bar),
+                    value * scale,
+                    bar_h,
+                    boxstyle="round,pad=0,rounding_size=0.5",
+                    facecolor=color,
+                    edgecolor=ROUND_EDGE[color],
+                    linewidth=EDGE_LW,
+                )
             )
-        )
-        ax.text(
-            bx + value * scale + 1.0,
-            y_bar + bar_h / 2,
-            f"{value:.0%}",
-            fontsize=FS_MAIN,
-            fontweight="bold",
-            color=INK,
-            va="center",
-        )
-    # One bracket joins both bars to one shared pile of false-alarm bells on the ground line.
+            yc = y_bar + bar_h / 2
+            centres.append(yc)
+            x_end = bx + value * scale
+            ax.text(x_end + 1.0, yc, f"{value:.0%}", fontsize=FS_MAIN, fontweight="bold", color=INK, va="center")
+            ax.text(x_end + 7.2, yc, name, fontsize=FS_SMALL, color=INK, va="center")
+            y_bar -= bar_h + 0.9
+    # One bracket joins all bars to one shared pile of false-alarm bells on the ground line.
     kw: dict[str, Any] = {"color": GREY_DARK, "linewidth": 0.7, "solid_capstyle": "round"}
-    pile = [(0.0, 0.0), (2.3, 0.0), (4.6, 0.0), (1.15, 1.9), (3.45, 1.9), (2.3, 3.8)]
+    bracket_x = bx - 1.5
     for yc in centres:
         ax.plot([bracket_x, bx - 0.3], [yc, yc], **kw)
     ax.plot([bracket_x, bracket_x], [centres[0], GROUND + 6.4], **kw)
-    for dx, dy in pile:
+    for dx, dy in [(0.0, 0.0), (2.3, 0.0), (4.6, 0.0), (1.15, 1.9), (3.45, 1.9), (2.3, 3.8)]:
         bell(ax, bracket_x + dx, GROUND + dy, 2.0, GREY)
     ax.text(bracket_x + 6.6, GROUND + 2.6, "same false alarms", fontsize=FS_SMALL, color=INK_SOFT, va="center")
-    ratio = cmp.recall_ours / cmp.recall_rule
-    panel_label(ax, 111.0, f"Same false alarms,\n~{ratio:.0f}\u00d7 real faults found")
+    lo = cmp.ours_1d / max(cmp.ours_3d, cmp.rule_3d)
+    hi = cmp.ours_1d / min(cmp.ours_3d, cmp.rule_3d)
+    panel_label(ax, 110.0, f"Same false alarms: 1-day\ntriggers find {lo:.1f}–{hi:.0f}× the stops")
 
 
 def main() -> None:
@@ -334,8 +359,8 @@ def main() -> None:
     fig.savefig(OUT_DIR / "graphical_abstract.png", dpi=300)
     plt.close(fig)
     print(
-        f"ours recall {cmp.recall_ours:.3f}, duration rule recall {cmp.recall_rule:.3f}, "
-        f"{cmp.false_per_unit_year:.2f} false/unit-year -> {OUT_DIR}"
+        f"recall ours 1-day {cmp.ours_1d:.3f}, ours 3-day {cmp.ours_3d:.3f}, duration rule {cmp.rule_3d:.3f} "
+        f"({cmp.n_faults} faults, {cmp.false_per_unit_year:.2f} false/unit-year) -> {OUT_DIR}"
     )
 
 

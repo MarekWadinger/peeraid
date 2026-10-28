@@ -1,0 +1,514 @@
+{
+  "farm": "A",
+  "n_events": 22,
+  "n_ok": 21,
+  "events": [
+    {
+      "event_id": 0,
+      "asset_id": 0,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 2838,
+      "n_history_days": 357,
+      "n_monitored_days": 20,
+      "n_evaluable_days": 19,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.8501217512299359|1000|1258|469|357|754",
+        "optA_union|eps=na|lag=0": "0.7878152081728516|1000|1152|719|107|860",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|432|394|2012",
+        "optA_outage|eps=na|lag=0": "0.00038543606258225|38|38|538|288|1974"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.6085271317829457,
+        "optA_union|eps=na|lag=0": 0.6592670894996476,
+        "optA_outage|eps=na|lag=1": 0.1522198731501057,
+        "optA_outage|eps=na|lag=0": 0.2029598308668076
+      }
+    },
+    {
+      "event_id": 3,
+      "asset_id": 10,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 3302,
+      "n_history_days": 357,
+      "n_monitored_days": 23,
+      "n_evaluable_days": 22,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|1000|0|1448|1854|0",
+        "optA_union|eps=na|lag=0": "nan|1000|0|1592|1710|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|3302|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|3302|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.4385221078134464,
+        "optA_union|eps=na|lag=0": 0.4821320411871593,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 10,
+      "asset_id": 10,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1269,
+      "n_history_days": 359,
+      "n_monitored_days": 9,
+      "n_evaluable_days": 8,
+      "median_peers": 3.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "1.0|1000|981|52|236|0",
+        "optA_union|eps=na|lag=0": "1.0|1000|981|196|92|0",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|288|981",
+        "optA_outage|eps=na|lag=0": "0.0|0|0|0|288|981"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.814026792750197,
+        "optA_union|eps=na|lag=0": 0.9275019700551616,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 13,
+      "asset_id": 21,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 3583,
+      "n_history_days": 345,
+      "n_monitored_days": 25,
+      "n_evaluable_days": 24,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|1000|0|2655|928|0",
+        "optA_union|eps=na|lag=0": "nan|1000|0|2799|784|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|3583|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|3583|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.7409991627128105,
+        "optA_union|eps=na|lag=0": 0.7811889478090985,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 14,
+      "asset_id": 13,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 1901,
+      "n_history_days": 356,
+      "n_monitored_days": 13,
+      "n_evaluable_days": 13,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|0|0|545|1356|0",
+        "optA_union|eps=na|lag=0": "nan|113|0|689|1212|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|1901|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|1901|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.2866912151499211,
+        "optA_union|eps=na|lag=0": 0.3624408206207259,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 17,
+      "asset_id": 10,
+      "label": "normal",
+      "status": "no_monitored_day",
+      "n_pred_steps": 2781,
+      "n_history_days": 347,
+      "n_monitored_days": 20,
+      "n_evaluable_days": 0,
+      "median_peers": 0.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|0|0|0|2781|0",
+        "optA_union|eps=na|lag=0": "nan|0|0|0|2781|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|2781|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|2781|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.0,
+        "optA_union|eps=na|lag=0": 0.0,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 22,
+      "asset_id": 21,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1148,
+      "n_history_days": 356,
+      "n_monitored_days": 8,
+      "n_evaluable_days": 7,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.0|0|0|0|143|1005",
+        "optA_union|eps=na|lag=0": "0.0|0|0|0|143|1005",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|143|1005",
+        "optA_outage|eps=na|lag=0": "0.0|0|0|0|143|1005"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.0,
+        "optA_union|eps=na|lag=0": 0.0,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 24,
+      "asset_id": 0,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2714,
+      "n_history_days": 356,
+      "n_monitored_days": 19,
+      "n_evaluable_days": 18,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|69|0|357|2357|0",
+        "optA_union|eps=na|lag=0": "nan|213|0|501|2213|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|2714|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|2714|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.13154016212232866,
+        "optA_union|eps=na|lag=0": 0.18459837877671334,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 25,
+      "asset_id": 11,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2423,
+      "n_history_days": 357,
+      "n_monitored_days": 17,
+      "n_evaluable_days": 16,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|720|0|720|1703|0",
+        "optA_union|eps=na|lag=0": "nan|720|0|720|1703|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|2423|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|2423|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.2971522905489063,
+        "optA_union|eps=na|lag=0": 0.2971522905489063,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 26,
+      "asset_id": 0,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1441,
+      "n_history_days": 359,
+      "n_monitored_days": 10,
+      "n_evaluable_days": 8,
+      "median_peers": 3.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.6418206263337313|783|783|432|0|226",
+        "optA_union|eps=na|lag=0": "0.8700411122095839|927|927|432|0|82",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|432|1009",
+        "optA_outage|eps=na|lag=0": "0.0|0|0|0|432|1009"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.8431644691186676,
+        "optA_union|eps=na|lag=0": 0.9430950728660652,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 38,
+      "asset_id": 13,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2544,
+      "n_history_days": 356,
+      "n_monitored_days": 19,
+      "n_evaluable_days": 17,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|1000|0|2062|482|0",
+        "optA_union|eps=na|lag=0": "nan|1000|0|2206|338|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|2544|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|2544|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.8105345911949685,
+        "optA_union|eps=na|lag=0": 0.8671383647798742,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 40,
+      "asset_id": 10,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 4939,
+      "n_history_days": 289,
+      "n_monitored_days": 35,
+      "n_evaluable_days": 34,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.23017358439794597|1000|2064|287|144|2444",
+        "optA_union|eps=na|lag=0": "0.26246421836832506|1000|2208|287|144|2300",
+        "optA_outage|eps=na|lag=1": "0.13148403533177616|1000|1488|287|144|3020",
+        "optA_outage|eps=na|lag=0": "0.15506810164062765|1000|1632|287|144|2876"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.4760072889248836,
+        "optA_union|eps=na|lag=0": 0.5051629884592023,
+        "optA_outage|eps=na|lag=1": 0.3593844907876088,
+        "optA_outage|eps=na|lag=0": 0.3885401903219275
+      }
+    },
+    {
+      "event_id": 42,
+      "asset_id": 10,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1583,
+      "n_history_days": 358,
+      "n_monitored_days": 11,
+      "n_evaluable_days": 11,
+      "median_peers": 4.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.6935139607173428|814|814|576|0|193",
+        "optA_union|eps=na|lag=0": "0.9221874822546622|958|958|576|0|49",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|576|1007",
+        "optA_outage|eps=na|lag=0": "0.0|0|0|0|576|1007"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.8780795957043588,
+        "optA_union|eps=na|lag=0": 0.969046114971573,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 45,
+      "asset_id": 13,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1440,
+      "n_history_days": 357,
+      "n_monitored_days": 10,
+      "n_evaluable_days": 9,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.9872434455395874|1000|898|253|179|110",
+        "optA_union|eps=na|lag=0": "0.9449143537212563|1000|864|397|35|144",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|432|1008",
+        "optA_outage|eps=na|lag=0": "0.012756554460412446|110|110|0|432|898"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.7993055555555556,
+        "optA_union|eps=na|lag=0": 0.8756944444444444,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0763888888888889
+      }
+    },
+    {
+      "event_id": 51,
+      "asset_id": 21,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 2393,
+      "n_history_days": 358,
+      "n_monitored_days": 16,
+      "n_evaluable_days": 16,
+      "median_peers": 3.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.5373779555472491|576|665|441|279|1008",
+        "optA_union|eps=na|lag=0": "0.42676346920238223|576|665|585|135|1008",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|144|576|1673",
+        "optA_outage|eps=na|lag=0": "0.0036780810346636736|98|98|46|674|1575"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.46218136230672796,
+        "optA_union|eps=na|lag=0": 0.5223568742164647,
+        "optA_outage|eps=na|lag=1": 0.06017551190973673,
+        "optA_outage|eps=na|lag=0": 0.06017551190973673
+      }
+    },
+    {
+      "event_id": 68,
+      "asset_id": 11,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 2295,
+      "n_history_days": 356,
+      "n_monitored_days": 16,
+      "n_evaluable_days": 16,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.0|0|0|0|281|2014",
+        "optA_union|eps=na|lag=0": "0.0|0|0|0|281|2014",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|281|2014",
+        "optA_outage|eps=na|lag=0": "0.0|0|0|0|281|2014"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.0,
+        "optA_union|eps=na|lag=0": 0.0,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 69,
+      "asset_id": 11,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2593,
+      "n_history_days": 359,
+      "n_monitored_days": 18,
+      "n_evaluable_days": 17,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|0|0|0|2593|0",
+        "optA_union|eps=na|lag=0": "nan|0|0|0|2593|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|2593|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|2593|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.0,
+        "optA_union|eps=na|lag=0": 0.0,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 71,
+      "asset_id": 0,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 2449,
+      "n_history_days": 296,
+      "n_monitored_days": 18,
+      "n_evaluable_days": 16,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|0|0|0|2449|0",
+        "optA_union|eps=na|lag=0": "nan|0|0|0|2449|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|2449|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|2449|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.0,
+        "optA_union|eps=na|lag=0": 0.0,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 72,
+      "asset_id": 21,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 2017,
+      "n_history_days": 358,
+      "n_monitored_days": 14,
+      "n_evaluable_days": 13,
+      "median_peers": 3.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.0029699352320022897|144|53|720|288|956",
+        "optA_union|eps=na|lag=0": "0.04075216189001209|197|197|720|288|812",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|144|864|1009",
+        "optA_outage|eps=na|lag=0": "0.0029699352320022897|53|53|91|917|956"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.38324243926623697,
+        "optA_union|eps=na|lag=0": 0.45463559742191373,
+        "optA_outage|eps=na|lag=1": 0.07139315815567675,
+        "optA_outage|eps=na|lag=0": 0.07139315815567675
+      }
+    },
+    {
+      "event_id": 73,
+      "asset_id": 0,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1729,
+      "n_history_days": 357,
+      "n_monitored_days": 12,
+      "n_evaluable_days": 11,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "0.11727997190842429|288|74|358|362|935",
+        "optA_union|eps=na|lag=0": "0.005317184343240921|288|71|361|359|938",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|144|576|1009",
+        "optA_outage|eps=na|lag=0": "0.005317184343240921|71|71|73|647|938"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.2498554077501446,
+        "optA_union|eps=na|lag=0": 0.2498554077501446,
+        "optA_outage|eps=na|lag=1": 0.08328513591671487,
+        "optA_outage|eps=na|lag=0": 0.08328513591671487
+      }
+    },
+    {
+      "event_id": 84,
+      "asset_id": 13,
+      "label": "anomaly",
+      "status": "ok",
+      "n_pred_steps": 1437,
+      "n_history_days": 358,
+      "n_monitored_days": 10,
+      "n_evaluable_days": 10,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "1.0|1000|1005|237|195|0",
+        "optA_union|eps=na|lag=0": "1.0|1000|1005|381|51|0",
+        "optA_outage|eps=na|lag=1": "0.0|0|0|0|432|1005",
+        "optA_outage|eps=na|lag=0": "0.0|0|0|0|432|1005"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.8643006263048016,
+        "optA_union|eps=na|lag=0": 0.964509394572025,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    },
+    {
+      "event_id": 92,
+      "asset_id": 11,
+      "label": "normal",
+      "status": "ok",
+      "n_pred_steps": 1774,
+      "n_history_days": 358,
+      "n_monitored_days": 12,
+      "n_evaluable_days": 11,
+      "median_peers": 5.0,
+      "evals": {
+        "optA_union|eps=na|lag=1": "nan|432|0|432|1342|0",
+        "optA_union|eps=na|lag=0": "nan|432|0|432|1342|0",
+        "optA_outage|eps=na|lag=1": "nan|0|0|0|1774|0",
+        "optA_outage|eps=na|lag=0": "nan|0|0|0|1774|0"
+      },
+      "true_share": {
+        "optA_union|eps=na|lag=1": 0.24351747463359638,
+        "optA_union|eps=na|lag=0": 0.24351747463359638,
+        "optA_outage|eps=na|lag=1": 0.0,
+        "optA_outage|eps=na|lag=0": 0.0
+      }
+    }
+  ],
+  "zip_sha_note": "data/external/care_v6/SOURCE.json"
+}

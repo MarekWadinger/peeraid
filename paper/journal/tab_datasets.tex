@@ -1,65 +1,82 @@
-% Datasets. Sources: research/results/v6.md (setup), research/results/FINAL_EXPERIMENT.md d,
-% research/results/withheld_hot2025.md, research/results/case_study.md, research/PIPELINE_V6.md, experiments/v6_pv.py (PV split).
+% Datasets, grouped by role. Sources: research/results/v6.md (setup), research/results/FINAL_EXPERIMENT.md d,
+% research/results/withheld_hot2025.md, research/results/case_study.md, research/PIPELINE_V6.md, experiments/v6_pv.py (PV split;
+% fold dates read from experiments/simple_inject.py _load: 9069 history 2019-01-01..2019-12-31, test 2020-01-01..2020-12-30;
+% 7333 history 2016-10-31..2017-10-30, test 2017-10-31..2018-10-30). Dates are given to the month (YYYY-MM).
+% Penmanshiel: history 2016-06-02..2017-06-01, test 2017-06-02..2023-12-31. Kelmarsh: data 2016-2024, history 2016-05-01..2017-04-30,
+% test 2017-05-01..2024-12-31. Case: history 60 days 2021-06-17..2021-08-15, test 2021-08-16..2022-02-16.
+% Turbine models (dropped for space): Hill of Towie Siemens SWT-2.3-VS-82, Penmanshiel Senvion MM82, Kelmarsh Senvion MM92.
 % Unit-years: observed unit-days in the test period / 365.25. PV injections: 20 seeds; 320 steps, 480 ramps, 320 outages over both fleets.
-\begin{tabular}{@{}p{2.1cm}p{1.6cm}p{1.5cm}p{2.25cm}p{1.95cm}p{1.55cm}p{1.45cm}@{}}
+% Full text width (390 pt): 7 columns, 6 x 6 pt column gaps, 354 pt of p-columns.
+% No automatic hyphenation; breaks only at explicit hyphens.
+\hyphenpenalty=10000
+\begin{tabular}{@{}p{56pt}p{46pt}p{48pt}p{48pt}p{42pt}p{64pt}p{50pt}@{}}
 \toprule
-\raggedright Dataset & \raggedright Type & \raggedright Units & \raggedright History / test (unit-years) & \raggedright Faults or episodes & \raggedright Label source & \raggedright Role \tabularnewline
+\raggedright Dataset & \raggedright Type; units & \raggedright History & \raggedright Test (unit-years) & \raggedright Faults & \raggedright Label source & \raggedright Data source \tabularnewline
 \midrule
-\raggedright Hill of Towie 2016--2024 \citep{clerc2025hilloftowie}
- & \raggedright Wind, Siemens SWT-2.3-VS-82
- & \raggedright 21 turbines
- & \raggedright 2016 / 2017--2024 (165.3)
- & \raggedright 184 labelled faults
- & \raggedright SCADA stop timers (rule ours)
- & \raggedright Evidence \tabularnewline
-\raggedright Hill of Towie 2025 \citep{clerc2025hilloftowie}
- & \raggedright Same farm
- & \raggedright 21 turbines
- & \raggedright 2024 / 2025 (20.07)
- & \raggedright 29 labelled faults
- & \raggedright Same rule
- & \raggedright Withheld \tabularnewline
-\raggedright Penmanshiel \citep{Plumley2022Penmanshiel}
- & \raggedright Wind, Senvion MM82
- & \raggedright 14 turbines
- & \raggedright First year / 2017-06-02 to 2023-12-31 (91.1)
- & \raggedright 81 labelled faults
- & \raggedright Operator status log (forced outage $\ge 24$\,h)
- & \raggedright Evidence \tabularnewline
-\raggedright Kelmarsh \citep{Plumley2022Kelmarsh}
- & \raggedright Wind, Senvion MM92
- & \raggedright 6 turbines
- & \raggedright From 2016-05-01 / from 2017-05-01 (46.0)
- & \raggedright 28 labelled faults
+\multicolumn{7}{@{}l}{\emph{Wind evidence (real fault labels)}} \tabularnewline
+\raggedright Hill of Towie 2016--2024
+ & \raggedright Wind; 21 turbines
+ & \raggedright 2016-01 to 2016-12
+ & \raggedright 2017-01 to 2024-12 (165.3)
+ & \raggedright 184 labelled
+ & \raggedright SCADA stop-cause timer: fault, $\ge 1$ day (rule ours)
+ & \raggedright \citealp{clerc2025hilloftowie} \tabularnewline
+\raggedright Penmanshiel
+ & \raggedright Wind; 14 turbines
+ & \raggedright 2016-06 to 2017-05
+ & \raggedright 2017-06 to 2023-12 (91.1)
+ & \raggedright 81 labelled
+ & \raggedright Availability log: forced outage, $\ge 24$\,h (rule ours)
+ & \raggedright \citealp{Plumley2022Penmanshiel} \tabularnewline
+\raggedright Kelmarsh
+ & \raggedright Wind; 6 turbines
+ & \raggedright 2016-05 to 2017-04
+ & \raggedright 2017-05 to 2024-12 (46.0)
+ & \raggedright 28 labelled
  & \raggedright As Penmanshiel
- & \raggedright Evidence \tabularnewline
-\raggedright PVDAQ 9069 \citep{Deline2021PVDAQ}
- & \raggedright PV, daily string currents
- & \raggedright 143 strings
- & \raggedright First 365 / next 365 days (139.8)
- & \raggedright Steps 5--30\,\%, ramps 90--365\,d, outages 1--2\,d
+ & \raggedright \citealp{Plumley2022Kelmarsh} \tabularnewline
+\midrule
+\multicolumn{7}{@{}l}{\emph{Withheld (sealed, one run)}} \tabularnewline
+\raggedright Hill of Towie 2025
+ & \raggedright Wind; 21 turbines
+ & \raggedright 2024-01 to 2024-12
+ & \raggedright 2025-01 to 2025-12 (20.07)
+ & \raggedright 29 labelled
+ & \raggedright As Hill of Towie 2016--2024
+ & \raggedright \citealp{clerc2025hilloftowie} \tabularnewline
+\midrule
+\multicolumn{7}{@{}l}{\emph{PV, injected faults (steps 5--30\,\%, ramps 90--365\,d, outages 1--2\,d; 20 seeds)}} \tabularnewline
+\raggedright PVDAQ 9069
+ & \raggedright PV; 143 strings
+ & \raggedright 2019-01 to 2019-12
+ & \raggedright 2020-01 to 2020-12 (139.8)
+ & \raggedright Injected
  & \raggedright Injected (ours)
- & \raggedright Injected \tabularnewline
-\raggedright PVDAQ 7333 \citep{Deline2021PVDAQ}
- & \raggedright PV, daily AC energy
- & \raggedright 102 inverters
- & \raggedright First 365 / next 365 days (99.3)
- & \raggedright As 9069
+ & \raggedright \citealp{Deline2021PVDAQ} \tabularnewline
+\raggedright PVDAQ 7333
+ & \raggedright PV; 102 inverters
+ & \raggedright 2016-10 to 2017-10
+ & \raggedright 2017-10 to 2018-10 (99.3)
+ & \raggedright Injected
  & \raggedright Injected (ours)
- & \raggedright Injected \tabularnewline
-\raggedright CARE to Compare \citep{guck2024care,Guck2024CAREData}
- & \raggedright Wind, turbine SCADA
- & \raggedright 36 turbines (5/9/22)
- & \raggedright Per event dataset
- & \raggedright 95 datasets: 45 anomalous, 50 normal; 60 usable by peer methods
- & \raggedright CARE's event labels
- & \raggedright \hspace{0pt}Bench\-mark protocol \tabularnewline
-\raggedright Case-study PV plant (author's)
- & \raggedright PV, daily module yield
- & \raggedright 152 of 156 modules, 8 strings
- & \raggedright 60 / 154 days, 2021-06-17 to 2022-02-16 (64.1)
- & \raggedright None labelled
+ & \raggedright \citealp{Deline2021PVDAQ} \tabularnewline
+\midrule
+\multicolumn{7}{@{}l}{\emph{Benchmark under its own protocol}} \tabularnewline
+\raggedright CARE to Compare
+ & \raggedright Wind SCADA; 36 turbines (farms of 5, 9 and 22)
+ & \raggedright CARE's training part
+ & \raggedright CARE's event part
+ & \raggedright 95 datasets (45 with an anomaly)
+ & \raggedright CARE's event labels; 60 datasets usable by peer methods
+ & \raggedright \citealp{guck2024care,Guck2024CAREData} \tabularnewline
+\midrule
+\multicolumn{7}{@{}l}{\emph{Case study (unlabelled, descriptive)}} \tabularnewline
+\raggedright PV plant of the first author
+ & \raggedright PV; 152 of 156 modules
+ & \raggedright 2021-06 to 2021-08 (60 days)
+ & \raggedright 2021-08 to 2022-02 (64.1)
  & \raggedright None
- & \raggedright \hspace{0pt}Descrip\-tive \tabularnewline
+ & \raggedright None
+ & \raggedright -- \tabularnewline
 \bottomrule
 \end{tabular}

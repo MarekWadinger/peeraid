@@ -1,0 +1,5 @@
+analysis,scope,n_stops,median_share_days_under_alarm,mean_share,pooled_day_share,n_stops_share_below_half,n_stops_never_alarmed,median_alarm_run_days,n_alarm_run_censored_or_none,median_stop_days
+G1 stops >= 30 days,hot,2,0.6993282710280374,0.6993282710280374,0.5539568345323741,1,0,45.0,0,69.5
+G1 stops >= 30 days,penmanshiel,2,0.3467741935483871,0.3467741935483871,0.4673913043478261,1,1,43.0,1,46.0
+G1 stops >= 30 days,kelmarsh,0,,,,0,0,,0,
+G1 stops >= 30 days,pooled,4,0.5617274645764245,0.5230512322882123,0.5194805194805194,2,1,44.0,1,47.0

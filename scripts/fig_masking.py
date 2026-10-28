@@ -2,12 +2,13 @@
 
 The v6 simple rule (``simple_rule``) keeps one alarm state per unit for outage and persistent loss together. When a
 persistent-loss alarm is already open at the onset of a labelled fault, no new combined alarm can open, so the fault
-gets no ticket. The outage type (``alarm_types.unit_alarm_episodes``, option A: outage on the rolling 90-day baseline,
-persistent on the protected one; d_big 0.5, d_small 0.05, n 7) has its own state and opens at the fault.
+gets no ticket. The outage type (``alarm_types.unit_alarm_episodes``, final method: outage on the rolling 90-day
+baseline, lasting loss on the protected one; d_big 0.5, d_small 0.05, n 7) has its own state and opens at the fault.
 
 The example is picked programmatically in the counting of ``experiments/types_diag.py``: the first labelled fault
-(by onset) of the v6 Hill of Towie fold whose catch window [onset, end + 2 days] holds no new combined opening, while
-a combined alarm opened before the onset is still open at the onset and an outage-type alarm opens inside the window.
+(by onset) of the v6 Hill of Towie fold with no new combined opening between its onset and 2 days after its end, while
+a combined alarm opened before the onset is still open at the onset and an outage-type alarm opens in that span.
+Labelled fault episodes that touch (the next starts within a day of the previous end) are drawn as one stop.
 
 Run from the repository root::
 
@@ -39,11 +40,13 @@ OUT_DIR = ROOT / "paper" / "figures"
 STEM = "masking"
 
 WIDTH_CM = 19.0
-HEIGHT_CM = 6.4
+HEIGHT_CM = 6.8
 CM_PER_INCH = 2.54
 
-# Palette and sizes of scripts/graphical_abstract.py: one accent (ours / real faults), greys for the rest.
+# Palette and sizes of scripts/graphical_abstract.py: orange for our outage alarm only, neutral greys for the labelled
+# fault and dark ink for the earlier single rule.
 ACCENT = "#d95926"
+FAULT_FILL = "#e3e2dd"
 ACCENT_EDGE = "#a8401a"
 GREY = "#c4c3bd"
 GREY_EDGE = "#8f8e88"
@@ -59,6 +62,7 @@ D_SMALL = 0.05
 N_PERSIST = 7
 GROUPS = "string"
 GRACE = pd.Timedelta(days=2)
+"""An alarm opening up to this long after the fault end still counts for the fault."""
 MIN_HISTORY_DAYS = 30
 """A unit is monitored when it has this many valid history days (as in the bench context)."""
 PAD_BEFORE = pd.Timedelta(days=12)
@@ -182,7 +186,7 @@ def main() -> None:
         f"outage-type opening {ex.outage_open.date()}; window {lo.date()}..{hi.date()}"
     )
     fig = plt.figure(figsize=(WIDTH_CM / CM_PER_INCH, HEIGHT_CM / CM_PER_INCH))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.45, 1.0], left=0.115, right=0.985, bottom=0.11, top=0.87, hspace=0.1)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.45, 1.0], left=0.135, right=0.985, bottom=0.10, top=0.88, hspace=0.1)
     ax_d = fig.add_subplot(gs[0])
     ax_t = fig.add_subplot(gs[1], sharex=ax_d)
 
@@ -190,36 +194,35 @@ def main() -> None:
     ax_d.plot(d.index, d.to_numpy(), color=GREY_EDGE, linewidth=0.6, zorder=2)
     ax_d.plot(d.index, d.to_numpy(), linestyle="none", marker="o", markersize=1.6, color=GREY_EDGE, zorder=2)
     ax_d.axhline(0.0, color=GREY_EDGE, linewidth=0.5, zorder=1)
-    ax_d.set_ylim(-1.15, max(0.6, float(np.nanmax(d.to_numpy())) + 0.1))
+    ax_d.set_ylim(-1.15, max(0.6, float(np.nanmax(d.to_numpy())) + 0.1) + 0.25)
     ax_d.set_ylabel("peer deficit $d$", fontsize=FS_MAIN, color=INK)
     ax_d.grid(axis="y", color=GREY, linewidth=0.3, alpha=0.6)
     _style(ax_d)
     ax_d.tick_params(labelbottom=False)
 
-    rows = {"labelled fault": 2.0, "combined alarm": 1.0, "outage alarm": 0.0}
-    f = ex.faults[(ex.faults["end"] >= lo) & (ex.faults["onset"] <= hi)]
+    rows = {"labelled fault": 2.0, "combined alarm\n(earlier single rule)": 1.0, "outage alarm (ours)": 0.0}
+    y_fault, y_comb, y_out = rows.values()
+    f = ex.faults[(ex.faults["end"] >= lo) & (ex.faults["onset"] <= hi)].sort_values("onset")
+    spans: list[list[pd.Timestamp]] = []
     for on, en in f[["onset", "end"]].itertuples(index=False):
+        if spans and on <= spans[-1][1] + pd.Timedelta(days=1):
+            spans[-1][1] = max(spans[-1][1], en)
+        else:
+            spans.append([on, en])
+    for on, en in spans:
         a, z = max(_x(on), _x(lo)), min(_x(en) + 1.0, _x(hi))
         for ax in (ax_d, ax_t):
-            ax.axvspan(a, z, facecolor=ACCENT, alpha=0.16, linewidth=0, zorder=0)
-        ax_t.plot([a, z], [rows["labelled fault"]] * 2, color=ACCENT, linewidth=4.0, solid_capstyle="butt", zorder=3)
-    _bars(ax_t, ex.combined, lo, hi, rows["combined alarm"], GREY_DARK, INK_SOFT)
-    _bars(ax_t, ex.outage, lo, hi, rows["outage alarm"], ACCENT, ACCENT_EDGE)
+            ax.axvspan(a, z, facecolor=FAULT_FILL, linewidth=0, zorder=0)
+        ax_t.plot([a, z], [y_fault] * 2, color=GREY_EDGE, linewidth=4.0, solid_capstyle="butt", zorder=3)
+    _bars(ax_t, ex.combined, lo, hi, y_comb, INK_SOFT, INK)
+    _bars(ax_t, ex.outage, lo, hi, y_out, ACCENT, ACCENT_EDGE)
     onset = _x(ex.onset)
-    catch = _x(ex.end) + GRACE.days + 1.0
     for ax in (ax_d, ax_t):
         ax.axvline(onset, color=INK_SOFT, linewidth=0.6, linestyle=(0, (2, 1.5)), zorder=1)
-    arrow = {
-        "arrowstyle": "|-|",
-        "color": INK_SOFT,
-        "linewidth": 0.6,
-        "mutation_scale": 2.5,
-        "shrinkA": 0,
-        "shrinkB": 0,
-    }
-    ax_t.annotate("", xy=(catch, 2.55), xytext=(onset, 2.55), arrowprops=arrow)
-    ax_t.text(catch + 0.5, 2.55, "catch window", fontsize=FS_SMALL, color=INK_SOFT, va="center")
-    ax_t.set_ylim(-0.5, 2.9)
+    top = max(0.6, float(np.nanmax(d.to_numpy())) + 0.1)
+    ax_d.text(onset - 0.5, top - 0.06, f"fault starts {ex.onset.day} {ex.onset:%b}", fontsize=FS_SMALL, color=INK,
+              ha="right", va="top")  # fmt: skip
+    ax_t.set_ylim(-0.5, 2.6)
     ax_t.set_yticks(list(rows.values()), list(rows.keys()))
     ax_t.tick_params(axis="y", length=0)
     _style(ax_t)
@@ -227,21 +230,25 @@ def main() -> None:
     ax_t.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO))
     ax_t.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     ax_t.set_xlim(_x(lo), _x(hi))
-    ax_d.text(0.005, 0.97, f"{ex.unit.split('.')[-1]}, Hill of Towie, {lo:%b}-{hi:%b %Y}", transform=ax_d.transAxes,
+    ax_d.text(0.005, 0.97, f"Hill of Towie {ex.unit.split('.')[-1]}, {lo:%b}–{hi:%b %Y}: the earlier single rule "
+              "gives this fault no ticket, the outage alarm opens on its first day", transform=ax_d.transAxes,
               fontsize=FS_MAIN, color=INK, ha="left", va="top")  # fmt: skip
+    ax_t.text(_x(lo) + 0.5, y_fault + 0.05, "earlier single rule: one alarm state per unit\nfor outage and "
+              "lasting loss together", fontsize=FS_SMALL, color=INK_SOFT, va="center", ha="left",
+              linespacing=1.0)  # fmt: skip
     note = 0.75
-    ax_t.text(onset + note, rows["combined alarm"] + 0.36, "already open: no new alarm", fontsize=FS_SMALL,
+    ax_t.text(onset + note, y_comb + 0.36, "already open: no new alarm", fontsize=FS_SMALL,
               color=INK_SOFT, va="center")  # fmt: skip
-    ax_t.text(onset + note, rows["outage alarm"] + 0.36, "new alarm at the fault", fontsize=FS_SMALL,
+    ax_t.text(onset + note, y_out + 0.36, "new alarm at the fault", fontsize=FS_SMALL,
               color=INK_SOFT, va="center")  # fmt: skip
 
     handles = [
         Line2D([], [], color=GREY_EDGE, linewidth=0.6, marker="o", markersize=1.6, label="peer deficit $d$"),
-        Patch(facecolor=ACCENT, alpha=0.16, linewidth=0, label="labelled fault"),
-        Line2D([], [], color=GREY_DARK, linewidth=4.0, label="combined alarm open"),
+        Patch(facecolor=FAULT_FILL, linewidth=0, label="labelled fault"),
+        Line2D([], [], color=INK_SOFT, linewidth=4.0, label="combined alarm open"),
         Line2D([], [], color=ACCENT, linewidth=4.0, label="outage alarm open"),
-        Line2D([], [], linestyle="none", marker="v", markersize=4.2, color=GREY, markeredgecolor=GREY_EDGE,
-               label="new alarm (ticket)"),
+        Line2D([], [], linestyle="none", marker="v", markersize=4.2, color=INK_SOFT, markeredgecolor=INK,
+               markeredgewidth=0.6, label="new alarm (ticket)"),
     ]  # fmt: skip
     fig.legend(handles=handles, loc="upper center", ncol=5, frameon=False, fontsize=FS_SMALL,
                bbox_to_anchor=(0.57, 1.0), handlelength=2.0, columnspacing=1.8, labelcolor=INK)  # fmt: skip
