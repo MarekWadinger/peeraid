@@ -1,12 +1,11 @@
 """Operating curve of the outage alarm on three wind farms (single column, 9 cm).
 
-Recall of labelled fault episodes against exempt false alarms per turbine-year (log x) while the outage cut is swept
-(``results/journal_extras/operating_curve.csv``, plus ``results/review/operating_curve_extended.csv`` when that later
-run exists; pooled curve bold, per-farm curves thin and labelled directly). Competitors at their published settings
-(pooled) are grey points, read from ``results/split_baselines/wind.csv`` (variant D_split, mode published) and
+Recall of labelled fault episodes against exempt false alarms per turbine-year (log x) while the one-day outage cut
+is swept over 60 cuts (``results/trigger_budget/curves.csv``, the same grid as ``fig_trigger_budget.py``; pooled
+curve bold, per-farm curves thin and labelled directly). Competitors at their published settings (pooled) are grey
+points, read from ``results/split_baselines/wind.csv`` (variant D_split, mode published) and
 ``results/eswa2024_reference/wind_published.csv`` (method ``safeband``). Dashed verticals mark the reference rates
-0.5, 3.3 and 8 per turbine-year. Our published point (outage cut 0.5) is ringed; the lowest swept point of the pooled
-curve is marked, and the Peer rule (Leloux) is flagged when its rate lies below it.
+0.5, 3.3 and 8 per turbine-year. Our published point (outage cut 0.5) is ringed.
 
 Run from the repository root::
 
@@ -25,9 +24,9 @@ import pandas as pd
 from matplotlib.axes import Axes
 
 ROOT = Path(__file__).resolve().parents[1]
-CURVE = ROOT / "results" / "journal_extras" / "operating_curve.csv"
-CURVE_EXTENDED = ROOT / "results" / "review" / "operating_curve_extended.csv"
+CURVE = ROOT / "results" / "trigger_budget" / "curves.csv"  # same grid as fig_trigger_budget.py
 SPLIT = ROOT / "results" / "split_baselines" / "wind.csv"
+ONDELAY = ROOT / "results" / "review" / "B_on_delay.csv"
 ESWA = ROOT / "results" / "eswa2024_reference" / "wind_published.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
@@ -45,7 +44,7 @@ INK_SOFT = "#52514e"
 
 FS = 7.0
 FS_SMALL = 6.3
-XMIN, XMAX = 0.02, 35.0
+XMIN, XMAX = 0.005, 60.0
 # Reference rates per turbine-year; the label row above the axes (axes fraction) where each one is written.
 REFERENCE_LEVELS: tuple[tuple[float, str, float], ...] = (
     (0.5, "0.5 component-failure stops", 1.035),
@@ -56,7 +55,8 @@ FLEETS = ("hot", "penmanshiel", "kelmarsh")
 FLEET_NAMES = {"hot": "Hill of Towie", "penmanshiel": "Penmanshiel", "kelmarsh": "Kelmarsh"}
 COMPETITORS = {
     "rule_xy": "Duration rule",
-    "peers_leloux": "Peer rule (Leloux)",
+    "peers_leloux": "Peer rule (Leloux), 3 d",
+    "leloux_pub": "Peer rule (Leloux), 1 d",
     "v2021": "2021 method",
     "safeband": "ESWA 2024",
 }
@@ -64,18 +64,19 @@ COMPETITORS = {
 LABEL_OFFSET = {
     "rule_xy": (-5, 0, "right"),
     "peers_leloux": (0, 6, "left"),
+    "leloux_pub": (-6, -14, "right"),
     "v2021": (5, 0, "left"),
     "safeband": (0, 6, "center"),
 }
 
 
 def load_curve() -> pd.DataFrame:
-    """The swept curve; a later extended sweep, if stored, is merged in (it wins on duplicate cuts)."""
-    curve = pd.read_csv(CURVE)
-    if CURVE_EXTENDED.exists():
-        extra = pd.read_csv(CURVE_EXTENDED)
-        curve = pd.concat([curve, extra], ignore_index=True).drop_duplicates(["scope", "d_big"], keep="last")
-    return curve
+    """The one-day outage alarm's swept curve (60 cuts over [0.06, 3]); the cut 0.5 is the published point."""
+    c = pd.read_csv(CURVE)
+    c = c[(c["kind"] == "curve") & (c["method"] == "ours_1d")]
+    c = c.rename(columns={"false_per_turbine_year": "fa_per_unit_year"})
+    c["published"] = c["d_big"] == 0.5
+    return c
 
 
 def load_competitors() -> pd.DataFrame:
@@ -84,8 +85,11 @@ def load_competitors() -> pd.DataFrame:
     a = a[(a["variant"] == "D_split") & (a["mode"] == "published") & (a["scope"] == "pooled")]
     b = pd.read_csv(ESWA)
     b = b[(b["scope"] == "pooled") & (b["method"] == "safeband")]
+    c = pd.read_csv(ONDELAY)  # published per-test peer rule: recall at its own count (review analysis B1)
+    c = c[(c["pair"] == "B1 ours_1d vs Leloux n=1 (leloux_pub)") & (c["scope"] == "pooled") & (c["bin"] == "all")]
+    c = pd.DataFrame({"method": "leloux_pub", "recall": c["recall_b"], "fa_per_unit_year": c["false_per_unit_year_a"]})
     keep = ["method", "recall", "fa_per_unit_year"]
-    out = pd.concat([a[keep], b[keep]], ignore_index=True)
+    out = pd.concat([a[keep], b[keep], c], ignore_index=True)
     return out[out["method"].isin(COMPETITORS)]
 
 
@@ -127,7 +131,7 @@ def draw(ax: Axes, curve: pd.DataFrame, comp: pd.DataFrame) -> None:
     pub = curve[(curve["scope"] == "pooled") & curve["published"]]
     pooled = pd.concat([g, pub]).sort_values("fa_per_unit_year")
     ax.plot(pooled["fa_per_unit_year"], pooled["recall"], color=ACCENT, lw=1.8, zorder=3)
-    mid = pooled.iloc[(pooled["recall"] - 0.68).abs().argmin()]
+    mid = pooled.iloc[(pooled["recall"] - 0.5).abs().argmin()]
     ax.annotate("Ours, pooled", (mid["fa_per_unit_year"], mid["recall"]), xytext=(-5, 1), textcoords="offset points",
                 fontsize=FS, color=ACCENT_EDGE, ha="right", va="center", fontweight="bold")  # fmt: skip
 
@@ -136,22 +140,11 @@ def draw(ax: Axes, curve: pd.DataFrame, comp: pd.DataFrame) -> None:
     ax.annotate("outage cut 0.5", (p["fa_per_unit_year"], p["recall"]), xytext=(5, -14), textcoords="offset points",
                 fontsize=FS_SMALL, color=ACCENT_EDGE, ha="left")  # fmt: skip
 
-    low = g.iloc[0]
-    ax.scatter([low["fa_per_unit_year"]], [low["recall"]], s=16, color=ACCENT, edgecolor=ACCENT_EDGE, lw=0.6, zorder=5)
-    ax.annotate(
-        f"lowest swept point\noutage cut {low['d_big']:g}",
-        (low["fa_per_unit_year"], low["recall"]), xytext=(XMIN * 1.1, 0.1), textcoords="data", fontsize=FS_SMALL,
-        color=ACCENT_EDGE, ha="left", va="bottom", linespacing=1.1,
-        arrowprops={"arrowstyle": "-", "color": ACCENT_EDGE, "lw": 0.5, "shrinkA": 1, "shrinkB": 3},
-    )  # fmt: skip
-
     for r in comp.to_dict("records"):
         x = max(r["fa_per_unit_year"], XMIN * 1.2)
         ax.scatter([x], [r["recall"]], s=22, color=GREY, edgecolor=GREY_DARK, lw=0.5, zorder=4)
         dx, dy, ha = LABEL_OFFSET[r["method"]]
         text = COMPETITORS[r["method"]]
-        if r["method"] == "peers_leloux" and r["fa_per_unit_year"] < low["fa_per_unit_year"]:
-            text += f"\n{r['fa_per_unit_year']:.2f}: below our lowest\nswept point"
         ax.annotate(text, (x, r["recall"]), xytext=(dx, dy), textcoords="offset points", fontsize=FS_SMALL,
                     color=INK_SOFT, ha=ha, va="bottom" if dy else "center", linespacing=1.1)  # fmt: skip
 

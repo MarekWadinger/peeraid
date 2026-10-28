@@ -1,12 +1,14 @@
-"""PV recall chart: ours vs each competitor at the competitor's alarm count, per alarm type, plus slow ramps.
+"""PV recall chart: ours vs each competitor at the competitor's alarm count, per fault kind, plus slow ramps.
 
-Data: ``results/split_baselines/pv.csv``, variant ``D_split``.
+Data: recall from ``results/review/F_pv_credit.csv`` under the wind credit rule (a new opening inside the fault window
+is required; the paper's PV table uses the same rows); the matched false-alarm rate from
+``results/split_baselines/pv.csv`` (variant ``D_split``, mode ``matched``, the competitor's row), which is the same
+count on the same fault-free fleets.
 
-* Panel (a), mode ``matched``: for each alarm type (``outage``; ``persistent`` = lasting step) and competitor (``vs``
-  in rule_xy, peers_leloux, ali_peer_index, v2021) the row ``method == "ours"`` is our recall at the competitor's
-  false-alarm rate and the row ``method == vs`` is the competitor's. Each marker sits on its own +-1 ``recall_sd``
-  whisker (clipped to [0, 1]); ours just below the row line, the competitor just above. A comparison run on fewer
-  fleets than the others (read from ``fleets_used``) is starred and explained in a footnote.
+* Panel (a): for each fault kind (outage: our outage alarm; lasting step and slow ramp: our lasting-loss alarm) and
+  competitor, our recall at the competitor's false-alarm rate and the competitor's. Each marker sits on its own
+  +-1 SD whisker over the fleet-seed runs (clipped to [0, 1]); ours just below the row line, the competitor just
+  above. A comparison run on fewer fleets than the others (read from ``fleets_used``) is starred and footnoted.
 * Panel (b), mode ``published``, type ``slow``: our slow-loss report on slow ramps (ours only; the competitors are
   not matched on this type). Recall +-1 SD, its false alarms per unit-year and its median delay.
 
@@ -31,11 +33,13 @@ from matplotlib.transforms import blended_transform_factory
 
 ROOT = Path(__file__).resolve().parents[1]
 PV_CSV = ROOT / "results" / "split_baselines" / "pv.csv"
+CREDIT_CSV = ROOT / "results" / "review" / "F_pv_credit.csv"
+STRICT = "new opening required (wind rule)"
 OUT_DIR = ROOT / "paper" / "figures"
 
 MM_PER_INCH = 25.4
 WIDTH_MM = 90.0
-HEIGHT_MM = 84.0
+HEIGHT_MM = 110.0
 
 # Palette and type sizes shared with scripts/graphical_abstract.py.
 ACCENT = "#d95926"
@@ -49,7 +53,12 @@ FS_MAIN = 7.5
 FS_SMALL = 7.0
 FS_TINY = 6.3
 
-TYPES: tuple[tuple[str, str], ...] = (("outage", "Outage"), ("persistent", "Lasting step"))
+# fault kind in F_pv_credit.csv, panel title, our alarm type whose matched rate applies (pv.csv ``type``)
+TYPES: tuple[tuple[str, str, str], ...] = (
+    ("outage", "Outage (outage alarm)", "outage"),
+    ("step", "Lasting step (lasting-loss alarm)", "persistent"),
+    ("ramp", "Slow ramp (lasting-loss alarm)", "persistent"),
+)
 COMPETITORS: tuple[tuple[str, str], ...] = (
     ("rule_xy", "Duration rule"),
     ("peers_leloux", "Peer rule (Leloux)"),
@@ -88,31 +97,34 @@ class Ramp:
 
 def read_pairs() -> tuple[list[Pair], list[str]]:
     """Read every ours/competitor pair, in plotting order, and the footnotes for reduced-fleet comparisons."""
-    df = pd.read_csv(PV_CSV)
-    df = df[(df["variant"] == "D_split") & (df["mode"] == "matched")]
-    all_fleets = max((str(f) for f in df["fleets_used"]), key=lambda f: len(f.split(",")))
+    rates = pd.read_csv(PV_CSV)
+    rates = rates[(rates["variant"] == "D_split") & (rates["mode"] == "matched") & (rates["method"] == rates["vs"])]
+    df = pd.read_csv(CREDIT_CSV, dtype={"fleets_used": str})
+    df = df[df["credit_rule"] == STRICT]
+    all_fleets = max(df["fleets_used"], key=lambda f: len(f.split(",")))
     pairs: list[Pair] = []
     notes: list[str] = []
-    for alarm_type, _ in TYPES:
+    for kind, _, rate_type in TYPES:
         for comp, name in COMPETITORS:
-            sel = df[(df["type"] == alarm_type) & (df["vs"] == comp)].set_index("method")
-            ours, them = sel.loc["ours"], sel.loc[comp]
-            fleets = str(ours["fleets_used"])
+            r = df[(df["kind"] == kind) & (df["vs"] == comp)].iloc[0]
+            fa = rates[(rates["type"] == rate_type) & (rates["vs"] == comp)].iloc[0]["fa_per_unit_year"]
             label = name
-            if fleets != all_fleets:
+            if r["fleets_used"] != all_fleets:
                 label = f"{name} *"
-                missing = sorted(set(all_fleets.split(",")) - set(fleets.split(",")))
-                notes.append(f"* {SHORT.get(comp, name)}: fleet {fleets} only (no match on {', '.join(missing)})")
+                missing = sorted(set(all_fleets.split(",")) - set(r["fleets_used"].split(",")))
+                note = f"* {SHORT.get(comp, name)}: fleet {r['fleets_used']} only (no match on {', '.join(missing)})"
+                if note not in notes:
+                    notes.append(note)
             pairs.append(
                 Pair(
-                    alarm_type,
+                    kind,
                     comp,
                     label,
-                    float(ours["recall"]),
-                    float(ours["recall_sd"]),
-                    float(them["recall"]),
-                    float(them["recall_sd"]),
-                    float(them["fa_per_unit_year"]),
+                    float(r["recall_ours_matched"]),
+                    float(r["sd_ours_matched"]),
+                    float(r["recall_competitor"]),
+                    float(r["sd_competitor"]),
+                    float(fa),
                 )
             )
     return pairs, notes
@@ -163,7 +175,7 @@ def draw_pairs(ax: Axes, pairs: list[Pair]) -> None:
     y = 0.0
     yticks: list[float] = []
     ylabels: list[str] = []
-    for alarm_type, title in TYPES:
+    for alarm_type, title, _ in TYPES:
         ax.text(0.015, y, title, transform=header_trans, ha="left", va="center", fontsize=FS_MAIN, fontweight="bold")
         y -= 1.0
         for p in (q for q in pairs if q.alarm_type == alarm_type):
@@ -205,14 +217,14 @@ def draw_ramp(ax: Axes, ramp: Ramp) -> None:
             ha="right", va="center", fontsize=FS_TINY, color=INK_SOFT)  # fmt: skip
     ax.text(ROW_TEXT_X, y, f"{ramp.fa_per_unit_year:.2f}", transform=right_trans, ha="left", va="center",
             fontsize=FS_SMALL, color=INK)  # fmt: skip
-    ax.text(ROW_TEXT_X, -0.1, "Published false\nalarms per\nunit-year", transform=right_trans, ha="left",
+    ax.text(ROW_TEXT_X, -0.1, "Report lines\nper unit-year", transform=right_trans, ha="left",
             va="center", fontsize=FS_TINY, color=INK_SOFT, linespacing=1.0)  # fmt: skip
     ax.set_yticks([y], [f"Slow-loss report\n({ramp.n_faults} ramps)"])
     for tick in ax.get_yticklabels():
         tick.set_linespacing(1.0)
     ax.set_ylim(y - 0.6, 0.55)
     _style(ax)
-    ax.set_xlabel("Recall (±1 SD); comparisons at the competitor's false-alarm rate", fontsize=FS_MAIN, color=INK)
+    ax.set_xlabel("Recall (±1 SD), new opening required", fontsize=FS_MAIN, color=INK)
 
 
 def main() -> None:
@@ -228,7 +240,7 @@ def main() -> None:
     pairs, notes = read_pairs()
     ramp = read_ramp()
     fig = plt.figure(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
-    grid = fig.add_gridspec(2, 1, height_ratios=(10.6, 2.15), hspace=0.08)
+    grid = fig.add_gridspec(2, 1, height_ratios=(15.9, 2.15), hspace=0.08)
     ax = fig.add_subplot(grid[0])
     ax_ramp = fig.add_subplot(grid[1], sharex=ax)
     draw_pairs(ax, pairs)

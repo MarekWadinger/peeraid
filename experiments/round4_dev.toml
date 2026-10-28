@@ -1,0 +1,3 @@
+# round-4 reviewer analyses L3, L4, L7, L8, L9 on the three wind farms (research/results/review_round4.md); post hoc.
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
