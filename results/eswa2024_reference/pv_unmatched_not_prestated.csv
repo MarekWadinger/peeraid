@@ -1,0 +1,9 @@
+fleet,vs,type,row_openings,ours_openings_at_bracket_end,ours_knob,recall_ours,recall_row
+9069,safeband,outage,1681,629,0.06,0.94375,0.6
+9069,safeband_deficit,outage,1679,629,0.06,0.94375,0.6
+9069,safeband,persistent,1681,1179,0.0020000000000000005,1.0,1.0
+9069,safeband_deficit,persistent,1679,1179,0.0020000000000000005,1.0,1.0
+7333,safeband,outage,3174,627,0.06,0.925,0.9
+7333,safeband_deficit,outage,2473,627,0.06,0.925,0.9
+7333,safeband,persistent,3174,412,0.0020216849227776335,1.0,1.0
+7333,safeband_deficit,persistent,2473,412,0.0020216849227776335,1.0,1.0

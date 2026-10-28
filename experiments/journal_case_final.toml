@@ -1,0 +1,6 @@
+# Journal extras part 2 (journal_extras_prestatement.md): SolarEdge case study with the frozen option A alarm types.
+seeds = [0]
+history_days = 60
+story_module = "1.6.7"
+hot_strings = ["1.3", "1.5"]
+cluster_min = 3

@@ -1,0 +1,7 @@
+fleet,mode,d_big,target_false_exempt,realised_false_exempt,ok
+hot,matched:safeband,0.234570828483216,3146.0,3146.0,True
+hot,matched:safeband_deficit,1.4812574781331553,5.0,27.0,False
+penmanshiel,matched:safeband,0.17095547875608474,1416.0,1416.0,True
+penmanshiel,matched:safeband_deficit,0.6707451058882659,22.0,22.0,True
+kelmarsh,matched:safeband,0.21373365575046227,755.0,755.0,True
+kelmarsh,matched:safeband_deficit,0.7968424499521544,0.0,0.0,True

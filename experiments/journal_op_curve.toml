@@ -1,0 +1,3 @@
+# Journal extras part 1 (journal_extras_prestatement.md): operating curve of the outage alarm on three wind fleets.
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
