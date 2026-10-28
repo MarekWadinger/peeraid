@@ -63,7 +63,7 @@ SCOPE_NAME = {
 }
 COMPETITORS: tuple[tuple[str, str], ...] = (
     ("rule_xy", "vs Duration rule"),
-    ("peers_leloux", "vs Peer rule (Leloux)"),
+    ("peers_leloux", "vs Peer rule (Leloux), 3 d"),
     ("v2021", "vs 2021 method"),
     ("safeband", "vs ESWA 2024"),
 )

@@ -61,7 +61,7 @@ TYPES: tuple[tuple[str, str, str], ...] = (
 )
 COMPETITORS: tuple[tuple[str, str], ...] = (
     ("rule_xy", "Duration rule"),
-    ("peers_leloux", "Peer rule (Leloux)"),
+    ("peers_leloux", "Peer rule (Leloux), 3 d"),
     ("ali_peer_index", "Ali peer index"),
     ("v2021", "2021 method"),
 )
