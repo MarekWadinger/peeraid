@@ -1,0 +1,18 @@
+{
+  "experiment": "eswa2024_reference_wind",
+  "run_id": "20261026T075712Z-0894c2c",
+  "git_commit": "0894c2c5cd714349f33e00a380e8f87582e731da",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-26T07:57:12.162537Z",
+  "finished": "2026-10-26T08:01:21.379929Z"
+}

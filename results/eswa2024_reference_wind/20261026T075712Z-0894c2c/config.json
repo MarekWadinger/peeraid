@@ -1,0 +1,17 @@
+{
+  "seeds": [
+    0
+  ],
+  "baseline": "optA",
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "competitors": [
+    "safeband",
+    "safeband_deficit"
+  ],
+  "clip_quantile": null,
+  "off_delay": 1
+}

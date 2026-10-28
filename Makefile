@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install lint format typecheck test test-cov security validate \
+.PHONY: help paper journal install lint format typecheck test test-cov security validate \
         bump pre-commit build clean worktree experiment
 
 # Main checkout, also when make runs inside a linked worktree
@@ -74,6 +74,15 @@ experiment: ## Run experiments/<EXP>.py with <EXP>.toml into results/<EXP>/<run>
 	uv run python -m anomalydetection.experiment experiments/$(EXP).toml
 
 # ─── Release ──────────────────────────────────────────────
+
+paper: ## Build the SAFEPROCESS paper into paper/main.pdf (tables from result CSVs first)
+	uv run python paper/tables.py
+	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/main.tex
+
+journal: ## Build the journal extension into paper/journal/main.pdf
+	uv run python paper/tables.py
+	uv run python scripts/graphical_abstract.py
+	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
 
 build: ## Build the package
 	uv build

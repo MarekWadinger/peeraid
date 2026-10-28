@@ -139,6 +139,12 @@ repos:
         language: system
         files: ^research/.*\.(bib|md)$
         pass_filenames: false
+      - id: research-links # after research-bib: key links follow the regenerated references.bib
+        name: research note links (files, bib keys)
+        entry: uv run python scripts/link_research_notes.py
+        language: system
+        files: ^research/.*\.(bib|md)$
+        pass_filenames: false
   # ---------------------------------------------------------------------------
   # Commit message
   # ---------------------------------------------------------------------------

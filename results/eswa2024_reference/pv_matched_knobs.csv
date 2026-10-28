@@ -1,0 +1,9 @@
+fleet,competitor,type,knob,target,n_open,reached
+9069,safeband,outage,0.06,1681,629,False
+9069,safeband_deficit,outage,0.06,1679,629,False
+9069,safeband,persistent,0.0020000000000000005,1681,1179,False
+9069,safeband_deficit,persistent,0.0020000000000000005,1679,1179,False
+7333,safeband,outage,0.06,3174,627,False
+7333,safeband_deficit,outage,0.06,2473,627,False
+7333,safeband,persistent,0.0020216849227776335,3174,412,False
+7333,safeband_deficit,persistent,0.0020216849227776335,2473,412,False
