@@ -1,4 +1,3 @@
-# type: ignore
 """SolarEdge case study with the frozen option A alarm types (``journal_extras_prestatement.md``, part 2).
 
 Harness of ``v6_case`` (``case_core.real_fold``: 60 history rows, the rest monitored, causal; the same competitors at

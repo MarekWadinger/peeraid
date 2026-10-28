@@ -82,6 +82,16 @@ paper: ## Build the SAFEPROCESS paper into paper/main.pdf (tables from result CS
 journal: ## Build the journal extension into paper/journal/main.pdf
 	uv run python paper/tables.py
 	uv run python scripts/graphical_abstract.py
+	uv run python scripts/fig_workload_ladder.py
+	uv run python scripts/fig_forest.py
+	uv run python scripts/fig_pv_types.py
+	uv run python scripts/fig_rate_conversion.py
+	uv run python scripts/fig_baselines_t13.py
+	uv run python scripts/fig_masking.py
+	uv run python scripts/fig_method_diagram.py
+	uv run python scripts/fig_protocol_diagram.py
+	uv run python scripts/fig_operating_curve.py
+	uv run python scripts/fig_case_timeline.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
 
 build: ## Build the package

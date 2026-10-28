@@ -1,0 +1,3 @@
+# review analyses B, C, D, E (dev), G, H, I on the three wind fleets (review_analyses_prestatement.md)
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
