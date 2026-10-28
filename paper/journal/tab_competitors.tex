@@ -1,0 +1,45 @@
+% Methods compared. Sources: research/baselines.md 1.1, research/results/FINAL_EXPERIMENT.md e, results/safeprocess/competitors.json,
+% research/results/eswa2024_reference.md, research/results/v6.md (setup). Data: wind = Hill of Towie, Penmanshiel, Kelmarsh;
+% PV = PVDAQ 9069 and 7333 with injected faults; withheld = Hill of Towie 2025.
+\begin{tabular}{@{}p{2.3cm}p{1.9cm}p{3.05cm}p{2.0cm}p{3.6cm}@{}}
+\toprule
+\raggedright Method & \raggedright Reference used & \raggedright Published setting; design false-alarm rate & \raggedright Data used here & \raggedright Implementation; main deviation \tabularnewline
+\midrule
+\raggedright Leloux-type \citep{Leloux2014PerformanceToPeers}
+ & \raggedright Peers
+ & \raggedright Below median $-3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
+ & \raggedright Wind, PV, CARE, case, withheld
+ & \raggedright Our port; group median, not weighted systems within 10\,km; centre and $\sigma$ from the history; 3-day on-delay (our reading) \tabularnewline
+\raggedright Severiano-style \citep{Severiano2026RuleBasedPV}
+ & \raggedright Physical expectation (peers here)
+ & \raggedright Ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate
+ & \raggedright Wind, PV, CARE, case, withheld
+ & \raggedright Our port; peer median replaces the physical expectation, low-energy gate replaces the cloudy-day filter \tabularnewline
+\raggedright Ali peer index (authors' code, c3c128a)
+ & \raggedright Peers (leave-one-out median)
+ & \raggedright 99th-percentile threshold, 1\,\% day budget
+ & \raggedright PV, case
+ & \raggedright Authors' code on daily data; no clear-sky normalisation, history-only threshold; paper not verifiable \tabularnewline
+\raggedright CARE autoencoder \citep{guck2024care}
+ & \raggedright Per-turbine model (full SCADA)
+ & \raggedright CARE's own thresholds; CARE score 0.66; no design rate
+ & \raggedright CARE
+ & \raggedright Benchmark's code (43ee4a2), 5 seeds; our run 0.607, the published 0.66 not reproduced \tabularnewline
+\raggedright 2021 method (reference)
+ & \raggedright Per-unit model (local KNN)
+ & \raggedright Pooled KNN, $c_0 = 0.0046$, $k = 3$; alarm share per unit = estimated contamination $\hat c_i$
+ & \raggedright Wind, PV, CARE, case, withheld
+ & \raggedright Our code (tag \texttt{method-2021}) fitted on the history, run forward (2021: random day split); missing days 0, no alarm (ours) \tabularnewline
+\raggedright ESWA 2024 (reference) \citep{wadinger2024adaptable}
+ & \raggedright Own history (no peers)
+ & \raggedright Adaptive Gaussian limits, $q = 0.99735$ ($3\sigma$), protected update
+ & \raggedright Wind, PV (post hoc)
+ & \raggedright Our port of the library, checked against it; unit's own daily energy; 30-day window (ours) \tabularnewline
+\raggedright Ours (option A)
+ & \raggedright Peers minus own baseline
+ & \raggedright Outage $-0.5$, lasting loss $-0.05$ over 7 days, $W = 90$ (ours); no design rate
+ & \raggedright Wind, PV, withheld\textsuperscript{a}
+ & \raggedright Ours \tabularnewline
+\bottomrule
+\multicolumn{5}{@{}p{12.85cm}@{}}{\textsuperscript{a}\,CARE and the case study were run with the earlier combined rule, not option A.}
+\end{tabular}
