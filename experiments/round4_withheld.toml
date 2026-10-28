@@ -1,0 +1,4 @@
+# round-4 L1: post hoc one-day vs three-day trigger on the already scored withheld year (research/results/review_round4.md).
+seeds = [0]
+history_year = 2024
+scored_year = 2025

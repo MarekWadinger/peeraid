@@ -1,0 +1,5 @@
+# round-4 L2: causes of the final method's (option A) false outage openings (research/results/review_round4.md); post hoc.
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+low_wind_shares = [0.05, 0.10, 0.15]
+wind_ratio_cut = 0.85

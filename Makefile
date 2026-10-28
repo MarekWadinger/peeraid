@@ -92,6 +92,7 @@ journal: ## Build the journal extension into paper/journal/main.pdf
 	uv run python scripts/fig_protocol_diagram.py
 	uv run python scripts/fig_operating_curve.py
 	uv run python scripts/fig_case_timeline.py
+	uv run python scripts/fig_trigger_budget.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
 
 build: ## Build the package

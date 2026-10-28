@@ -8,14 +8,14 @@ from pathlib import Path
 
 OUT = Path(__file__).parent / "tables"
 NAME = {
-    "simple": "Simple rule (ours)",
-    "simple (this run)": "Simple rule (ours)",
+    "simple": "Ours, combined rule",
+    "simple (this run)": "Ours, combined rule",
     "ours": "Ours",
     "ours_outage_type": "Outage alarm (ours)",
-    "rule_xy": "Severiano-style",
-    "rule_xy (stored)": "Severiano-style",
-    "peers_leloux": "Leloux-type",
-    "leloux_pub (stored)": "Leloux-type",
+    "rule_xy": "Duration rule",
+    "rule_xy (stored)": "Duration rule",
+    "peers_leloux": "Peer rule (Leloux)",
+    "leloux_pub (stored)": "Peer rule (Leloux)",
     "ali_peer_index": "Ali peer index",
     "v2021": "2021 method",
     "v2021 (this run)": "2021 method",
@@ -42,8 +42,15 @@ def n(v, d=2):
     return "--" if v in ("", None) else f"{float(v):.{d}f}"
 
 
+def sg(v):
+    """Signed, two decimals; three where a non-zero value would print as +-0.00."""
+    v = float(v)
+    s = f"{v:+.2f}"
+    return "0.00" if v == 0 else (f"{v:+.3f}" if s in ("+0.00", "-0.00") else s)
+
+
 def ci(diff, lo, hi):
-    return f"{float(diff):+.2f} [{float(lo):+.2f}, {float(hi):+.2f}]" if lo not in ("", None) else f"{float(diff):+.2f}"
+    return f"{sg(diff)} [{sg(lo)}, {sg(hi)}]" if lo not in ("", None) else sg(diff)
 
 
 def esc(s):
@@ -99,39 +106,49 @@ def main():
 
     ow = rows("results/split_baselines/wind.csv", **OPTION_A)
     ours = {(r["scope"], r["vs"]): r for r in ow if r["method"] == "ours_outage_type"}
+    vs_label = {"peers_leloux": "Peer rule (Leloux), 3 d, our reading", "rule_xy": "Duration rule, 3 d"}
+    body = [
+        [
+            "Peer rule (Leloux), 1 d, published",
+            NAME[r["scope"]],
+            n(r["false_per_unit_year_a"]),
+            n(r["recall_a"]),
+            n(r["recall_b"]),
+            ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
+        ]
+        for r in rows("results/review/B_on_delay.csv", pair="B1 ours_1d vs Leloux n=1 (leloux_pub)", bin="all")
+    ]
+    body += [
+        [
+            vs_label.get(r["vs"], NAME[r["vs"]]),
+            NAME[r["scope"]],
+            n(r["fa_per_unit_year"]),
+            n(ours[r["scope"], r["vs"]]["recall"]),
+            n(r["recall"]),
+            ci(r["diff_recall_ours_minus_comp"], r["ci_lo"], r["ci_hi"]),
+        ]
+        for r in ow
+        if r["method"] != "ours_outage_type" and (r["scope"], r["vs"]) in ours
+    ]
     write(
         "wind_matched_outage",
-        ["Competitor", "Fleet", fa, "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
-        [
-            [
-                NAME[r["vs"]],
-                NAME[r["scope"]],
-                n(r["fa_per_unit_year"]),
-                n(ours[r["scope"], r["vs"]]["recall"]),
-                n(r["recall"]),
-                ci(r["diff_recall_ours_minus_comp"], r["ci_lo"], r["ci_hi"]),
-            ]
-            for r in ow
-            if r["method"] != "ours_outage_type" and (r["scope"], r["vs"]) in ours
-        ],
+        ["Competitor (trigger)", "Fleet", fa, "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
+        body,
     )
 
-    pt = rows("results/split_baselines/pv.csv", **OPTION_A)
-    ours = {(r["type"], r["vs"]): r for r in pt if r["method"] == "ours"}
+    # PV at matched counts, wind credit rule (a new opening is required): review analyses F
     write(
         "pv_types_matched",
-        ["Alarm", "Competitor", fa, "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
+        ["Fault", "Competitor", "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
         [
             [
-                r["type"],
+                r["kind"],
                 NAME[r["vs"]],
-                n(r["fa_per_unit_year"]),
-                n(ours[r["type"], r["vs"]]["recall"]),
-                n(r["recall"]),
-                ci(*(ours[r["type"], r["vs"]][k] for k in ("recall_diff", "recall_diff_lo", "recall_diff_hi"))),
+                n(r["recall_ours_matched"]),
+                n(r["recall_competitor"]),
+                ci(r["diff"], r["diff_lo"], r["diff_hi"]),
             ]
-            for r in pt
-            if r["method"] != "ours"
+            for r in rows("results/review/F_pv_credit.csv", credit_rule="new opening required (wind rule)")
         ],
     )
 
@@ -151,29 +168,38 @@ def main():
     )
 
     keep = [
+        "optA_union (this run)",
+        "optA_outage (this run)",
         "simple (this run)",
         "v2021 (this run)",
         "leloux_pub (stored)",
         "rule_xy (stored)",
         "AE NBM, EnergyFaultDetector 43ee4a2 (stored, 5 seeds)",
     ]
-    care = {r["method"]: r for r in rows("results/v6/care.csv") if r["subset"] == "all95"}
-    write(
-        "care",
-        ["Method", "", "CARE score", "95\\% CI", "Anomalies found", "Normal alarmed"],
-        [
-            [
-                NAME[m],
-                "",
-                n(care[m]["score"], 3),
-                f"{n(care[m]['lo'], 3)}--{n(care[m]['hi'], 3)}",
-                n(care[m]["detected_anomaly"], 1),
-                n(care[m]["alarmed_normal"], 1),
-            ]
-            for m in keep
-        ],
+    care = {r["method"]: r for r in rows("results/review/J_care.csv") if r["subset"] == "all95"}
+    care_name = dict(
+        NAME,
+        **{
+            "optA_union (this run)": "Ours, final (outage or lasting loss)",
+            "optA_outage (this run)": "Ours, final, outage alarm only",
+        },
     )
+    body = [
+        [
+            care_name[m],
+            "",
+            n(care[m]["score"], 3),
+            f"{n(care[m]['lo'], 3)}--{n(care[m]['hi'], 3)}",
+            f"{float(care[m]['detected_anomaly']):g}",
+            f"{float(care[m]['alarmed_normal']):g}",
+        ]
+        for m in keep
+    ]
+    # random baseline, EFD harness, 5 seeds: research/results/care_native.md (table of section 'native protocol')
+    body.append(["Random (5 seeds)", "", "0.513", "0.494--0.532", "11.4", "10"])
+    write("care", ["Method", "", "CARE score", "95\\% CI", "Anomalies found", "Normal alarmed"], body)
 
+    case_name = dict(NAME, ours="Ours, final", ours_unfolded="Ours, final, no folding")
     write(
         "case",
         [
@@ -186,14 +212,15 @@ def main():
         ],
         [
             [
-                NAME[r["method"]],
+                case_name[r["method"]],
                 "",
-                f"{r['n_open']} ({n(r['per_unit_year'])})",
+                f"{r['openings']} ({n(r['openings_per_unit_year'])})",
                 r["modules_alarmed"],
-                r["first_alarm_1_6_7"],
-                f"{r['alarm_days_1_6_7']} ({r['rank_alarm_days_1_6_7']})",
+                r["m167_first_alarm"],
+                f"{r['m167_alarm_days']} ({r['m167_rank_alarm_days']}"
+                + (f", {r['m167_ties']} tied)" if r["m167_ties"] != "1" else ")"),
             ]
-            for r in rows("results/v6/case.csv")
+            for r in rows("results/journal_extras/case_final.csv")
         ],
     )
 
@@ -203,30 +230,65 @@ def main():
         for r in rows("results/split_baselines/wind.csv", variant="D_split", mode="published")
         if r["method"] == "ours_outage_type" or r["method"] == r["vs"]
     ]
-    write(
-        "wind_published_final",
-        ["Fleet", "Method", fa, rec, prec, dly],
-        [
+    pub_label = dict(NAME, peers_leloux="Peer rule (Leloux), 3 d, our reading")
+    per_test = {
+        r["scope"]: r
+        for r in rows("results/review/B_on_delay.csv", pair="B1 ours_1d vs Leloux n=1 (leloux_pub)", bin="all")
+    }
+    body = []
+    for r in pub_rows:
+        body.append(
             [
                 NAME[r["scope"]],
-                NAME[r["method"]],
+                pub_label[r["method"]],
                 n(r["fa_per_unit_year"]),
                 n(r["recall"]),
                 n(r["precision"]),
                 f"{float(r['delay_median']):g}/{float(r['delay_p90']):g}",
             ]
-            for r in pub_rows
-        ],
-    )
+        )
+        if r["method"] == "peers_leloux" and r["scope"] in per_test:  # published per-test rule: FA and recall only
+            t = per_test[r["scope"]]
+            body.append(
+                [
+                    NAME[r["scope"]],
+                    "Peer rule (Leloux), 1 d, published",
+                    n(t["false_per_unit_year_a"]),
+                    n(t["recall_b"]),
+                    "--",
+                    "--",
+                ]
+            )
+    write("wind_published_final", ["Fleet", "Method", fa, rec, prec, dly], body)
 
-    ours_pub = {"method": "ours_outage_type", "vs": "all", "mode": "published"}
-    frozen = {r["scope"]: r for r in rows("results/split_baselines/wind.csv", variant="A_frozen", **ours_pub)}
+    # workload facts of the outage alarm at its stated cut, per farm (review analyses E)
+    farm = dict(NAME, hot2025_withheld="Hill of Towie 2025 (withheld)")
     write(
         "budget",
-        ["Fleet", "", "False outage /unit-yr, frozen", "Option A", "Recall, option A"],
         [
-            [NAME[r["scope"]], "", n(frozen[r["scope"]]["fa_per_unit_year"]), n(r["fa_per_unit_year"]), n(r["recall"])]
-            for r in rows("results/split_baselines/wind.csv", variant="D_split", **ours_pub)
+            "Fleet",
+            "",
+            "Openings",
+            "False, raw",
+            "False, exempt",
+            "Precision",
+            "Labelled faults",
+            "Exempt share",
+            "Per farm-week",
+        ],
+        [
+            [
+                farm[r["fleet"]],
+                "",
+                n(r["outage_openings_per_turbine_year"]),
+                n(r["outage_false_raw_per_turbine_year"]),
+                n(r["outage_false_exempt_per_turbine_year"]),
+                n(r["outage_precision"]),
+                n(r["labelled_episodes_per_turbine_year"]),
+                n(r["share_raw_false_removed_by_exemption"]),
+                n(r["outage_openings_per_farm_week"]),
+            ]
+            for r in rows("results/review/E_workload.csv")
         ],
     )
 
@@ -294,10 +356,11 @@ def main():
         "B2 ours_3d vs Leloux published (n=3)",
         "B cost: ours_3d minus ours_1d at the target of rule_xy",
     ]
-    od = {r["pair"]: r for r in rows("results/review/B_on_delay.csv", scope="pooled", bin="all")}
+    od = {(r["pair"], r["bin"]): r for r in rows("results/review/B_on_delay.csv", scope="pooled")}
+    cost = "B cost: ours_3d minus ours_1d at the target of rule_xy"
     body = []
-    for k in keep:
-        r = od[k]
+    for k, stops in [*((k, "all") for k in keep), (cost, "2"), (cost, "3-6"), (cost, ">=7")]:
+        r = od[k, stops]
         a, b = (x.split("|")[0].split(":")[-1] for x in (r["a"], r["b"]))
         (na, ta), (nb, tb) = trig[a], trig[b]
         body.append(
@@ -308,12 +371,22 @@ def main():
                 n(r["recall_a"]),
                 n(r["recall_b"]),
                 ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
+                {"all": "all", "2": "2 d", "3-6": "3--6 d", ">=7": r"$\ge$7 d"}[stops],
                 r["n_faults"].split(".")[0],
             ]
         )
     write(
         "ondelay",
-        ["A (trigger)", "B (trigger)", "FA/turbine-yr", "Recall A", "Recall B", "A $-$ B [95\\% CI]", "Faults"],
+        [
+            "A (trigger)",
+            "B (trigger)",
+            "FA/turbine-yr",
+            "Recall A",
+            "Recall B",
+            "A $-$ B [95\\% CI]",
+            "Stops",
+            "Faults",
+        ],
         body,
     )
 
@@ -325,10 +398,16 @@ def main():
                 NAME[r["competitor"]],
                 "",
                 "yes" if r["matchable"] == "True" else "no",
-                n(r["recall_ours_matched"]),
-                n(r["recall_competitor"]),
-                ci(r["diff"], r["ci_lo"], r["ci_hi"]),
-                n(r["p_holm"], 3),
+                *(
+                    [
+                        n(r["recall_ours_matched"]),
+                        n(r["recall_competitor"]),
+                        ci(r["diff"], r["ci_lo"], r["ci_hi"]),
+                        n(r["p_holm"], 3),
+                    ]
+                    if r["matchable"] == "True"
+                    else ["--", n(r["recall_competitor"]), "--", "--"]
+                ),
             ]
             for r in rows("results/withheld_hot2025/summary.csv")
         ],
