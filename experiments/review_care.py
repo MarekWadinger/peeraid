@@ -1,4 +1,3 @@
-# type: ignore
 # ruff: noqa: E501
 """Analysis J (``review_analyses_prestatement.md``): the final method (option A alarm types) under the CARE protocol.
 

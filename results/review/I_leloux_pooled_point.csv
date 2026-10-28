@@ -1,0 +1,2 @@
+d_big,pooled_false_exempt,pooled_false_per_turbine_year,pooled_recall,recall_lo,recall_hi,n_faults,within_0.8_1.25_of_leloux_pooled_count,hot_false_exempt,hot_false_per_turbine_year,hot_recall,penmanshiel_false_exempt,penmanshiel_false_per_turbine_year,penmanshiel_recall,kelmarsh_false_exempt,kelmarsh_false_per_turbine_year,kelmarsh_recall,leloux_pooled_target_count,leloux_pooled_rate
+2.1534795199133687,12.0,0.03968958272964358,0.020477815699658702,0.0,0.06667638483965009,293,True,12.0,0.07259988073941563,0.03260869565217391,0.0,0.0,0.0,0.0,0.0,0.0,13,0.042997047957113885

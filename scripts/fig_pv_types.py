@@ -1,11 +1,14 @@
-"""PV dumbbell chart: recall of ours vs each competitor at the competitor's alarm count, per alarm type.
+"""PV recall chart: ours vs each competitor at the competitor's alarm count, per alarm type, plus slow ramps.
 
-Data: ``results/split_baselines/pv.csv``, variant ``D_split``, mode ``matched``. For each alarm type (``outage``;
-``persistent`` = lasting step) and competitor (``vs`` in rule_xy, peers_leloux, ali_peer_index, v2021) the row
-``method == "ours"`` is our recall at the competitor's false-alarm rate and the row ``method == vs`` is the
-competitor's. Thin whiskers (ours above the row, competitor below) are +-1 ``recall_sd``, clipped to [0, 1].
-A comparison run on fewer fleets than the others (read from ``fleets_used``) names its fleet in the label (the
-Ali outage comparison uses fleet 7333 only).
+Data: ``results/split_baselines/pv.csv``, variant ``D_split``.
+
+* Panel (a), mode ``matched``: for each alarm type (``outage``; ``persistent`` = lasting step) and competitor (``vs``
+  in rule_xy, peers_leloux, ali_peer_index, v2021) the row ``method == "ours"`` is our recall at the competitor's
+  false-alarm rate and the row ``method == vs`` is the competitor's. Each marker sits on its own +-1 ``recall_sd``
+  whisker (clipped to [0, 1]); ours just below the row line, the competitor just above. A comparison run on fewer
+  fleets than the others (read from ``fleets_used``) is starred and explained in a footnote.
+* Panel (b), mode ``published``, type ``slow``: our slow-loss report on slow ramps (ours only; the competitors are
+  not matched on this type). Recall +-1 SD, its false alarms per unit-year and its median delay.
 
 Run from the repository root::
 
@@ -32,7 +35,7 @@ OUT_DIR = ROOT / "paper" / "figures"
 
 MM_PER_INCH = 25.4
 WIDTH_MM = 90.0
-HEIGHT_MM = 62.0
+HEIGHT_MM = 84.0
 
 # Palette and type sizes shared with scripts/graphical_abstract.py.
 ACCENT = "#d95926"
@@ -44,15 +47,18 @@ INK = "#0b0b0b"
 INK_SOFT = "#52514e"
 FS_MAIN = 7.5
 FS_SMALL = 7.0
+FS_TINY = 6.3
 
 TYPES: tuple[tuple[str, str], ...] = (("outage", "Outage"), ("persistent", "Lasting step"))
 COMPETITORS: tuple[tuple[str, str], ...] = (
-    ("rule_xy", "Severiano-style rule"),
-    ("peers_leloux", "Leloux-type peers"),
+    ("rule_xy", "Duration rule"),
+    ("peers_leloux", "Peer rule (Leloux)"),
     ("ali_peer_index", "Ali peer index"),
     ("v2021", "2021 method"),
 )
-DY = 0.22  # +-1 SD whiskers: ours above the row, competitor below
+SHORT = {"ali_peer_index": "Ali"}
+DY = 0.17  # vertical offset of each marker (and its whisker) from the row line
+ROW_TEXT_X = 1.04  # right text column, axes fraction
 
 
 @dataclass(frozen=True)
@@ -69,18 +75,34 @@ class Pair:
     fa_per_unit_year: float
 
 
-def read_pairs() -> list[Pair]:
-    """Read every ours/competitor pair, in plotting order."""
+@dataclass(frozen=True)
+class Ramp:
+    """Our slow-loss report on slow ramps (published setting)."""
+
+    recall: float
+    recall_sd: float
+    fa_per_unit_year: float
+    delay_median: float
+    n_faults: int
+
+
+def read_pairs() -> tuple[list[Pair], list[str]]:
+    """Read every ours/competitor pair, in plotting order, and the footnotes for reduced-fleet comparisons."""
     df = pd.read_csv(PV_CSV)
     df = df[(df["variant"] == "D_split") & (df["mode"] == "matched")]
     all_fleets = max((str(f) for f in df["fleets_used"]), key=lambda f: len(f.split(",")))
     pairs: list[Pair] = []
+    notes: list[str] = []
     for alarm_type, _ in TYPES:
         for comp, name in COMPETITORS:
             sel = df[(df["type"] == alarm_type) & (df["vs"] == comp)].set_index("method")
             ours, them = sel.loc["ours"], sel.loc[comp]
             fleets = str(ours["fleets_used"])
-            label = name if fleets == all_fleets else f"{name}\n(fleet {fleets} only)"
+            label = name
+            if fleets != all_fleets:
+                label = f"{name} *"
+                missing = sorted(set(all_fleets.split(",")) - set(fleets.split(",")))
+                notes.append(f"* {SHORT.get(comp, name)}: fleet {fleets} only (no match on {', '.join(missing)})")
             pairs.append(
                 Pair(
                     alarm_type,
@@ -93,107 +115,108 @@ def read_pairs() -> list[Pair]:
                     float(them["fa_per_unit_year"]),
                 )
             )
-    return pairs
+    return pairs, notes
 
 
-def draw(ax: Axes, pairs: list[Pair]) -> None:
-    """Grouped dumbbells with +-1 SD bars and the matched false-alarm rate in a right column."""
-    fig = ax.figure
-    header_trans = blended_transform_factory(fig.transFigure, ax.transData)
-    right_trans = blended_transform_factory(ax.transAxes, ax.transData)
-    y = 0.0
-    yticks: list[float] = []
-    ylabels: list[str] = []
-    for alarm_type, title in TYPES:
-        ax.text(
-            0.015,
-            y,
-            title,
-            transform=header_trans,
-            ha="left",
-            va="center",
-            fontsize=FS_MAIN,
-            color=INK,
-            fontweight="bold",
-        )
-        y -= 1.0
-        for p in (q for q in pairs if q.alarm_type == alarm_type):
-            yticks.append(y)
-            ylabels.append(p.label)
-            ax.plot([p.comp, p.ours], [y, y], color=GREY_DARK, linewidth=0.8, zorder=2)
-            ax.plot(
-                [max(p.comp - p.comp_sd, 0.0), min(p.comp + p.comp_sd, 1.0)],
-                [y - DY, y - DY],
-                color=GREY_EDGE,
-                linewidth=0.7,
-                zorder=2,
-            )
-            ax.plot(
-                [max(p.ours - p.ours_sd, 0.0), min(p.ours + p.ours_sd, 1.0)],
-                [y + DY, y + DY],
-                color=ACCENT,
-                linewidth=0.7,
-                zorder=2,
-            )
-            ax.plot(p.comp, y, "o", ms=4.4, mfc=GREY, mec=GREY_EDGE, mew=0.6, zorder=3)
-            ax.plot(p.ours, y, "o", ms=4.4, mfc=ACCENT, mec=ACCENT_EDGE, mew=0.6, zorder=4)
-            ax.text(
-                1.03,
-                y,
-                f"{p.fa_per_unit_year:.2f}",
-                transform=right_trans,
-                ha="left",
-                va="center",
-                fontsize=FS_SMALL,
-                color=INK,
-            )
-            y -= 1.0
-        y -= 0.3
-    ax.text(
-        1.03,
-        0.0,
-        "false alarms\nper unit-yr",
-        transform=right_trans,
-        ha="left",
-        va="center",
-        fontsize=FS_SMALL,
-        color=INK_SOFT,
-        linespacing=1.0,
+def read_ramp() -> Ramp:
+    """Our slow-ramp result (the ``ours`` row repeats for every ``vs``; all copies are identical)."""
+    df = pd.read_csv(PV_CSV)
+    rows = df[
+        (df["variant"] == "D_split") & (df["mode"] == "published") & (df["type"] == "slow") & (df["method"] == "ours")
+    ]
+    r = rows.iloc[0]
+    return Ramp(
+        float(r["recall"]),
+        float(r["recall_sd"]),
+        float(r["fa_per_unit_year"]),
+        float(r["delay_median"]),
+        int(r["n_faults"]),
     )
-    ax.set_yticks(yticks, ylabels)
-    ax.set_ylim(y + 0.6, 0.6)
-    ax.set_xlim(-0.12, 1.12)
-    ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_xlabel("Recall at the competitor's false-alarm rate (±1 SD)", fontsize=FS_MAIN, color=INK)
+
+
+def _whisker(ax: Axes, centre: float, sd: float, y: float, color: str) -> None:
+    """A +-1 SD whisker centred on ``centre`` (clipped to [0, 1]), with end caps."""
+    lo, hi = max(centre - sd, 0.0), min(centre + sd, 1.0)
+    ax.plot([lo, hi], [y, y], color=color, linewidth=0.8, zorder=2, solid_capstyle="butt")
+    for x in (lo, hi):
+        ax.plot([x, x], [y - 0.07, y + 0.07], color=color, linewidth=0.8, zorder=2)
+
+
+def _style(ax: Axes) -> None:
+    """Recessive axes shared by both panels."""
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(GREY_DARK)
     ax.spines["bottom"].set_linewidth(0.6)
     ax.tick_params(axis="y", length=0, labelsize=FS_SMALL, labelcolor=INK)
-    for tick in ax.get_yticklabels():
-        tick.set_linespacing(1.0)
     ax.tick_params(axis="x", colors=INK_SOFT, labelcolor=INK, labelsize=FS_SMALL, width=0.6, length=2.5)
     ax.grid(axis="x", color="#e6e5e1", linewidth=0.5, zorder=0)
     ax.set_axisbelow(True)
+    ax.set_xlim(-0.04, 1.04)
+    ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
+
+
+def draw_pairs(ax: Axes, pairs: list[Pair]) -> None:
+    """Panel (a): ours and the competitor per row, each on its own whisker, matched rate on the right."""
+    header_trans = blended_transform_factory(ax.figure.transFigure, ax.transData)
+    right_trans = blended_transform_factory(ax.transAxes, ax.transData)
+    y = 0.0
+    yticks: list[float] = []
+    ylabels: list[str] = []
+    for alarm_type, title in TYPES:
+        ax.text(0.015, y, title, transform=header_trans, ha="left", va="center", fontsize=FS_MAIN, fontweight="bold")
+        y -= 1.0
+        for p in (q for q in pairs if q.alarm_type == alarm_type):
+            yticks.append(y)
+            ylabels.append(p.label)
+            _whisker(ax, p.comp, p.comp_sd, y + DY, GREY_EDGE)
+            _whisker(ax, p.ours, p.ours_sd, y - DY, ACCENT)
+            ax.plot(p.comp, y + DY, "o", ms=4.4, mfc=GREY, mec=GREY_EDGE, mew=0.6, zorder=3)
+            ax.plot(p.ours, y - DY, "o", ms=4.4, mfc=ACCENT, mec=ACCENT_EDGE, mew=0.6, zorder=4)
+            ax.text(ROW_TEXT_X, y, f"{p.fa_per_unit_year:.2f}", transform=right_trans, ha="left", va="center",
+                    fontsize=FS_SMALL, color=INK)  # fmt: skip
+            y -= 1.0
+        y -= 0.3
+    ax.text(ROW_TEXT_X, 0.0, "Matched false\nalarms per\nunit-year", transform=right_trans, ha="left", va="center",
+            fontsize=FS_TINY, color=INK_SOFT, linespacing=1.0)  # fmt: skip
+    ax.set_yticks(yticks, ylabels)
+    ax.set_ylim(y + 0.6, 0.6)
+    _style(ax)
+    ax.tick_params(axis="x", labelbottom=False)
     handles = [
         Line2D([], [], marker="o", ls="", ms=4.2, mfc=ACCENT, mec=ACCENT_EDGE, mew=0.6, label="Ours"),
         Line2D([], [], marker="o", ls="", ms=4.2, mfc=GREY, mec=GREY_EDGE, mew=0.6, label="Competitor"),
+        Line2D([], [], color=INK_SOFT, linewidth=0.8, label="±1 SD"),
     ]
-    ax.legend(
-        handles=handles,
-        loc="lower left",
-        bbox_to_anchor=(0.0, 1.0),
-        ncol=2,
-        frameon=False,
-        fontsize=FS_SMALL,
-        handletextpad=0.2,
-        columnspacing=1.0,
-        borderaxespad=0.1,
-    )
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, frameon=False, fontsize=FS_SMALL,
+              handletextpad=0.3, columnspacing=1.0, borderaxespad=0.1, handlelength=1.4)  # fmt: skip
+
+
+def draw_ramp(ax: Axes, ramp: Ramp) -> None:
+    """Panel (b): our slow-loss report on slow ramps, ours only."""
+    header_trans = blended_transform_factory(ax.figure.transFigure, ax.transData)
+    right_trans = blended_transform_factory(ax.transAxes, ax.transData)
+    ax.text(0.015, 0.1, "Slow ramp: ours only (slow-loss report, not matched)", transform=header_trans, ha="left",
+            va="center", fontsize=FS_MAIN, fontweight="bold")  # fmt: skip
+    y = -1.0
+    _whisker(ax, ramp.recall, ramp.recall_sd, y, ACCENT)
+    ax.plot(ramp.recall, y, "o", ms=4.4, mfc=ACCENT, mec=ACCENT_EDGE, mew=0.6, zorder=4)
+    ax.text(ramp.recall - 0.05, y, f"recall {ramp.recall:.3f}, median delay {ramp.delay_median:g} days",
+            ha="right", va="center", fontsize=FS_TINY, color=INK_SOFT)  # fmt: skip
+    ax.text(ROW_TEXT_X, y, f"{ramp.fa_per_unit_year:.2f}", transform=right_trans, ha="left", va="center",
+            fontsize=FS_SMALL, color=INK)  # fmt: skip
+    ax.text(ROW_TEXT_X, -0.1, "Published false\nalarms per\nunit-year", transform=right_trans, ha="left",
+            va="center", fontsize=FS_TINY, color=INK_SOFT, linespacing=1.0)  # fmt: skip
+    ax.set_yticks([y], [f"Slow-loss report\n({ramp.n_faults} ramps)"])
+    for tick in ax.get_yticklabels():
+        tick.set_linespacing(1.0)
+    ax.set_ylim(y - 0.6, 0.55)
+    _style(ax)
+    ax.set_xlabel("Recall (±1 SD); comparisons at the competitor's false-alarm rate", fontsize=FS_MAIN, color=INK)
 
 
 def main() -> None:
-    """Render the PV dumbbell chart to PDF and 300-dpi PNG."""
+    """Render the PV recall chart to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
             "font.family": "sans-serif",
@@ -202,10 +225,18 @@ def main() -> None:
             "svg.fonttype": "none",
         }
     )
-    pairs = read_pairs()
-    fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
-    draw(ax, pairs)
-    fig.subplots_adjust(left=0.33, right=0.83, bottom=0.14, top=0.92)
+    pairs, notes = read_pairs()
+    ramp = read_ramp()
+    fig = plt.figure(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
+    grid = fig.add_gridspec(2, 1, height_ratios=(10.6, 2.15), hspace=0.08)
+    ax = fig.add_subplot(grid[0])
+    ax_ramp = fig.add_subplot(grid[1], sharex=ax)
+    draw_pairs(ax, pairs)
+    draw_ramp(ax_ramp, ramp)
+    fig.subplots_adjust(left=0.3, right=0.8, bottom=0.17, top=0.93)
+    for i, note in enumerate(notes):
+        fig.text(0.015, 0.012 + 0.035 * (len(notes) - 1 - i), note, ha="left", va="bottom", fontsize=FS_TINY,
+                 color=INK_SOFT)  # fmt: skip
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "pv_types.pdf")
     fig.savefig(OUT_DIR / "pv_types.png", dpi=300)
@@ -213,8 +244,9 @@ def main() -> None:
     for p in pairs:
         print(
             f"{p.alarm_type:10s} {p.competitor:15s} ours {p.ours:.3f}+-{p.ours_sd:.3f} "
-            f"comp {p.comp:.3f}+-{p.comp_sd:.3f} at {p.fa_per_unit_year:.3f}/unit-yr  [{p.label}]"
+            f"comp {p.comp:.3f}+-{p.comp_sd:.3f} at {p.fa_per_unit_year:.3f} per unit-year  [{p.label}]"
         )
+    print(f"slow ramp: {ramp}")
 
 
 if __name__ == "__main__":

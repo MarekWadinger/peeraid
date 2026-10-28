@@ -1,4 +1,3 @@
-# type: ignore
 # ruff: noqa: E501
 """Shared helpers of the review analyses (``review_analyses_prestatement.md``). Not an experiment (no TOML).
 

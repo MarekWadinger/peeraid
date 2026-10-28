@@ -10,12 +10,13 @@
 \graphicspath{{../../results/safeprocess/}}
 \journal{Control Engineering Practice}
 \newcommand{\gap}[1]{\textbf{[GAP: #1]}}
+\newcommand{\pending}[1]{\textbf{[PENDING: #1]}} % filled from research/results/review_analyses.md
 \newcommand{\tabfont}{\footnotesize\setlength{\tabcolsep}{3pt}} % shared tables are sized for the IFAC page
 
 \begin{document}
 \begin{frontmatter}
 
-\title{Fleet peer monitoring at the operator's alarm budget: separate alarm types, compared at equal false-alarm counts}
+\title{What decides fault detection in fleet peer monitoring at equal false alarms: the trigger, not the model}
 % \gap{title}: draft only; at most ~15 words for CEP.
 
 \author[STU]{Marek Wadinger}
@@ -23,33 +24,37 @@
 \affiliation[STU]{organization={GAP: affiliation}}
 
 \begin{abstract}
-% Structure (Nature summary paragraph, pitched to researchers; main result = the method):
-% field | background (alarm flood; the field's blind spot) | problem | here we show | what is new | context | perspective.
+% Structure (Nature summary paragraph, pitched to researchers): field | background | problem | here we show |
+% what the method adds | validation | context | perspective.
 % Field
 Faults in fleets of identical units, such as solar strings and wind turbines, are found by comparing each unit with
 its peers.
 % Background
-Operators are flooded with alarms: a wind farm can raise about a thousand per turbine and year, every false one costs a
-site visit, and a crew can follow up only a few. Published peer monitors are reported at their own operating points,
-so a method can look good simply by alarming less.
+Operators receive far more alarms than they can follow up, about a thousand per turbine and year in one onshore wind
+fleet, and each must be checked, remotely or on site. Published peer monitors are reported at their own operating
+points, so a method can look good simply by alarming less.
 % Problem
-None has been shown to find more faults for the false alarms an operator can actually afford.
+Which design choices decide how many faults a monitor finds for the false alarms an operator can afford has not been
+measured.
 % Here we show
-Here we show that decoupling the fleet alarm by fault type, with separate alarms for outages and for lasting losses,
-each referenced to the unit's same-day peers, finds about twice as many real faults as an established duration rule for
-the same number of false alarms.
-% What is new
-It extends our interpretable alarm limits from single systems to fleets. Decoupling stops a new outage from hiding
-behind a loss already under repair, and lets each alarm keep its own baseline: protected for lasting losses, rolling
-for outages. On three public wind farms with fault stops recorded by the turbines' SCADA it
-detects four in five recorded faults where a duration rule detects two in five; a pre-registered test on a withheld
-year confirms the gain.
-% Context: the false alarms themselves, against the operator's workload
-Its false alarms stay well below the failure rate of onshore fleets on two of the farms; on the third they sit at
-that rate and, in the withheld year, slightly above it.
+Here we show, on three public wind farms with recorded fault stops and on injected photovoltaic faults, that at equal
+false alarms the number of bad days a rule waits before alarming decides most of the outcome: rules that alarm after
+one day, including the published performance-to-peers rule, a trivial ``below half the peers'' rule and our own, find
+about four in five recorded stops, rules that wait three days about two in five, and the other design details we
+tested change recall by a few points at most.
+% What the method adds
+Our peer alarm, which extends our interpretable alarm limits to fleets, adds two operator-relevant properties rather
+than recall: its stated threshold lands at a usable false-alarm rate without any tuning (2.3 per turbine-year, against
+5.8 for the same threshold without its per-unit baseline), and separate alarm types keep a new outage from hiding
+behind an open lasting-loss alarm.
+% Validation
+A pre-registered withheld year agrees with the gain over a three-day rule, but there the alarm's false alarms exceed
+the failure rate of onshore fleets (3.7 against 3.3 per turbine-year).
+% Context
+The recorded stops are ones the turbines' SCADA already reports; lasting partial losses are tested only on injected
+faults, where our alarm beats the duration rule but not the best published peer index.
 % Perspective
-Measured at equal false alarms and against real workload, fleet monitors can finally be compared on what operators
-pay for.
+Comparing at equal false alarms shows which design choices matter: for outage-type faults, the trigger, not the model.
 \end{abstract}
 
 \begin{graphicalabstract}
@@ -58,11 +63,11 @@ pay for.
 \end{graphicalabstract}
 
 \begin{highlights}
-\item Fleet monitors are compared at each competitor's own false-alarm count, on recorded fault stops.
-\item A false-alarm ceiling is met by near-silence; matching the count separates the methods.
-\item Five alarm types follow operator actions: outage, lasting loss, slow loss, fleet-wide, data.
-\item Real wind faults: recall 0.82 against 0.41 at the same false-alarm count.
-\item A withheld, pre-registered year confirms recall but not the workload limit.
+\item Fleet monitors are compared at each competitor's own false-alarm count.
+\item At equal false alarms, one-day triggers find about 0.8 of wind fault stops, three-day triggers about 0.4.
+\item Detector details beyond the trigger change recall by a few points at most.
+\item A per-unit baseline makes a stated threshold land at a usable rate without tuning.
+\item Separate alarm types keep a new outage from hiding behind an open lasting-loss alarm.
 \end{highlights}
 
 \begin{keyword}
@@ -87,8 +92,8 @@ Detecting a fault is rarely the hard part. The hard part is the operator's time.
 about 1,019 problem alarms per turbine-year \citep{Reder2016WindFailureData}, far more than any crew can follow up,
 and wind SCADA alarms are known to overwhelm operators \citep{Qiu2012WindSCADAAlarms}. In PV, the NREL best-practice
 guide reports outages daily but under-production only weekly or monthly, explicitly because shorter intervals produce
-false positives \citep{Walker2018OMBestPractices}. Every alarm becomes a ticket and often a site visit, and in
-maintenance contracts each dispatch has a price. Yet no published source states how many false alarms a PV or wind
+false positives \citep{Walker2018OMBestPractices}. Every alarm has to be checked, remotely or on site, and in PV
+maintenance contracts each dispatch carries a fee \citep{Walker2018OMBestPractices}. Yet no published source states how many false alarms a PV or wind
 operator tolerates. The binding constraint of fleet monitoring is therefore the false alarm, not the missed
 detection, and it has no agreed number.
 
@@ -108,32 +113,39 @@ design rate cannot be checked with real labels unless the fleet's unlabelled eve
 where the check is possible, the realised rate departs from the design, for example 1.6 times the design for the
 Leloux rule. Third, every method is reported at its own operating point, so a method that raises more alarms always
 appears to find more faults, and published results do not compare. Comparing detectors at a matched alarm rate has
-been proposed for industrial control systems \citep{Heydari2026AlarmBudgetedICS}, but not for fleets, and not on the
-realised false-alarm count of the evaluated fleet.
+been proposed for industrial control systems, where the rate is calibrated on a clean nominal stream
+\citep{Heydari2026AlarmBudgetedICS}. We adopt their protocol for fleets and match on each competitor's realised
+false-alarm count on the evaluated fleet. That count is defined against the fault labels, so the matching is an
+evaluation device, not a calibration an operator could deploy.
 
 This paper continues our own line of work on interpretable alarm limits. We first proposed real-time outlier
 detection with dynamic process limits \citep{wadinger2023realtime} and then an adaptable, interpretable framework for
 anomaly detection in SCADA systems \citep{wadinger2024adaptable,wadinger2023novelty}, which learns adaptive limits
 per signal and does not learn from data it has flagged (a protected update). Related work addressed change points in
 industrial data streams \citep{wadinger2024change} and predictive maintenance of electrolysers
-\citep{wadinger2025physics}. Applied to a fleet without peers, the adaptive-limit method treats weather and seasons
-as faults: on our wind data it raises 17.6 false alarms per turbine-year and finds 0.16 of the faults. An earlier,
-fleet-calibrated contamination estimate (2021, not indexed) measures volatility around each unit's own mean and
-therefore misses a unit that is stably degraded; run forward on the same data it finds 0.05 of the faults. We kept the
+\citep{wadinger2025physics}. Run outside their designs on our wind data, both
+serve as context rather than as competitors: the adaptive-limit method, applied per turbine without peers and with a
+window we chose, raises 17.6 false alarms per turbine-year and finds 0.16 of the faults, which in our reading reflects
+weather and seasons looking like faults; an earlier, fleet-calibrated contamination estimate (2021, not indexed),
+whose original evaluation split days at random, measures volatility around each unit's own mean and run forward finds
+0.05 of the faults. We kept the
 protected update and rebuilt the rest: the reference is the same-day peer group, thresholds are percentages of energy,
 and alarms are split by what the operator does with them.
 
 The contributions of this paper are:
 \begin{itemize}
-\item an interpretable, peer-referenced fleet alarm with a protected baseline for lasting losses, a rolling one for
-outages, and five types that follow operator actions (outage, lasting loss, slow loss,
-fleet-wide event, data problem), each with a stated threshold;
-\item an evaluation protocol in which every competitor is compared at its own realised false-alarm count, on three
-wind farms with operators' fault labels, on injected PV faults and on the CARE benchmark;
-\item a grounding of the false-alarm count in the workload operators actually handle, for PV and wind;
-\item a pre-registered validation on a withheld year.
+\item a comparison of fleet monitors at each competitor's realised false-alarm count on three public wind farms with
+recorded fault stops, on injected photovoltaic faults and on the CARE benchmark, with ablations showing that the
+on-delay (the number of bad days a rule waits) decides most of the recall and other design details little;
+\item evidence that false-alarm ceilings and published design rates cannot rank or verify such monitors;
+\item an interpretable fleet alarm with a per-unit baseline and separate alarm types (outage, lasting loss, slow loss,
+fleet-wide event, data problem), whose stated threshold lands at a usable false-alarm rate without labels and which
+avoids masking between alarm types;
+\item the false alarms set against published rates of alarms, failures and corrective work;
+\item a pre-registered test on a withheld year.
 \end{itemize}
-\gap{confirm or rewrite the contribution list; the headline numbers are in the abstract.}
+A shorter conference version, built on the earlier benchmark behind Figs.~\ref{fig:ceiling} and~\ref{fig:floor}, is
+\gap{status and citation of the SAFEPROCESS 2027 paper; state what this article adds}.
 
 Section~\ref{sec:problem} states the problem and the workload an operator can absorb. Section~\ref{sec:related}
 reviews related work. Section~\ref{sec:method} describes the method and Section~\ref{sec:theory} two scoring tools.
@@ -152,8 +164,9 @@ grid conditions, so the same-day peer median
 m_G(t) = \operatorname{median}_{j \in G} E_j(t)
 \end{equation}
 of a peer group $G$ carries what is common to the fleet. The first year of data is history; the monitor then runs
-forward, day by day, using only past and present data. No fault labels are used to set anything: thresholds are
-stated in advance and fixed.
+forward, day by day, using only past and present data. No fault labels are used to set the method's thresholds:
+they are stated in advance and fixed. Labels enter only the evaluation, including the matched comparison of
+Section~\ref{sec:protocol}.
 
 \subsection{Faults and what looks like them}
 The faults that cost energy are level losses that last until repair: an outage of a unit, a partial loss such as a
@@ -181,10 +194,10 @@ We report false alarms per unit-year, the recall and precision of fault episodes
 compared at the same false-alarm count: each competitor's realised count on a fleet fixes our threshold on that fleet,
 and recall is then compared.
 
-\subsection{How many alarms a fleet can absorb}\label{sec:workload}
-No published source states a tolerated false-alarm or unnecessary-dispatch rate for PV or wind. We therefore bound the
-budget from two revealed quantities: the rate of real faults, and the number of corrective interventions operators
-actually handle.
+\subsection{Reference rates for the alarm load}\label{sec:workload}
+No published source states a tolerated false-alarm or unnecessary-dispatch rate for PV or wind. We therefore set the
+false alarms against two revealed quantities, as reference rates rather than a tolerance: the rate of real faults, and
+the corrective work operators actually handle.
 
 \paragraph{PV} Reported corrective work ranges from 1.25 to 21.2 tickets per MWdc and year
 \citep{Gunda2020PVROMComponentReliability,Klise2018ComponentFaultFailure,Moore2008SpringervilleFiveYears,LilloBravo2018FailureEnergyLosses}.
@@ -198,12 +211,13 @@ per module and year (our derivation with $B_u = \rho K / n_u$, $K$ the tickets p
 
 \paragraph{Wind} The published numbers form a ladder over four orders of magnitude per turbine and year: about 1,000
 raw problem alarms, 23 to 63 forced outages, 8 to 10 corrective interventions, 3.3 (onshore) to 4.3 (offshore)
-failures needing a spare part, and 0.2 to 0.5 major component stops
+failures needing a spare part, and 0.2 to 0.5 component-failure stops
 \citep{Reder2016WindFailureData,Walgern2026WindReliabilityKPI,Carroll2016OffshoreFailureRates}. Which rung counts as
-``the fault rate'' is a matter of definition \citep{Cevasco2021OffshoreRAMReview}. We take three reference levels:
-0.5 per turbine-year (major component-failure stops), 3.3 (failures needing a spare part in onshore fleets) and about
-8 (offshore corrective capacity). The claim
-that a false-alarm budget lies between the real fault rate and the handled capacity is our derivation.
+``the fault rate'' is a matter of definition \citep{Cevasco2021OffshoreRAMReview}. We take three reference rates:
+0.5 per turbine-year (component-failure stops), 3.3 (failures needing a spare part in onshore fleets) and about 8
+(corrective visits on offshore turbines; no onshore figure was found). That an acceptable false-alarm rate lies between
+the real fault rate and the corrective work handled is our assumption, not a published tolerance. Our own farms'
+labelled fault stops occur 1.11, 0.89 and 0.61 times per turbine-year at Hill of Towie, Penmanshiel and Kelmarsh.
 
 Figure~\ref{fig:workload_ladder} places these reference levels on the published ladder and marks where the false
 alarms of each method fall.
@@ -213,11 +227,12 @@ alarms of each method fall.
 \caption{}\label{fig:workload_ladder}
 \end{figure}
 
-\paragraph{Alarm-management standards} The process-industry standards (ISA-18.2, IEC 62682, EEMUA 191) count all
-annunciated alarms per operator console and time, for example fewer than one alarm per ten minutes, with a flood
-defined as ten or more in ten minutes \citep{Lucke2019AlarmFloodClassification}. They count all alarms, not false ones,
-and refer to consoles at minute scale rather than tickets at day scale. We use them for the form of the indicator,
-never for its numbers. \gap{cite the standards themselves once their texts are checked; no bib entries yet.}
+\paragraph{Alarm-management standards} The process-industry standards (ISA-18.2, IEC 62682, EEMUA 191) set rates
+for all annunciated alarms per operator console at minute scale; an alarm flood is ten or more alarms in ten minutes
+\citep{Lucke2019AlarmFloodClassification}. Our outputs are daily notifications for maintenance, which in the terms of
+these standards are alerts rather than alarms; we keep the word ``alarm'' for brevity and borrow from the standards only
+the form of the indicators (rate, chattering, standing and bad-actor alarms). \gap{cite the standards with editions once
+their texts are checked; the per-console rates are known to us only from secondary sources.}
 
 % =====================================================================================================================
 \section{Related work}\label{sec:related}
@@ -243,10 +258,11 @@ that last several days (below 0.60 for three days or below 0.80 for seven days),
 
 \paragraph{Comparing at a matched alarm rate} \citet{Heydari2026AlarmBudgetedICS} recommend reporting detectors at a
 matched alarm-event rate with event-level metrics, for industrial control systems. We follow that protocol and cite it
-as the precedent. Our setting differs: a fleet rather than a single plant, rates per unit and year (three to four
-orders of magnitude lower than events per hour), matching on the realised count of the evaluated fleet rather than on
-a clean nominal stream, and real fault labels. Their own results show that a match on a nominal stream need not carry
-over to the evaluated stream.
+as the precedent; the protocol is theirs. Our setting differs: a fleet rather than a single plant, rates per unit and
+year (three to four orders of magnitude lower than events per hour), and recorded fault stops as labels. Their match is
+calibrated on a clean nominal stream and is deployable; ours is made on the realised false-alarm count of the evaluated
+fleet, which needs the labels, so it serves comparison only. Their own results show that a match on a nominal stream
+need not carry over to the evaluated stream.
 
 \paragraph{Statistical process control} Monitoring several identical streams with one chart
 \citep{epprecht2011spc} and flagging institutions outside funnel limits \citep{spiegelhalter2005funnel} are the
@@ -257,6 +273,15 @@ design \citep{xu2012performance,adnan2011expected}.
 \paragraph{Our earlier work} Our adaptive, interpretable limits \citep{wadinger2023realtime,wadinger2024adaptable}
 monitor the signals of one system with a rolling Gaussian, a protected update and change-point re-basing. This paper
 keeps the protected update and replaces the unit's own history by its same-day peers as the reference.
+
+\paragraph{Closest prior art of each component} The peer ratio is the core of performance-to-peers
+\citep{Leloux2014PerformanceToPeers} and of Skomedal's group-relative yield \citep{Skomedal2021SmallPowerLosses}; a
+per-unit offset relative to the group is also used by \citet{Skomedal2021SmallPowerLosses}. A baseline that does not
+learn from flagged data is our protected update \citep{wadinger2024adaptable}; Ali's public peer-index code has a
+similar ``masked'' mode \gap{cite as code release}. Separating faults by duration and depth into classes is done by
+\citet{Severiano2026RuleBasedPV}, who classify major and minor underperformance within one event stream; what is ours
+is keeping the classes as separate alarm states with separate baselines, so that one cannot mask another. The weekly
+window follows PV reporting practice \citep{Walker2018OMBestPractices}.
 
 % =====================================================================================================================
 \section{Method}\label{sec:method}
@@ -275,7 +300,8 @@ For unit $i$ in peer group $G(i)$ the peer deficit is
 d_i(t) = \frac{E_i(t)}{m_{G(i)}(t)} - 1 .
 \end{equation}
 A factor common to the group, such as irradiance, wind or season, cancels. Days on which the peer median is zero,
-negative or missing (night-like, snow-covered or communication-loss days) are invalid and hold all state. Each unit has
+negative or missing (night-like, snow-covered or communication-loss days), or on which the fleet-median energy lies in
+the bottom 10\,\% of its trailing 30 days (low-energy gate, ours), are invalid and hold all state. Each unit has
 its own static offset, for example from orientation or a slightly different power curve, so we subtract a baseline,
 the median of $d_i$ over the unit's last $W = 90$ valid days:
 \begin{equation}
@@ -354,6 +380,9 @@ a level of 0.01 per daily test means about 3.65 alarms per unit and year. The wa
 exceedances; dependent scores open fewer alarms per exceedance, and dependence between units is not modelled.
 
 Figure~\ref{fig:rate_conversion} shows how strongly the on-delay changes the alarm rate implied by a per-test level.
+The peer rule's published level of 0.3\,\% per test means about 1.1 alarms per unit-year when every test can alarm,
+but about $10^{-5}$ with the three-day on-delay of our port, under independent tests; this is why that port is almost
+silent on the wind farms.
 \begin{figure}
 \centering
 \includegraphics[width=0.62\textwidth]{../figures/rate_conversion}
@@ -375,8 +404,12 @@ design rates cannot be verified on real fleets (Section~\ref{sec:ceiling}).
 \paragraph{Wind, real faults (main evidence)} Three public wind farms with SCADA fault-stop records: Hill of Towie,
 21 turbines, 2016 to 2024, 184 fault episodes \citep{clerc2025hilloftowie}; Penmanshiel, 14 turbines, to 2023, 81
 episodes \citep{Plumley2022Penmanshiel}; Kelmarsh, 6 turbines, 28 episodes \citep{Plumley2022Kelmarsh}. Fault
-labels are fault-class stops of at least one day from the status logs, independent of the production signal. Stops
-logged as commanded, grid, environment or unavailable are exempt: alarms inside them are neither true nor false.
+labels are stops of at least one day that the farms' own records attribute to a fault: at Hill of Towie, SCADA downtime
+runs in which the turbine's stop-cause timer for faults dominates; at Penmanshiel and Kelmarsh, forced outages in the
+availability log (reading rules ours). They are not work orders, they are stops the SCADA already reports, and they
+contain no partial losses; a full-day stop also forces the energy below half of the peers, so the labels are not
+independent of the energy signal in the way maintenance records would be. Stops logged as commanded, grid,
+environment or unavailable are exempt: alarms inside them are neither true nor false.
 \paragraph{PV, injected faults} PVDAQ systems 9069 and 7333 \citep{Deline2021PVDAQ}, 143 and 102 units, with injected
 steps (5 to 30\,\%), slow ramps and one-to-two-day outages, 20 seeds, in the year after the history. Real PV outage labels
 are not used as evidence: 63\,\% of them turned out to be missing-data episodes.
@@ -399,10 +432,13 @@ Table~\ref{tab:datasets} summarises the data and Fig.~\ref{fig:protocol_diagram}
 \end{figure}
 
 \subsection{Methods compared}
-All competitors run at their published settings; each is our port with one main deviation. The Leloux-type peer rule
-(median minus three standard deviations; the group median replaces correlation-weighted neighbours)
-\citep{Leloux2014PerformanceToPeers}. The Severiano-style duration rule (the peer median replaces the physical
-expectation) \citep{Severiano2026RuleBasedPV}. The peer index of Ali, run from the authors' public code on PV only
+All competitors run at their published settings; each is our port, with the deviations listed in
+Table~\ref{tab:competitors}. The peer rule after \citet{Leloux2014PerformanceToPeers}
+(median minus three standard deviations; the group median replaces correlation-weighted neighbours); the published rule
+tests each day on its own, and in the wind comparison we use our reading with a three-day on-delay, while the CARE run
+and the design-rate check use the published per-test rule. The duration rule after \citet{Severiano2026RuleBasedPV}, a
+recent photovoltaic method that we adapt by replacing the physical expectation with the peer median and apply to
+wind turbines, which its authors did not. The peer index of Ali, run from the authors' public code on PV only
 \gap{cite as code release: URL and commit c3c128a; the paper itself could not be verified}. The CARE autoencoder from
 the authors' code, on CARE only \citep{guck2024care,Roelofs2021ARCANA}. Two reference rows, not competitors: our 2021
 fleet-calibrated method and our ESWA 2024 method \citep{wadinger2024adaptable}, both fitted on the history and run
@@ -415,23 +451,38 @@ Table~\ref{tab:competitors} compares the methods, the reference each uses and ho
 \input{tab_competitors}
 \end{table}
 
-\subsection{Protocol and statistics}
+\subsection{Protocol and statistics}\label{sec:protocol}
 The first year is history; everything runs forward and causally. Each method is first run at its published setting.
 For the main comparison our outage threshold is then set, by bisection, so that our false-alarm count on a fleet
-equals the competitor's count there, and recall is compared on the same faults; a match is accepted within 0.8 to 1.25 times the target count, and all
-reported matches hit it exactly. On wind this count uses the labels,
-because a false alarm is defined against them; the comparison is therefore not label-free, and we say so. Intervals are
-95\,\% paired bootstrap intervals over turbines and calendar months (2000 draws); $p$-values across the two primary
-competitors are Holm-adjusted.
+equals the competitor's count there, and recall is compared on the same faults. Only our threshold is moved; the
+competitors stay at their published settings. A match is accepted within 0.8 to 1.25 times the target count; all
+matches of the final method hit the target exactly, two matches of the first combined rule did not (1221 against 1220
+and 460 against 473). On wind the false-alarm count is defined against the labels, so the comparison is not label-free.
+Intervals are 95\,\% paired bootstrap intervals over turbines and calendar months (2000 draws) and do not include the
+variability of the matching step. $p$-values are Holm-adjusted over the two primary competitors in the development
+comparison and over the three pre-registered tests in the withheld year; all other comparisons are descriptive.
+
+\subsection{Evaluation details}
+An opening counts as a detection when it falls in $[\text{onset}, \text{end} + 2\,\text{d}]$ of a labelled episode of
+the same unit; on wind a new opening is required, while on injected PV faults an alarm already open at the onset is
+also credited; Section~\ref{sec:results} reports PV under both rules, and the text uses the stricter wind rule. Exempt stops are widened by two days on each side. Each unit
+needs $W = 90$ valid days of warm-up before it can alarm. The match bisects the outage cut over $[0.06, 1.5]$ on a
+log scale in 24 steps and breaks ties towards the more sensitive setting. At Hill of Towie a downtime run is a run of
+10-min periods with the turbine ready less than half the time, merged across gaps of at most one hour and longer than
+one day.
 
 \subsection{Disclosures}
-Every fleet was seen during development; the development results are exploratory. Two choices were made after seeing
-data: the split into alarm types, after the first combined rule lost its pre-stated comparison
-(Section~\ref{sec:firstrule}), and the rolling outage baseline, after the frozen baseline caused false outage alarms
-at Hill of Towie. The ESWA 2024 reference row was added after all main results, with its settings stated before its
-run. A separate year was withheld and scored once (Section~\ref{sec:withheld}). Two earlier methods of ours, a
-three-channel fleet monitor and an adaptive model with a fixed rule, failed their pre-registered tests and are not
-reported here. \gap{decide how much of this the paper discloses.}
+Every fleet was seen during development; the development results are exploratory. Choices made after seeing data:
+the low-energy gate; the per-unit baseline; the protected baseline, selected in a design grid; the split into alarm
+types, after the first combined rule lost its pre-stated comparison (Section~\ref{sec:firstrule}); scoring wind on the
+outage alarm only; the outage closing rule; the rolling outage baseline, after the frozen baseline caused false outage
+alarms at Hill of Towie; and the Hill of Towie label rule. The ESWA 2024 reference row, the operating curve, the
+final-method case study and the analyses of Sections~\ref{sec:stoplength} were added after the main results, each with
+its settings stated before its run. A separate year was withheld and scored once (Section~\ref{sec:withheld}); its
+pre-registration is a commit in our repository, timestamped before the download, not an external registry. Two earlier
+methods of ours, a three-channel fleet monitor and an adaptive model with a fixed rule, failed their pre-registered
+tests and are not reported here. The analysis software, the pre-registration documents and all runs were prepared
+with AI assistance under the authors' direction (see the declaration); every run is recorded with its code commit.
 
 % =====================================================================================================================
 \section{Results}\label{sec:results}
@@ -440,8 +491,9 @@ reported here. \gap{decide how much of this the paper discloses.}
 \subsection{Published settings}
 Table~\ref{tab:wind_published_final} shows every method at its published setting on the three wind farms. The outage
 alarm raises 2.32 false alarms per turbine-year pooled and finds 0.83 of the faults with a median delay of one day. The
-Severiano-style rule raises about as many false alarms (2.16) but finds 0.41; the Leloux-type rule is almost silent
-(0.04 false alarms per turbine-year) and finds 0.31; the 2021 method raises the most false alarms (8.27) and finds 0.05.
+duration rule raises about as many false alarms (2.16) but finds 0.41; our three-day reading of the peer rule is almost
+silent (0.04 false alarms per turbine-year) and finds 0.31, while the published per-test peer rule raises 2.2 and finds
+0.79 (Table~\ref{tab:ondelay}); the 2021 method raises the most false alarms (8.27) and finds 0.05.
 At published settings the methods sit at very different operating points, so these numbers do not yet rank them.
 \begin{table}
 \centering\tabfont
@@ -450,13 +502,19 @@ At published settings the methods sit at very different operating points, so the
 \end{table}
 
 \subsection{The first, combined rule}\label{sec:firstrule}
-Our first version kept one alarm per unit for both outages and lasting losses. In its pre-stated comparison it found
-fewer wind faults than both peer rules at their false-alarm counts: $-0.10$ $[-0.17, -0.05]$ against the Leloux-type
-rule and $-0.09$ $[-0.18, 0.00]$ against the Severiano-style rule (Table~\ref{tab:wind_matched_combined}). The cause
-was structural, not statistical: the lasting-loss part kept the single alarm open on 66\,\% of Hill of Towie
-unit-days, so 111 of its 184 faults began while an alarm was already open and could not open a new one
-(Table~\ref{tab:diag}). Every additional fault found by the separate outage alarm fell under such an already-open
-alarm. This result motivated the split into alarm types.
+Our first version kept one alarm per unit for both outages and lasting losses. At published settings it found 0.36,
+0.46 and 0.57 of the faults on the three farms, against 0.80, 0.85 and 0.93 for a separate outage alarm: the
+lasting-loss part kept the single alarm open on 66\,\% of Hill of Towie unit-days, so 111 of its 184 faults began
+while an alarm was already open and could not open a new one (Table~\ref{tab:diag}), and every additional fault found
+by the separate outage alarm fell under such an already-open alarm. In its pre-stated matched comparison it found fewer
+faults than the peer rule ($-0.10$ $[-0.17, -0.05]$) and, not significantly, than the duration rule ($-0.09$
+$[-0.18, +0.003]$, Holm-adjusted $p = 0.068$; Table~\ref{tab:wind_matched_combined}). That matched result is
+confounded: the pre-stated matching moved both thresholds together (outage cut ten times the lasting-loss cut), which
+raised the outage cut to 1.6--5.0 at the competitors' counts, where no outage can trigger. Masking explains the gap at
+published settings but not the matched loss: at the matched points only 10\,\% of faults began under an already-open
+combined alarm (6.5\,\% for the separate outage alarm). A re-match with only the outage cut moved is not possible: with
+the lasting-loss cut fixed, the combined rule never gets below 1539, 882 and 361 false alarms on the three farms,
+against targets of 598, 30 and 25.
 \begin{table}
 \centering\tabfont
 \caption{}\label{tab:wind_matched_combined}
@@ -478,29 +536,61 @@ first day.
 \end{figure}
 
 \subsection{Real wind faults at each competitor's false-alarm count}
-Table~\ref{tab:wind_matched_outage} gives the main result. At the Severiano-style rule's false-alarm count the outage
-alarm finds 0.82 of the 293 faults against 0.41, a difference of $+0.41$ $[0.28, 0.53]$, consistently on all three farms.
-At the 2021 method's count it finds 0.82 against 0.05 ($+0.77$ $[0.68, 0.85]$). Against the Leloux-type rule the
-comparison is possible only on Penmanshiel and Kelmarsh (109 faults), because at Hill of Towie the Leloux rule raises so
-few false alarms (12) that our alarm cannot be made as quiet (closest 30); there the outage alarm finds 0.56 against 0.39,
-$+0.17$ $[-0.04, 0.38]$, an interval that includes zero. The delay is one day or less for the outage alarm and two to
-three days for the duration rules, which by design need several bad days.
+Table~\ref{tab:wind_matched_outage} gives the comparison with the competitors as published. At the duration rule's
+false-alarm count our outage alarm finds 0.82 of the 293 faults against 0.41, a difference of $+0.41$ $[0.28, 0.53]$,
+positive on each farm (at Kelmarsh, with 28 faults, $+0.29$ $[0.00, 0.60]$). At the 2021 method's count it finds 0.82
+against 0.05. Against further published-setting ports from our earlier benchmark the differences are $+0.21$
+$[0.08, 0.34]$ (Papatheou), $+0.24$ $[0.13, 0.36]$ (Cambron's EWMA) and $+0.41$ $[0.27, 0.53]$ (Skomedal). Against our
+three-day reading of the peer rule the comparison is possible only on Penmanshiel and Kelmarsh (109 faults): there the
+outage alarm finds 0.56 against 0.39, $+0.17$ $[-0.04, 0.38]$. At Hill of Towie the peer rule raises 12 false alarms;
+our alarm reaches that count only at an outage cut of 2.05, where it finds 0.03 of the faults against the peer rule's
+0.26, and at the peer rule's pooled rate (0.04 false alarms per turbine-year) it finds 0.02 against 0.31: when alarms
+must be almost absent, the three-day peer rule is far better. The delay is one day or less for the outage alarm and two
+to three days for the duration rules.
 \begin{table}
 \centering\tabfont
 \caption{}\label{tab:wind_matched_outage}
 \input{../tables/wind_matched_outage}
 \end{table}
 
+\subsection{What decides recall: the trigger}\label{sec:stoplength}
+The labelled stops last at least two days, our outage alarm can fire after one day, and the duration rule and our
+reading of the peer rule wait three. Table~\ref{tab:ondelay} separates the trigger from the rest of the design. Given a
+one-day trigger, the competitors find almost as much as ours at the same false-alarm count: the duration rule 0.81
+against 0.84 ($+0.03$ $[-0.01, 0.08]$) and the published per-test peer rule 0.79 against 0.82 ($+0.03$
+$[-0.02, 0.08]$). Given a three-day trigger, ours finds 0.51 against the duration rule's 0.41 ($+0.09$
+$[-0.004, 0.19]$) and 0.33 against the peer rule's 0.31. Our own alarm loses 0.31 $[0.21, 0.42]$ of recall when it
+waits three days instead of one. A trivial rule that alarms on one day with energy below half the peers, with no
+per-unit baseline, comes within 0.03 of ours at every count we matched. By stop length, the gain over the duration rule
+lies on stops of two days ($+0.55$ $[0.30, 0.75]$, 106 faults) and three to six days ($+0.37$ $[0.24, 0.51]$, 162);
+on stops of a week or more both find them ($+0.04$ $[0.00, 0.26]$, 25). At equal false alarms, the trigger decides
+most of the recall; the peer reference, the per-unit baseline and the alarm types change it by a few points at most.
+
+What the one-day versions of the competitors do not have is a usable operating point without tuning: at its published
+thresholds the one-day duration rule raises 9.7 false alarms per turbine-year. The published per-test peer rule does
+land well, at 2.2 false alarms per turbine-year and recall 0.79, close to our 2.3 and 0.83.
+
+\subsection{What the per-unit baseline buys}
+At the stated outage cut of 0.5 our alarm raises 700 false alarms over the three farms (2.3 per turbine-year) with
+recall 0.83; the same cut without the per-unit baseline raises 1756 (5.8 per turbine-year) with recall 0.82. Matching a
+competitor's false-alarm count needs labels, which an operator does not have; a stated threshold that lands at a usable
+rate without them is the practical value of the baseline. It does not add recall at equal false alarms.
+\begin{table}
+\centering\tabfont
+\caption{}\label{tab:ondelay}
+\input{../tables/ondelay}
+\end{table}
+
+
 Figure~\ref{fig:forest_wind} shows the same comparisons with their intervals, per farm and pooled, including the
 reference rows. Figure~\ref{fig:operating_curve} shows the whole operating curve of the outage alarm as its threshold
 is varied (an exploratory addition run after the main results): recall rises from 0.65 at 0.5 false alarms per
 turbine-year to 0.83 at 3.3 and 0.84 at 8. The duration rule, the 2021 method and the ESWA 2024 method lie below the
-curve at their published settings. The Leloux-type rule does not: it works at 0.04 false alarms per turbine-year (recall 0.31 pooled), below the
-lowest point of our sweep (0.09, where our alarm finds 0.02 of the faults), so when alarms must be almost absent the
-Leloux rule is the better choice; the comparison at its exact rate is an extrapolation.
+curve at their published settings. The three-day peer rule does not: at its rate of 0.04 false alarms per turbine-year it
+finds 0.31 of the faults, our alarm 0.02.
 \begin{figure}
 \centering
-\includegraphics[width=0.62\textwidth]{../figures/forest_wind}
+\includegraphics[width=\textwidth]{../figures/forest_wind}
 \caption{}\label{fig:forest_wind}
 \end{figure}
 
@@ -512,12 +602,26 @@ Leloux rule is the better choice; the comparison at its exact rate is an extrapo
 
 \subsection{False alarms against the operator's workload}
 Table~\ref{tab:budget} sets the outage alarm's false alarms against the reference levels of
-Section~\ref{sec:workload}. With the rolling outage baseline, Penmanshiel and Kelmarsh raise 0.89 and 0.91 false alarms
-per turbine-year, well inside the onshore failure rate of 3.3; Hill of Towie raises 3.49, at that level. The
-remaining Hill of Towie false alarms come mostly from low-wind days, on which the ratio to the peers is noisy (32\,\% of
-its false openings before the fix, 2.76 per turbine-year against about 0.5 at the other farms). Adding the lasting-loss
-alarm on wind raises the total to 14 to 22 alarms per turbine-year for about three percent more recall, so on wind we
-recommend the outage alarm alone, and the lasting-loss alarm on PV, where lasting partial losses are the main fault.
+Section~\ref{sec:workload}. With the rolling outage baseline, Penmanshiel and Kelmarsh raise 0.89 and 0.91 false
+alarms per turbine-year, about the farms' own labelled fault rates (0.89 and 0.61) and below the onshore failure rate of
+3.3; Hill of Towie raises 3.49, above it, against a labelled fault rate of 1.11. The precision is 0.18, 0.35 and 0.26:
+at Hill of Towie about four of five alarms are false. The operator handles every opening, true or false: in total
+our alarm opens 5.12, 2.20 and 2.15 times per turbine-year (5.43 in the withheld year), about 2.1, 0.6 and 0.25
+notifications per farm and week; the exemption of logged non-fault stops
+removes 29\,\% of raw false openings at Penmanshiel and Kelmarsh but 7.8\,\% at Hill of Towie, so the rows are not
+like-for-like. The remaining Hill of Towie false alarms come mostly from low-wind days, on which the ratio to the peers
+is noisy (32\,\% of its false openings before the fix, 2.76 per turbine-year against about 0.5 at the other farms).
+Recorded wind stops contain no partial losses, so the wind data can show the cost of the lasting-loss alarm but not its
+benefit: at its published threshold, with the earlier frozen baseline, all alarm types together raised 14 to 22 alarms
+per turbine-year; with its threshold set label-free from the history year it added 0.027 recall for 0.65 openings per
+turbine-year. We therefore run the outage alarm alone on wind and leave the benefit of the lasting-loss alarm on wind
+untested.
+
+On PV the picture is starker. At its published settings our alarm opens 0.17 (outage) plus 0.54 (lasting loss) false
+alarms per unit-year on the fault-free PVDAQ fleets, about 8 to 140 times the string-level reference of
+Section~\ref{sec:workload}, and on the module-level case study 4.3 per module-year, orders of magnitude above the
+module-level reference. Module-level alarming is outside any plausible ticket budget; on PV the alarms would have to be
+aggregated to string or inverter level.
 \begin{table}
 \centering\tabfont
 \caption{}\label{tab:budget}
@@ -525,13 +629,17 @@ recommend the outage alarm alone, and the lasting-loss alarm on PV, where lastin
 \end{table}
 
 \subsection{Injected PV faults}
-Table~\ref{tab:pv_types_matched} compares each alarm type with each competitor at the competitor's count of alarms on
-the fault-free follow-up year. Short outages of one to two days are found 0.93 of the time, against 0.02 to 0.08 for the
-Severiano-style rule, the Leloux-type rule and the 2021 method, which by design need several bad days in a row. Ali's
-peer index finds them better (0.99 against 0.92, $-0.07$ $[-0.13, -0.02]$, on system 7333 only, because on 9069 our alarm
-cannot be made as loud as Ali's). Lasting steps of 5 to 30\,\% are found more often than by all four competitors at the
-same alarm count, by $+0.07$ (Ali) to $+0.65$ (2021 method), and 84\,\% of their fault days stay under an open alarm.
-Slow ramps are listed in the monthly report in 99.8\,\% of cases, with a median delay of 55 days.
+On PV we report recall under the wind credit rule, a new opening inside the fault window; crediting an alarm already
+open at the onset, as in Table~\ref{tab:pv_types_matched}, flatters methods that alarm often. Short outages of one to
+two days are found 0.92 of the time by our outage alarm, against 0.00 to 0.04 for the duration rule, our three-day peer
+rule and the 2021 method, which wait several days: the same trigger effect as on wind. Ali's peer index, which can
+alarm after one day, finds them more often (0.96 against 0.89 on system 7333, $-0.07$ $[-0.14, -0.002]$). For lasting
+steps of 5 to 30\,\%, our lasting-loss alarm finds more than the duration rule ($+0.24$ $[0.17, 0.31]$) and the 2021
+method ($+0.49$), as many as the peer rule ($+0.01$ $[-0.06, 0.08]$), and fewer than Ali's index ($-0.28$
+$[-0.34, -0.23]$). For slow ramps it finds fewer than the duration rule ($-0.13$ $[-0.19, -0.08]$) and more than the
+peer rule, Ali's index and the 2021 method; the monthly slow-loss report lists 99.8\,\% of ramps with a median delay of
+55 days. At the same alarm count our precision is higher than the competitor's for outages, except against Ali's
+index, and lower for lasting steps.
 \begin{table}
 \centering\tabfont
 \caption{}\label{tab:pv_types_matched}
@@ -554,10 +662,13 @@ had 30\,\% of turbines in a grid or environment stop (the maximum was 23.8\,\%),
 stops.
 
 \subsection{CARE}
-Table~\ref{tab:care} gives the CARE score under the benchmark's own protocol. Our rule scores 0.542 (interval 0.467 to
-0.610), the best of the peer methods (Leloux-type 0.498, Severiano-style 0.461; 2021 method 0.514). The CARE autoencoder
-scores 0.607 in our re-run; the published 0.66 was not reproduced. The autoencoder uses each turbine's full SCADA,
-our rule only the power of the peers. Our interval overlaps the random baseline (0.513), so we do not claim to beat it.
+Table~\ref{tab:care} gives the CARE score under the benchmark's own protocol. Our first, combined rule scores 0.542
+(interval 0.467 to 0.610), the final method with outage and lasting-loss alarms combined 0.542 (0.468 to 0.612) and the
+outage alarm alone 0.490 (0.437 to 0.532); the peer rule scores 0.498, the duration rule
+0.461 and the 2021 method 0.514, and all intervals overlap each other and the random baseline (0.513), so no ranking is
+claimed. Datasets without time-aligned peers (35 of 95) are scored as ``all normal'' for peer methods. The CARE
+autoencoder scores 0.607 in our re-run (published 0.66, not reproduced); it uses each turbine's full SCADA, the peer
+methods only the power of the peers.
 \begin{table}
 \centering\tabfont
 \caption{}\label{tab:care}
@@ -565,7 +676,8 @@ our rule only the power of the peers. Our interval overlaps the random baseline 
 \end{table}
 
 \subsection{Our earlier method as a reference}
-Run per unit on its own daily energy, as published, the ESWA 2024 method raises 17.6 false alarms per turbine-year and
+This row is context, not a competitor: the method was designed for the signals of one system, and here it runs per
+turbine on daily energy with a window we chose. Run this way, the ESWA 2024 method raises 17.6 false alarms per turbine-year and
 finds 0.16 of the wind faults (Table~\ref{tab:eswa_wind}). At its false-alarm count the outage alarm finds 0.82,
 $+0.66$ $[0.55, 0.77]$. On injected PV faults it finds every lasting step (1.00 against our 0.94) and most ramps, but it
 opens 20.3 alarms per unit-year on the fault-free fleet against our 0.17 to 0.67, so no matched PV comparison is
@@ -588,7 +700,8 @@ In our earlier benchmark of the published methods (Fig.~\ref{fig:ceiling}), six 
 ceiling on every fleet, but only because they almost never alarmed: their pooled recall was 0.08 to 0.15. A ceiling
 therefore cannot rank methods; a matched count can. Design rates, in turn, can be checked against real labels only
 where the fleet's unlabelled events are rarer than the design (Fig.~\ref{fig:floor}). Where the check was possible,
-Papatheou's rule ran at 1.02 times its design, Ali's at 0.68 times and Leloux's at 1.6 times
+Papatheou's rule ran at 1.02 times its design counted in openings (1.40 with 30-day blocks, 2.24 in alarm days),
+Ali's at 0.68 times and Leloux's at 1.6 times
 \citep{papatheou2015performance,Leloux2014PerformanceToPeers}; the designs of COSMO and Skomedal lie below the
 label-free floor of every fleet and cannot be checked.
 \begin{figure}
@@ -603,13 +716,15 @@ label-free floor of every fleet and cannot be checked.
 \end{figure}
 
 \subsection{Case study}
-On the authors' PV plant, module 1.6.7, which later showed a clear loss (its ratio to its string fell to 0.71 in
-September and 0.53 in October), is flagged on 22 August 2021 by our rule run forward, against 8 September for the 2021
-method run forward; the 2021 paper's ``5 August'' was an in-sample readout. Our rule raises 4.7 alarms per unit-year
-against 23 for the 2021 method (Table~\ref{tab:case}). The table comes from the first, combined rule. Re-run with the
-final method (an exploratory addition after the main results), the alarm raises 4.3 alarms per unit-year against 23 for
-the 2021 method, at most 14 modules on its worst day against 133, and still flags module 1.6.7 on 22 August
-(Fig.~\ref{fig:case_timeline}).
+The authors' PV plant is unlabelled, so this section illustrates alarm volume and timing only; it is not evidence of
+accuracy. Its history covers 60 days, shorter than the 90-day baseline window, so no unit completes its warm-up before
+monitoring starts. With the final method our alarm opens 4.3 alarms per module-year on 128 of 152 modules (at most 14
+modules on one day), against 0.83 for the duration rule, 8.8 for the peer rule, 26.9 for Ali's index and 23.0 for the
+2021 method run forward. Module 1.6.7, whose ratio to its string later fell to 0.71 in September and 0.53 in October,
+is first flagged on 21 August by Ali's index, on 22 August by ours, on 8 September by the 2021 method, on 14 September
+by the duration rule and on 31 October by the peer rule; the 2021 paper's ``5 August'' was an in-sample readout. Ranked
+by alarm days, 1.6.7 comes first for the duration rule and the 2021 method and fifth for ours (Table~\ref{tab:case},
+first combined rule; Fig.~\ref{fig:case_timeline}, final method).
 \begin{table}
 \centering\tabfont
 \caption{}\label{tab:case}
@@ -626,20 +741,28 @@ the 2021 method, at most 14 modules on its worst day against 133, and still flag
 \section{Withheld validation}\label{sec:withheld}
 % =====================================================================================================================
 
-To test the final method on data that had not shaped it, we withheld Hill of Towie 2025. The protocol and pass rules
-were committed before the data were downloaded, the method was frozen, 2024 served as history only, and the run was
-done once on a clean code tree. The year has 29 labelled fault episodes on 21 turbines and 20.07 turbine-years
+To test the final method on data that had not shaped it, we withheld Hill of Towie 2025, a further year of one of
+the development farms. The protocol and pass rules were committed to our repository before the data were downloaded,
+the method was frozen, 2024 served as history only, and the run was done once on a clean code tree. The year has 29 labelled fault episodes on 21 turbines and 20.07 turbine-years
 (Table~\ref{tab:withheld}).
 
 \begin{description}
 \item[Workload (P1): fail.] The outage alarm raised 3.74 false alarms per turbine-year (75 in 20.07), above the onshore
 failure rate of 3.3 per turbine-year. The development data had predicted this (3.49 over 2016 to 2024, 4.29 in 2024).
-\item[Against the Severiano-style rule (P2): pass.] At its false-alarm count, 0.83 against 0.31, $+0.52$ $[0.14, 0.86]$,
+\item[Against the duration rule (P2): pass.] At its false-alarm count, 0.83 against 0.31, $+0.52$ $[0.14, 0.86]$,
 Holm-adjusted $p = 0.020$.
-\item[Against the Leloux-type rule (P3): not matchable.] Leloux raised no false alarm and three alarms in the whole
-year; the test passes only by its pre-stated ``not matchable'' clause, not by a recall comparison.
-\item[Against the 2021 method (P4): pass.] 0.90 against 0.00, $+0.90$ $[0.60, 1.00]$, Holm-adjusted $p = 0.002$.
+\item[Against the peer rule (P3): not matchable.] The peer rule raised no false alarm and three alarms in the whole
+year; the pre-stated rule counts this as a pass, but no recall comparison was possible, so we do not count it as
+evidence.
+\item[Against the 2021 method (P4): pass, uninformative.] 0.90 against 0.00, $+0.90$ $[0.60, 1.00]$, Holm-adjusted
+$p = 0.002$, against a method that found none of the faults.
 \end{description}
+Nine of the 29 faults began on the same day (3 October 2025) on nine turbines, more than the 30\,\% fleet-wide
+threshold. Without them the difference against the duration rule is $+0.50$ $[0.07, 0.94]$ on 20 faults. Fleet-wide
+folding entered neither the withheld nor the development scoring: folded alarms were counted as ordinary openings (93,
+12 and 15 on the three development farms). The year therefore agrees with the development result against the
+three-day duration rule, a difference that, by Section~\ref{sec:stoplength}, mainly reflects the trigger; with 29
+faults on one farm it cannot confirm it.
 The lasting-loss alarm, run as a secondary row, raised 13.7 false alarms per turbine-year for a recall of 0.24 on this
 year, which supports using the outage alarm alone on wind.
 \begin{table}
@@ -652,26 +775,53 @@ year, which supports using the outage alarm alone on wind.
 \section{Discussion}\label{sec:discussion}
 % =====================================================================================================================
 
-\paragraph{What changes for the operator} \gap{the authors' reading.} The results suggest three practical points. A
-false-alarm ceiling says little; the count to compare is the realised one on the operator's own fleet. Separating
-outages from lasting losses keeps one long alarm from masking new faults. And on wind farms, an outage alarm alone stays
-well below the onshore failure rate on two of three farms, while adding a lasting-loss alarm multiplies the workload for little
-gain.
+\paragraph{What the wind results mean} The recorded wind faults are stops that the turbines' SCADA already reports.
+For an operator with SCADA access, our outage alarm adds nothing on these faults; the wind results test whether a
+fleet monitor that sees only daily energy, as many third-party asset managers and portfolio owners do, finds these
+stops at a given false-alarm count. The practical value of the method lies where no device raises an alarm, such as
+partial losses on PV strings, and there our evidence rests on injected faults.
+
+\paragraph{What changes for the operator} \gap{the authors' reading.} A false-alarm ceiling says little; the count to
+compare is the realised one on the operator's own fleet, set against the farm's own fault rate. For outage-type faults,
+how many bad days a rule waits matters more than which detector it uses: a one-day trigger finds about twice the stops
+of a three-day one at the same false-alarm count. Because an operator cannot tune a threshold against labels, a stated
+threshold that lands at a usable rate out of the box is worth more than a small recall gain. Separating outages from
+lasting losses keeps one long alarm from masking new faults. On two of three wind farms the outage alarm's false alarms
+are of the order of the farm's own fault rate; at the third, about four of five alarms are false.
+
+\paragraph{Alarm-management indicators} Of the false outage openings, 14\,\% at Hill of Towie and Penmanshiel re-open
+within seven days of the same turbine's previous close (chattering); one turbine produced 14.7\,\% of the withheld
+year's false alarms (a bad actor); the first, combined alarm stood open on 66\,\% of Hill of Towie unit-days (a standing
+alarm). The outage alarm has no on-delay and closes after one good day, which invites chattering; shelving, an on-delay
+for outages and per-unit re-baselining after repairs are natural extensions \gap{decide whether to test any}.
+
+\paragraph{Deployment} A notification names the unit, the alarm type and the first day; it does not yet estimate the
+lost energy or a likely cause. A new or replaced unit needs 90 valid days before it can alarm; missing days hold every
+state; the alarm runs once a day on the previous day's energy. \gap{CMMS integration and triage time per notification:
+not studied.}
 
 \paragraph{Limitations} The competitors are our ports of published methods, except Ali's index and the CARE
-autoencoder, which ran from the authors' code. Wind labels are full stops, which favour outage-type detectors; partial
-losses on wind are not labelled. PV evidence rests on injected faults. Every development fleet was seen while the
-method was built, and the choices made after seeing data are listed in Section~\ref{sec:benchmark}. On wind, matching the
-false-alarm count uses the labels. The scoring tools of Section~\ref{sec:theory} assume independent tests and explain
-rather than predict the behaviour of the long-memory data. The withheld year failed its workload test at Hill of Towie.
+autoencoder, which ran from the authors' code. Wind labels are full stops already reported by SCADA; partial losses on
+wind are not labelled. PV evidence rests on injected faults, scored with a more lenient credit rule than wind. Every
+development fleet was seen while the method was built, and the choices made after seeing data are listed in
+Section~\ref{sec:benchmark}. On wind, matching the false-alarm count uses the labels, and only our threshold is moved.
+The rolling outage baseline learns every valid day, including outage days: during a long stop it can absorb the outage
+and close the alarm while the unit is still down, and after a repair a new outage may go unflagged until the baseline
+recovers. The data show this only weakly: the four labelled stops of 30 days or more spent a median 56\,\% of their
+days under an open alarm, the alarms closing after 43 to 46 days, and recall within 45 days after a previous fault on
+the same turbine was 0.73 against 0.86 elsewhere ($-0.12$ $[-0.35, 0.08]$). Excluding outage days from the rolling
+baseline would address this but would change the method after its withheld test. The scoring tools of Section~\ref{sec:theory} assume independent tests and explain rather than predict the
+behaviour of the long-memory data. The withheld year failed its workload test at Hill of Towie.
 
 % =====================================================================================================================
 \section{Conclusion}
 % =====================================================================================================================
 \gap{the take-away in the authors' words.} Fleet monitors should be compared at the operator's false-alarm count, not at
-their own operating points. Referencing each unit to its same-day peers and splitting the alarm by operator action
-finds about twice as many real wind faults as a duration rule at the same count, and far more than our earlier
-methods, while the workload at one farm remains at or above the onshore failure rate.
+their own operating points. At the same count, a one-day outage alarm referenced to same-day peers, kept separate from
+a lasting-loss alarm, finds about twice as many recorded wind fault stops as a duration rule adapted from the PV
+literature, a gain that comes mainly from its one-day trigger: given the same trigger, the published rules find almost
+as much. What the alarm adds is a stated threshold that lands at a usable false-alarm rate without labels, and alarm
+types that do not mask each other; its false alarms at one farm remain above the onshore failure rate.
 
 \section*{CRediT authorship contribution statement}
 \gap{CRediT roles.}
@@ -681,13 +831,15 @@ methods, while the workload at one farm remains at or above the onshore failure 
 
 \section*{Data availability}
 The wind and CARE data are public \citep{clerc2025hilloftowie,Plumley2022Penmanshiel,Plumley2022Kelmarsh,Guck2024CAREData};
-the PV data are from PVDAQ \citep{Deline2021PVDAQ}. \gap{code repository; case-study data agreement.}
+the PV data are from PVDAQ \citep{Deline2021PVDAQ}. Every reported number traces to a run recorded with its code
+commit; the competitor ports and the commits of the authors' code we ran (Ali's peer index, the CARE autoencoder) are
+listed there. \gap{code repository URL; case-study data agreement.}
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 During the preparation of this work the authors used Claude (Anthropic) via Claude Code in order to search and screen
-literature, assist in developing the analysis software and the script that draws the graphical abstract from the
-results, and organise and draft text from the authors' results and
-decisions. After using this tool, the authors reviewed and substantially edited the content as needed and take full
+literature; to design, implement and run the analysis software and experiments under the authors' direction, including
+the pre-registration documents and the scoring of all runs; to draw the figures, tables and graphical abstract by script
+from the results; and to organise and draft text from the authors' results and decisions. After using this tool, the authors reviewed and substantially edited the content as needed and take full
 responsibility for the content of the published article. \gap{check against CEP's Guide for Authors; state the actual
 extent of drafting after your rework.}
 

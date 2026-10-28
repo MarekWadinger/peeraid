@@ -1,0 +1,7 @@
+fleet,competitor,target_false_exempt,ours_closest_reachable_bracket_0.06_to_3.0,cut,match_ok,recall_at_that_point,source,stored_bracket_0.06_to_1.5_realised,stored_cut,stored_ok,stored_source
+hot,peers_leloux,12.0,12.0,2.0456895739975955,True,0.03260869565217391,review_wind/20261028T090316Z-ada220e,27.0,1.4812574781331553,False,types_wind_split/20261023T135035Z-084276e
+hot,leloux_pub,442.0,442.0,0.5509322302478706,True,0.8043478260869565,review_wind/20261028T090316Z-ada220e,,,,
+penmanshiel,peers_leloux,1.0,1.0,0.9792490879211023,True,0.49382716049382713,review_wind/20261028T090316Z-ada220e,1.0,0.9792491755062765,True,types_wind_split/20261023T135035Z-084276e
+penmanshiel,leloux_pub,147.0,147.0,0.4183265233958048,True,0.8148148148148148,review_wind/20261028T090316Z-ada220e,,,,
+kelmarsh,peers_leloux,0.0,0.0,0.7968424692812124,True,0.75,review_wind/20261028T090316Z-ada220e,0.0,0.7968424499521544,True,types_wind_split/20261023T135035Z-084276e
+kelmarsh,leloux_pub,82.0,82.0,0.4439923880555329,True,0.9285714285714286,review_wind/20261028T090316Z-ada220e,,,,

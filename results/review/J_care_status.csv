@@ -1,0 +1,4 @@
+farm,n_events,status_ok,status_no_monitored_day,run,status_target_not_monitored,status_off_clock
+A,22,21,1.0,review_care_a/20261028T090647Z-5fabf99,0.0,0.0
+B,15,12,2.0,review_care_b/20261028T090647Z-5fabf99,1.0,0.0
+C,58,27,0.0,review_care_c/20261028T090647Z-5fabf99,0.0,31.0

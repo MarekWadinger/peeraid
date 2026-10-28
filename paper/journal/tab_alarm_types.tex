@@ -1,43 +1,53 @@
-% Alarm types of the final method (option A). Sources: research/ALARM_TYPES.md, src/anomalydetection/simple_rule.py,
-% research/results/alarm_types.md ("What I had to fix where the spec was silent"), research/results/FINAL_EXPERIMENT.md b, c.
-% d_i = unit / same-day peer median - 1, b_i = baseline, x_i = d_i - b_i; all days are valid days (low-energy days skipped).
-\begin{tabular}{@{}p{1.4cm}p{2.9cm}p{2.25cm}p{2.05cm}p{2.25cm}p{1.8cm}@{}}
+% Alarm types of the final method. Sources: research/ALARM_TYPES.md, src/anomalydetection/simple_rule.py,
+% src/anomalydetection/alarm_types.py, research/results/alarm_types.md ("What I had to fix where the spec was silent"),
+% research/results/FINAL_EXPERIMENT.md b, c. Notation as in the method diagram (scripts/fig_method_diagram.py):
+% d = unit / same-day peer median - 1, x = d - b; b_roll rolling, b_prot protected; all days are valid days.
+% Full text width (390 pt): 7 columns, 6 x 6 pt column gaps, 354 pt of p-columns. No automatic hyphenation; breaks only at explicit hyphens.
+\hyphenpenalty=10000
+\begin{tabular}{@{}p{46pt}p{74pt}p{60pt}p{50pt}p{52pt}p{36pt}p{36pt}@{}}
 \toprule
-\raggedright Type & \raggedright Rule & \raggedright Baseline & \raggedright Closes when & \raggedright Operator action, time scale & \raggedright Threshold source \tabularnewline
+\raggedright Type & \raggedright Opens when & \raggedright Baseline & \raggedright Closes when & \raggedright Output; action & \raggedright Value & \raggedright Source (cited / ours) \tabularnewline
 \midrule
 \raggedright Outage
- & \raggedright $x_i = d_i - b_i < -0.5$ on one valid day
- & \raggedright Rolling: median of $d_i$ over the last 90 valid days
- & \raggedright First valid day with $x_i \ge -0.5$
- & \raggedright Unit alarm; acted on within days
- & \raggedright Ours: 0.5, 90 days \tabularnewline
+ & \raggedright $x = d - b_{\mathrm{roll}} < -0.5$ on one valid day
+ & \raggedright $b_{\mathrm{roll}}$: median of $d$, last 90 valid days
+ & \raggedright First valid day with $x \ge -0.5$
+ & \raggedright Unit alarm; dispatch within days
+ & \raggedright $-0.5$; \mbox{90 days}
+ & \raggedright Ours \tabularnewline
 \addlinespace
 \raggedright Lasting loss
- & \raggedright Median of $x_i$ over the last $n = 7$ valid days $< -0.05$
- & \raggedright Protected: median of $d_i$ over the last 90 valid days without an open alarm
+ & \raggedright Median of $x = d - b_{\mathrm{prot}}$ over the last $n$ valid days $< -0.05$
+ & \raggedright $b_{\mathrm{prot}}$: median of $d$, last 90 valid days without an open alarm
  & \raggedright That median $\ge -0.025$
- & \raggedright Unit alarm; acted on within weeks
- & \raggedright $n = 7$, about a week \citep{Walker2018OMBestPractices}; ours: 5\,\%, 2.5\,\%, 90 days \tabularnewline
+ & \raggedright Unit alarm; repair planned within weeks
+ & \raggedright $n = 7$
+ \newline $-0.05$; $-0.025$; \mbox{90 days}
+ & \raggedright $n$: \citet{Walker2018OMBestPractices}
+ \newline rest: ours \tabularnewline
 \addlinespace
 \raggedright Slow loss
- & \raggedright 30-day median of $d_i$ minus its history-year median $< -0.03$, checked at each month end (at least 7 valid days in the 30)
- & \raggedright History-year median of $d_i$
+ & \raggedright 30-day median of $d$ minus its history-year median $< -0.03$, checked at each month end (at least 7 valid days in the 30)
+ & \raggedright History-year median of $d$
  & \raggedright No state; checked again next month
- & \raggedright Line in a monthly report, not an alarm; maintenance planning
- & \raggedright Ours: 3\,\%, 30 days, 7 days \tabularnewline
+ & \raggedright Line in the monthly report, not an alarm
+ & \raggedright $-0.03$; \mbox{30 days}; \mbox{7 days}
+ & \raggedright Ours \tabularnewline
 \addlinespace
-\raggedright Fleet-wide event
- & \raggedright At least 30\,\% of a peer group's units open an outage or lasting-loss alarm on the same day
+\raggedright \mbox{Fleet-wide} event
+ & \raggedright At least 30\,\% of the group alarm (outage or lasting loss) on the same day
  & \raggedright None (counts unit alarms)
- & \raggedright Consecutive event days form one event
- & \raggedright One group event; the unit alarms are folded into it; site-level cause (e.g.\ snow, hail)
- & \raggedright Ours: 30\,\% \tabularnewline
+ & \raggedright After the last of the consecutive event days
+ & \raggedright One group event; its unit alarms are folded into it
+ & \raggedright 30\,\%
+ & \raggedright Ours \tabularnewline
 \addlinespace
 \raggedright Data problem
  & \raggedright Unit missing on at least 2 consecutive days while at least 50\,\% of its peers report
- & \raggedright None
- & \raggedright The unit reports, or fewer than half of its peers do
- & \raggedright Data alarm, kept apart from fault alarms; communication check
- & \raggedright Ours: 2 days, 50\,\% \tabularnewline
+ & \raggedright None (uses the reporting count)
+ & \raggedright First day the unit reports, or fewer than half of its peers do
+ & \raggedright Data alarm, kept apart from faults; check the data link
+ & \raggedright \mbox{2 days}; 50\,\%
+ & \raggedright Ours \tabularnewline
 \bottomrule
 \end{tabular}

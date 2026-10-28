@@ -1,0 +1,33 @@
+analysis,vs,method,scope,match_ok_all_fleets,n_faults,recall,n_start_under_open_alarm,share_start_under_open,n_missed,n_missed_start_under_open,cut,target_false,realised_false
+C masking,rule_xy,combined_outcut,hot,False,184,0.07065217391304347,172.0,0.9347826086956522,171.0,171.0,0.0600,598.0,1539.0
+C masking,rule_xy,combined_outcut,penmanshiel,False,81,0.3950617283950617,35.0,0.43209876543209874,49.0,35.0,1.1282,30.0,880.0
+C masking,rule_xy,combined_outcut,kelmarsh,False,28,0.03571428571428571,27.0,0.9642857142857143,27.0,27.0,0.0600,25.0,361.0
+C masking,rule_xy,combined_outcut,pooled,False,293,0.15699658703071673,234.0,0.7986348122866894,247.0,233.0,"0.0600,1.1282,0.0600",653.0,2780.0
+C masking,rule_xy,combined_coupled,hot,True,184,0.30978260869565216,27.0,0.14673913043478262,127.0,26.0,0.1631,598.0,598.0
+C masking,rule_xy,combined_coupled,penmanshiel,True,81,0.2962962962962963,2.0,0.024691358024691357,57.0,2.0,0.1801,30.0,30.0
+C masking,rule_xy,combined_coupled,kelmarsh,True,28,0.5,1.0,0.03571428571428571,14.0,1.0,0.2101,25.0,25.0
+C masking,rule_xy,combined_coupled,pooled,True,293,0.3242320819112628,30.0,0.10238907849829351,198.0,29.0,"0.1631,0.1801,0.2101",653.0,653.0
+C masking,rule_xy,ours_1d,hot,True,184,0.8152173913043478,15.0,0.08152173913043478,34.0,12.0,0.4943,598.0,598.0
+C masking,rule_xy,ours_1d,penmanshiel,True,81,0.8024691358024691,3.0,0.037037037037037035,16.0,3.0,0.6365,30.0,30.0
+C masking,rule_xy,ours_1d,kelmarsh,True,28,0.8928571428571429,1.0,0.03571428571428571,3.0,1.0,0.5486,25.0,25.0
+C masking,rule_xy,ours_1d,pooled,True,293,0.8191126279863481,19.0,0.06484641638225255,53.0,16.0,"0.4943,0.6365,0.5486",653.0,653.0
+C masking,peers_leloux,combined_outcut,hot,False,184,0.07065217391304347,172.0,0.9347826086956522,171.0,171.0,0.0600,12.0,1539.0
+C masking,peers_leloux,combined_outcut,penmanshiel,False,81,0.3950617283950617,35.0,0.43209876543209874,49.0,35.0,1.1282,1.0,880.0
+C masking,peers_leloux,combined_outcut,kelmarsh,False,28,0.03571428571428571,27.0,0.9642857142857143,27.0,27.0,0.0600,0.0,361.0
+C masking,peers_leloux,combined_outcut,pooled,False,293,0.15699658703071673,234.0,0.7986348122866894,247.0,233.0,"0.0600,1.1282,0.0600",13.0,2780.0
+C masking,peers_leloux,combined_coupled,hot,True,184,0.1793478260869565,8.0,0.043478260869565216,151.0,8.0,0.4676,12.0,12.0
+C masking,peers_leloux,combined_coupled,penmanshiel,True,81,0.20987654320987653,1.0,0.012345679012345678,64.0,1.0,0.2988,1.0,1.0
+C masking,peers_leloux,combined_coupled,kelmarsh,True,28,0.4642857142857143,1.0,0.03571428571428571,15.0,1.0,0.4086,0.0,0.0
+C masking,peers_leloux,combined_coupled,pooled,True,293,0.2150170648464164,10.0,0.034129692832764506,230.0,10.0,"0.4676,0.2988,0.4086",13.0,13.0
+C masking,peers_leloux,ours_1d,hot,False,184,0.03260869565217391,1.0,0.005434782608695652,178.0,1.0,1.4813,12.0,27.0
+C masking,peers_leloux,ours_1d,penmanshiel,True,81,0.49382716049382713,1.0,0.012345679012345678,41.0,0.0,0.9792,1.0,1.0
+C masking,peers_leloux,ours_1d,kelmarsh,True,28,0.75,1.0,0.03571428571428571,7.0,1.0,0.7968,0.0,0.0
+C masking,peers_leloux,ours_1d,pooled,False,293,0.22866894197952217,3.0,0.010238907849829351,226.0,2.0,"1.4813,0.9792,0.7968",13.0,28.0
+C masking,published settings,combined_v6,hot,,184,0.358695652173913,113.0,0.6141304347826086,118.0,111.0,,,1956.0
+C masking,published settings,combined_v6,penmanshiel,,81,0.4567901234567901,40.0,0.49382716049382713,44.0,40.0,,,918.0
+C masking,published settings,combined_v6,kelmarsh,,28,0.5714285714285714,11.0,0.39285714285714285,12.0,11.0,,,479.0
+C masking,published settings,combined_v6,pooled,,293,0.4061433447098976,164.0,0.5597269624573379,174.0,162.0,,,3353.0
+C masking,published settings,ours_1d,hot,,184,0.8152173913043478,15.0,0.08152173913043478,34.0,12.0,,,577.0
+C masking,published settings,ours_1d,penmanshiel,,81,0.8395061728395061,3.0,0.037037037037037035,13.0,3.0,,,81.0
+C masking,published settings,ours_1d,kelmarsh,,28,0.9285714285714286,1.0,0.03571428571428571,2.0,1.0,,,42.0
+C masking,published settings,ours_1d,pooled,,293,0.8327645051194539,19.0,0.06484641638225255,49.0,16.0,,,700.0

@@ -277,6 +277,25 @@ def analysis_c(w: dict) -> pd.DataFrame:
     return t, pd.DataFrame(m)
 
 
+def analysis_c_scan() -> pd.DataFrame:
+    """Combined rule scanned over d_big (d_small 0.05): counts, recall and masking (added after the first run)."""
+    w = wind_run("review_combined_scan")
+    fl = {k: v for k, v in w.items() if not k.startswith("_")}
+    grid = sorted({r["knob"] for f in fl.values() for r in f["rows"]})
+    rows = []
+    for d in grid:
+        rs = {f: next(r for r in fl[f]["rows"] if r["knob"] == d) for f in fl}
+        n_f = sum(len(fl[f]["episodes"]) if "episodes" in fl[f] else rs[f]["metrics"]["n_episodes"] for f in fl)
+        row = {"d_big": d, "pooled_false_exempt": sum(r["metrics"]["n_false_exempt"] for r in rs.values()),
+               "pooled_recall": sum(r["metrics"]["n_detected"] for r in rs.values()) / n_f,
+               "pooled_share_start_under_open": sum(r["params"]["n_start_open"] for r in rs.values()) / n_f, "source": w["_run"]}  # fmt: skip
+        for f in fl:
+            row[f"{f}_false_exempt"] = rs[f]["metrics"]["n_false_exempt"]
+            row[f"{f}_recall"] = rs[f]["metrics"]["recall"]
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def analysis_d(w: dict) -> pd.DataFrame:
     P = []
     for comp in ("rule_xy", "rule_xy_1d", "peers_leloux", "leloux_pub", "v2021"):
@@ -616,6 +635,7 @@ def main() -> None:
     c1, c2 = analysis_c(w)
     out["C_combined_recall"], out["C_masking"] = c1, c2
     out["D_trivial"] = analysis_d(w)
+    out["C_combined_scan"] = analysis_c_scan()
     e1, e2 = analysis_e(w)
     out["E_workload"], out["E_withheld_p2"] = e1, e2
     g1, g2 = analysis_g(w)
@@ -639,7 +659,7 @@ def main() -> None:
     for k, t in out.items():
         t.to_csv(OUT / f"{k}.csv", index=False)
         print(f"== {k} ({len(t)} rows)")
-    (OUT / "runs.json").write_text(json.dumps({"review_wind": w["_run"]}))
+    (OUT / "runs.json").write_text(json.dumps({"review_wind": w["_run"]}) + "\n")
 
 
 if __name__ == "__main__":

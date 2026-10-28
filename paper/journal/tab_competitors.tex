@@ -1,45 +1,45 @@
-% Methods compared. Sources: research/baselines.md 1.1, research/results/FINAL_EXPERIMENT.md e, results/safeprocess/competitors.json,
-% research/results/eswa2024_reference.md, research/results/v6.md (setup). Data: wind = Hill of Towie, Penmanshiel, Kelmarsh;
-% PV = PVDAQ 9069 and 7333 with injected faults; withheld = Hill of Towie 2025.
-\begin{tabular}{@{}p{2.3cm}p{1.9cm}p{3.05cm}p{2.0cm}p{3.6cm}@{}}
+% Methods compared. Sources: research/baselines.md 1.1 (all port deviations), research/results/FINAL_EXPERIMENT.md e,
+% results/safeprocess/competitors.json, research/results/eswa2024_reference.md, research/results/v6.md (setup),
+% research/results/journal_extras.md (case study with the final method). Data: wind = Hill of Towie, Penmanshiel,
+% Kelmarsh; PV = PVDAQ 9069 and 7333 with injected faults; withheld = Hill of Towie 2025.
+% Leloux variants: leloux_pub (published per-test rule, n = 1) for CARE and the design-rate check; peers_leloux (our
+% reading, 3-day on-delay) for wind, PV, case, withheld.
+% Code commits (Ali c3c128a, CARE EnergyFaultDetector 43ee4a2) belong in the Data availability section.
+% Full text width (390 pt): 4 columns, 3 x 6 pt column gaps, 372 pt of p-columns.
+% No automatic hyphenation (names stay whole); breaks only at explicit hyphens.
+\hyphenpenalty=10000
+\begin{tabular}{@{}p{54pt}p{98pt}p{72pt}p{148pt}@{}}
 \toprule
-\raggedright Method & \raggedright Reference used & \raggedright Published setting; design false-alarm rate & \raggedright Data used here & \raggedright Implementation; main deviation \tabularnewline
+\raggedright Method & \raggedright Reference; published setting and design rate & \raggedright Data used & \raggedright Implementation; every deviation of our port \tabularnewline
 \midrule
-\raggedright Leloux-type \citep{Leloux2014PerformanceToPeers}
- & \raggedright Peers
- & \raggedright Below median $-3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
+\raggedright Peer rule (Leloux)
+ & \raggedright Peers \citep{Leloux2014PerformanceToPeers}; below median $-\,3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
+ & \raggedright Published rule ($n = 1$): CARE, design-rate check. Our reading (3-day on-delay): wind, PV, case, withheld
+ & \raggedright Our port: group median, not correlation-weighted neighbours (about 10\,km); centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; 3-day on-delay in the wind comparison (our reading) \tabularnewline
+\raggedright Duration rule
+ & \raggedright Physical expectation; ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate
  & \raggedright Wind, PV, CARE, case, withheld
- & \raggedright Our port; group median, not weighted systems within 10\,km; centre and $\sigma$ from the history; 3-day on-delay (our reading) \tabularnewline
-\raggedright Severiano-style \citep{Severiano2026RuleBasedPV}
- & \raggedright Physical expectation (peers here)
- & \raggedright Ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate
- & \raggedright Wind, PV, CARE, case, withheld
- & \raggedright Our port; peer median replaces the physical expectation, low-energy gate replaces the cloudy-day filter \tabularnewline
-\raggedright Ali peer index (authors' code, c3c128a)
- & \raggedright Peers (leave-one-out median)
- & \raggedright 99th-percentile threshold, 1\,\% day budget
+ & \raggedright Our port after \citet{Severiano2026RuleBasedPV}, adapted: peer median replaces the physical expectation; low-energy gate replaces the cloudy-day filter \tabularnewline
+\raggedright Ali peer index
+ & \raggedright Leave-one-out peer median; 99th-percentile threshold, 1\,\% day budget
  & \raggedright PV, case
- & \raggedright Authors' code on daily data; no clear-sky normalisation, history-only threshold; paper not verifiable \tabularnewline
-\raggedright CARE autoencoder \citep{guck2024care}
- & \raggedright Per-turbine model (full SCADA)
- & \raggedright CARE's own thresholds; CARE score 0.66; no design rate
+ & \raggedright Code release by the authors (paper not available to us), run on daily data; no clear-sky normalisation; threshold from the history only \tabularnewline
+\raggedright CARE autoencoder
+ & \raggedright Per-turbine model on full SCADA \citep{guck2024care}; score 0.66; no design rate
  & \raggedright CARE
- & \raggedright Benchmark's code (43ee4a2), 5 seeds; our run 0.607, the published 0.66 not reproduced \tabularnewline
+ & \raggedright The benchmark's code, 5 seeds; our run scores 0.607, the published 0.66 is not reproduced \tabularnewline
 \raggedright 2021 method (reference)
- & \raggedright Per-unit model (local KNN)
- & \raggedright Pooled KNN, $c_0 = 0.0046$, $k = 3$; alarm share per unit = estimated contamination $\hat c_i$
+ & \raggedright Local KNN per unit, pooled fit, $c_0 = 0.0046$, $k = 3$; alarm share $= \hat c_i$
  & \raggedright Wind, PV, CARE, case, withheld
- & \raggedright Our code (tag \texttt{method-2021}) fitted on the history, run forward (2021: random day split); missing days 0, no alarm (ours) \tabularnewline
-\raggedright ESWA 2024 (reference) \citep{wadinger2024adaptable}
- & \raggedright Own history (no peers)
- & \raggedright Adaptive Gaussian limits, $q = 0.99735$ ($3\sigma$), protected update
+ & \raggedright Our code (tag \texttt{method-2021}), fitted on the history and run forward (the 2021 paper split days at random); missing days set to 0 and never alarmed (ours) \tabularnewline
+\raggedright ESWA 2024 (reference)
+ & \raggedright Own history \citep{wadinger2024adaptable}; adaptive Gaussian limits, $q = 0.99735$, protected update
  & \raggedright Wind, PV (post hoc)
- & \raggedright Our port of the library, checked against it; unit's own daily energy; 30-day window (ours) \tabularnewline
-\raggedright Ours (option A)
- & \raggedright Peers minus own baseline
- & \raggedright Outage $-0.5$, lasting loss $-0.05$ over 7 days, $W = 90$ (ours); no design rate
- & \raggedright Wind, PV, withheld\textsuperscript{a}
+ & \raggedright Our port of the library, checked against it; the unit's own daily energy; 30-day window (ours) \tabularnewline
+\raggedright Ours
+ & \raggedright Peers minus own baseline; cuts $-0.5$ and $-0.05$ (7 days), $W = 90$ (ours); no design rate
+ & \raggedright Wind, PV, case, withheld; CARE\textsuperscript{a}
  & \raggedright Ours \tabularnewline
 \bottomrule
-\multicolumn{5}{@{}p{12.85cm}@{}}{\textsuperscript{a}\,CARE and the case study were run with the earlier combined rule, not option A.}
+\multicolumn{4}{@{}p{390pt}@{}}{\raggedright\textsuperscript{a}\,The case study uses the final method; CARE was run with the earlier combined rule (re-run with the final method pending). Code commits: see Data availability.}
 \end{tabular}
