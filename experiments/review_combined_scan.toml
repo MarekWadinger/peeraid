@@ -1,0 +1,3 @@
+# review analysis C, robustness scan added after the first run (see experiments/review_combined_scan.py)
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
