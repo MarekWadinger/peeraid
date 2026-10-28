@@ -90,8 +90,7 @@ class Rung:
 RUNGS: tuple[Rung, ...] = (
     # line 121 (ladder) and line 140 (D1): 1,345,036 / 1,320 = 1,019 alarms per WT-yr, 191-1,568 by make.
     Rung("Problem alarms", 191.0, 1568.0, "1,019", "Reder 2016, onshore; 191–1,568 by make", 2.95, mid=1019.0),
-    # line 122 (ladder 23-63) with the exact yearly values of line 60: 23.35 (earlier mean) to 63.45 (2024-25).
-    Rung("Forced outages", 23.35, 63.45, "23–63", "SPARTA 2021–25, offshore", 1.95),
+    # ponytail: the SPARTA forced-outage rung (23-63, line 122) is left out: a report without DOI, not in the bib.
     # line 125: corrective interventions ~8.2 (Walgern 2026, 3 MW); 8.3, ~10 from year 3 (Carroll 2016, line 53).
     Rung("Corrective interventions", 8.2, 10.0, "8.2–10", "Walgern 2026; Carroll 2016, offshore", 1.32),
     # line 126: failures with a spare part, 3.3 onshore, 4.3 offshore (Walgern 2026).
@@ -132,7 +131,7 @@ COLUMNS: tuple[str, ...] = (
     "Ours",
     "Ours,\nwithheld\nyear",
     "Duration\nrule",
-    "Peer rule\n(Leloux)",
+    "Peer rule\n(Leloux), 3 d",
     "2021\nmethod",
     "ESWA\n2024",
 )

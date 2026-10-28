@@ -2,8 +2,8 @@
 % results/safeprocess/competitors.json, research/results/eswa2024_reference.md, research/results/v6.md (setup),
 % research/results/journal_extras.md (case study with the final method). Data: wind = Hill of Towie, Penmanshiel,
 % Kelmarsh; PV = PVDAQ 9069 and 7333 with injected faults; withheld = Hill of Towie 2025.
-% Leloux variants: leloux_pub (published per-test rule, n = 1) for CARE and the design-rate check; peers_leloux (our
-% reading, 3-day on-delay) for wind, PV, case, withheld.
+% Leloux variants: leloux_pub (published per-test rule, n = 1) for wind (trigger comparison), CARE and the design-rate
+% check; peers_leloux (our reading, 3-day on-delay) for wind, PV, case, withheld.
 % Code commits (Ali c3c128a, CARE EnergyFaultDetector 43ee4a2) belong in the Data availability section.
 % Full text width (390 pt): 4 columns, 3 x 6 pt column gaps, 372 pt of p-columns.
 % No automatic hyphenation (names stay whole); breaks only at explicit hyphens.
@@ -14,8 +14,8 @@
 \midrule
 \raggedright Peer rule (Leloux)
  & \raggedright Peers \citep{Leloux2014PerformanceToPeers}; below median $-\,3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
- & \raggedright Published rule ($n = 1$): CARE, design-rate check. Our reading (3-day on-delay): wind, PV, case, withheld
- & \raggedright Our port: group median, not correlation-weighted neighbours (about 10\,km); centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; 3-day on-delay in the wind comparison (our reading) \tabularnewline
+ & \raggedright Published rule ($n = 1$): wind, CARE, design-rate check. Our reading (3-day on-delay): wind, PV, case, withheld
+ & \raggedright Our port: group median, not correlation-weighted neighbours (about 10\,km); centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; our reading adds a 3-day on-delay that the publication does not have \tabularnewline
 \raggedright Duration rule
  & \raggedright Physical expectation; ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate
  & \raggedright Wind, PV, CARE, case, withheld
@@ -38,8 +38,8 @@
  & \raggedright Our port of the library, checked against it; the unit's own daily energy; 30-day window (ours) \tabularnewline
 \raggedright Ours
  & \raggedright Peers minus own baseline; cuts $-0.5$ and $-0.05$ (7 days), $W = 90$ (ours); no design rate
- & \raggedright Wind, PV, case, withheld; CARE\textsuperscript{a}
+ & \raggedright Wind, PV, CARE, case, withheld
  & \raggedright Ours \tabularnewline
 \bottomrule
-\multicolumn{4}{@{}p{390pt}@{}}{\raggedright\textsuperscript{a}\,The case study uses the final method; CARE was run with the earlier combined rule (re-run with the final method pending). Code commits: see Data availability.}
+\multicolumn{4}{@{}p{390pt}@{}}{\raggedright All rows of ours use the final method; CARE also reports the earlier combined rule. Code commits: see Data availability.}
 \end{tabular}

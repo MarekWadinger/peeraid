@@ -1,0 +1,7 @@
+# round-5 M4: stop-cause timers of the nine Hill of Towie 2025 faults starting 2025-10-03 (research/results/review_round5.md); post hoc, descriptive.
+seeds = [0]
+root = "heldout_hot_2025"
+year = 2025
+onset = "2025-10-03"
+first_day = "2025-10-03"
+last_day = "2025-10-06"

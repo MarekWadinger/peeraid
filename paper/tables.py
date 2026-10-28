@@ -14,8 +14,8 @@ NAME = {
     "ours_outage_type": "Outage alarm (ours)",
     "rule_xy": "Duration rule",
     "rule_xy (stored)": "Duration rule",
-    "peers_leloux": "Peer rule (Leloux)",
-    "leloux_pub (stored)": "Peer rule (Leloux)",
+    "peers_leloux": "Peer rule (Leloux), 3 d",
+    "leloux_pub (stored)": "Peer rule (Leloux), 1 d",
     "ali_peer_index": "Ali peer index",
     "v2021": "2021 method",
     "v2021 (this run)": "2021 method",
@@ -268,13 +268,13 @@ def main():
         [
             "Fleet",
             "",
-            "Openings",
-            "False, raw",
-            "False, exempt",
+            r"\shortstack{Openings\\(/turbine-yr)}",
+            r"\shortstack{False, raw\\(/turbine-yr)}",
+            r"\shortstack{False, exempt\\(/turbine-yr)}",
             "Precision",
-            "Labelled faults",
-            "Exempt share",
-            "Per farm-week",
+            r"\shortstack{Labelled faults\\(/turbine-yr)}",
+            r"\shortstack{Exempt share\\(of raw false)}",
+            r"\shortstack{Openings\\(/farm-week)}",
         ],
         [
             [
@@ -289,6 +289,32 @@ def main():
                 n(r["outage_openings_per_farm_week"]),
             ]
             for r in rows("results/review/E_workload.csv")
+        ],
+    )
+
+    # load of every output of the final method at its stated settings, wind (round-4 analysis L9)
+    write(
+        "outputs",
+        [
+            "Fleet",
+            "",
+            r"\shortstack{Outage openings\\(/turbine-yr)}",
+            r"\shortstack{Lasting-loss openings\\(/turbine-yr)}",
+            r"\shortstack{Data alarms\\(/turbine-yr)}",
+            r"\shortstack{Report lines\\(/turbine-yr)}",
+            r"\shortstack{Fleet-wide events\\(/farm-yr)}",
+        ],
+        [
+            [
+                farm.get(r["fleet"], "Hill of Towie 2025 (withheld)"),
+                "",
+                n(r["outage_openings_per_ty"]),
+                n(r["persistent_openings_per_ty"]),
+                n(r["data_alarms_per_ty"]),
+                n(r["slow_loss_lines_per_ty"]),
+                n(r["events_per_farm_year"]),
+            ]
+            for r in rows("results/review/L9_workload.csv")
         ],
     )
 
@@ -310,8 +336,10 @@ def main():
             for r in rows(ew + "wind_matched.csv", vs="safeband", method="safeband")
         ],
     )
-    pv = rows(ew + "pv_published.csv", vs="safeband")
-    ours = {r["type"]: r for r in pv if r["method"] == "ours"}
+    # PV: recall under the wind credit rule (new opening required; round-4 L5), alarm rates at published settings
+    pv = {(r["method"], r["type"]): r for r in rows(ew + "pv_published.csv", vs="safeband")}
+    l5 = {(r["method"], r["kind"]): r for r in rows("results/review/L5_eswa_pv_credit.csv", rule="strict_new_opening")}
+    our_type = {"outage": "outage", "step": "persistent", "ramp": "persistent"}  # ramp: our lasting-loss alarm
     write(
         "eswa_pv",
         [
@@ -325,16 +353,15 @@ def main():
         ],
         [
             [
-                r["kind"],
+                k,
                 "",
-                n(r["recall"]),
-                n(r["fa_per_unit_year"]),
-                n(ours[r["type"]]["recall"]),
-                n(ours[r["type"]]["fa_per_unit_year"]),
-                ci(*(ours[r["type"]][k] for k in ("recall_diff", "recall_diff_lo", "recall_diff_hi"))),
+                n(l5["safeband", k]["mean"]),
+                n(pv["safeband", "outage"]["fa_per_unit_year"]),
+                n(l5["ours", k]["mean"]),
+                n(pv["ours", our_type[k]]["fa_per_unit_year"]),
+                ci(*(l5["ours minus safeband", k][c] for c in ("mean", "ci_lo", "ci_hi"))),
             ]
-            for r in pv
-            if r["method"] == "safeband"
+            for k in ("outage", "step", "ramp")
         ],
     )
 

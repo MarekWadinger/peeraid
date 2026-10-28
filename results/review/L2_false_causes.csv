@@ -1,0 +1,133 @@
+fleet,item,name,count,share,per_unit_year,n_false_exempt,value
+hot,class,a_fault_stop_under_1d,96.0,0.1663778162911612,0.580799045915325,577.0,
+hot,class,b_other_stop_not_exempt,96.0,0.1663778162911612,0.580799045915325,577.0,
+hot,class,c_derating_or_curtailment,25.0,0.043327556325823226,0.15124975154044923,577.0,
+hot,class,d_partial_data,0.0,0.0,0.0,577.0,
+hot,class,e_low_wind,268.0,0.464471403812825,1.6213973365136156,577.0,
+hot,class,f_icing,2.0,0.0034662045060658577,0.012099980123235937,577.0,
+hot,class,f_local_wind_deficit,34.0,0.058925476603119586,0.20569966209501095,577.0,
+hot,class,g_unexplained,17.0,0.029462738301559793,0.10284983104750547,577.0,
+hot,class,h_baseline_offset,39.0,0.06759098786828423,0.23594961240310078,577.0,
+hot,class,i_long_stop_unlabelled,0.0,0.0,0.0,577.0,
+hot,sensitivity low-wind cut 0.05,a_fault_stop_under_1d,96.0,0.1663778162911612,,577.0,
+hot,sensitivity low-wind cut 0.05,b_other_stop_not_exempt,96.0,0.1663778162911612,,577.0,
+hot,sensitivity low-wind cut 0.05,e_low_wind,236.0,0.4090121317157712,,577.0,
+hot,sensitivity low-wind cut 0.05,f_local_wind_deficit,50.0,0.08665511265164645,,577.0,
+hot,sensitivity low-wind cut 0.05,g_unexplained,33.0,0.05719237435008666,,577.0,
+hot,sensitivity low-wind cut 0.05,h_baseline_offset,39.0,0.06759098786828423,,577.0,
+hot,sensitivity low-wind cut 0.1,a_fault_stop_under_1d,96.0,0.1663778162911612,,577.0,
+hot,sensitivity low-wind cut 0.1,b_other_stop_not_exempt,96.0,0.1663778162911612,,577.0,
+hot,sensitivity low-wind cut 0.1,e_low_wind,268.0,0.464471403812825,,577.0,
+hot,sensitivity low-wind cut 0.1,f_local_wind_deficit,34.0,0.058925476603119586,,577.0,
+hot,sensitivity low-wind cut 0.1,g_unexplained,17.0,0.029462738301559793,,577.0,
+hot,sensitivity low-wind cut 0.1,h_baseline_offset,39.0,0.06759098786828423,,577.0,
+hot,sensitivity low-wind cut 0.15,a_fault_stop_under_1d,96.0,0.1663778162911612,,577.0,
+hot,sensitivity low-wind cut 0.15,b_other_stop_not_exempt,96.0,0.1663778162911612,,577.0,
+hot,sensitivity low-wind cut 0.15,e_low_wind,296.0,0.512998266897747,,577.0,
+hot,sensitivity low-wind cut 0.15,f_local_wind_deficit,13.0,0.022530329289428077,,577.0,
+hot,sensitivity low-wind cut 0.15,g_unexplained,10.0,0.01733102253032929,,577.0,
+hot,sensitivity low-wind cut 0.15,h_baseline_offset,39.0,0.06759098786828423,,577.0,
+hot,margin,share_opening_with_peer_ratio_at_least_half,,,,577.0,0.22530329289428075
+hot,margin,share_baseline_at_least_0.25,,,,577.0,0.09705372616984402
+hot,margin,share_within_7_days_of_previous_close,,,,577.0,0.14211438474870017
+hot,margin,share_on_day_with_30pct_of_units_opening,,,,577.0,0.0831889081455806
+hot,margin,n_true_openings,,,,577.0,152.0
+hot,margin,median_e_med_share_of_rated_day,,,,577.0,0.05179071168478261
+hot,dispersion,unit_median_r_min,,,,577.0,-0.3284782447387485
+hot,dispersion,unit_median_r_max,,,,577.0,0.3560459510150962
+hot,dispersion,unit_median_r_iqr,,,,577.0,0.2673241620729313
+hot,dispersion,share_valid_unit_days_x_below_minus_half,,,,577.0,0.027178465719763956
+hot,dispersion,share_monitored_days_low_wind,,,,577.0,0.30424366872005476
+hot,dispersion,mad_sd_r_low_wind_days,,,,577.0,0.37896527149073456
+hot,dispersion,mad_sd_r_high_wind_days,,,,577.0,0.22275220342557583
+hot,counts,n_openings,,,,,846.0
+hot,counts,n_false_raw,,,,,694.0
+hot,counts,unit_years,,,,,165.28952772073922
+penmanshiel,class,a_fault_stop_under_1d,25.0,0.30864197530864196,0.2745662567279069,81.0,
+penmanshiel,class,b_other_stop_not_exempt,18.0,0.2222222222222222,0.19768770484409298,81.0,
+penmanshiel,class,c_derating_or_curtailment,0.0,0.0,0.0,81.0,
+penmanshiel,class,d_partial_data,0.0,0.0,0.0,81.0,
+penmanshiel,class,e_low_wind,30.0,0.37037037037037035,0.3294795080734883,81.0,
+penmanshiel,class,f_icing,0.0,0.0,0.0,81.0,
+penmanshiel,class,f_local_wind_deficit,2.0,0.024691358024691357,0.021965300538232552,81.0,
+penmanshiel,class,g_unexplained,6.0,0.07407407407407407,0.06589590161469766,81.0,
+penmanshiel,class,h_baseline_offset,0.0,0.0,0.0,81.0,
+penmanshiel,class,i_long_stop_unlabelled,0.0,0.0,0.0,81.0,
+penmanshiel,sensitivity low-wind cut 0.05,a_fault_stop_under_1d,25.0,0.30864197530864196,,81.0,
+penmanshiel,sensitivity low-wind cut 0.05,b_other_stop_not_exempt,18.0,0.2222222222222222,,81.0,
+penmanshiel,sensitivity low-wind cut 0.05,e_low_wind,26.0,0.32098765432098764,,81.0,
+penmanshiel,sensitivity low-wind cut 0.05,f_local_wind_deficit,2.0,0.024691358024691357,,81.0,
+penmanshiel,sensitivity low-wind cut 0.05,g_unexplained,10.0,0.12345679012345678,,81.0,
+penmanshiel,sensitivity low-wind cut 0.05,h_baseline_offset,0.0,0.0,,81.0,
+penmanshiel,sensitivity low-wind cut 0.1,a_fault_stop_under_1d,25.0,0.30864197530864196,,81.0,
+penmanshiel,sensitivity low-wind cut 0.1,b_other_stop_not_exempt,18.0,0.2222222222222222,,81.0,
+penmanshiel,sensitivity low-wind cut 0.1,e_low_wind,30.0,0.37037037037037035,,81.0,
+penmanshiel,sensitivity low-wind cut 0.1,f_local_wind_deficit,2.0,0.024691358024691357,,81.0,
+penmanshiel,sensitivity low-wind cut 0.1,g_unexplained,6.0,0.07407407407407407,,81.0,
+penmanshiel,sensitivity low-wind cut 0.1,h_baseline_offset,0.0,0.0,,81.0,
+penmanshiel,sensitivity low-wind cut 0.15,a_fault_stop_under_1d,25.0,0.30864197530864196,,81.0,
+penmanshiel,sensitivity low-wind cut 0.15,b_other_stop_not_exempt,18.0,0.2222222222222222,,81.0,
+penmanshiel,sensitivity low-wind cut 0.15,e_low_wind,33.0,0.4074074074074074,,81.0,
+penmanshiel,sensitivity low-wind cut 0.15,f_local_wind_deficit,1.0,0.012345679012345678,,81.0,
+penmanshiel,sensitivity low-wind cut 0.15,g_unexplained,4.0,0.04938271604938271,,81.0,
+penmanshiel,sensitivity low-wind cut 0.15,h_baseline_offset,0.0,0.0,,81.0,
+penmanshiel,margin,share_opening_with_peer_ratio_at_least_half,,,,81.0,0.16049382716049382
+penmanshiel,margin,share_baseline_at_least_0.25,,,,81.0,0.012345679012345678
+penmanshiel,margin,share_within_7_days_of_previous_close,,,,81.0,0.13580246913580246
+penmanshiel,margin,share_on_day_with_30pct_of_units_opening,,,,81.0,0.0
+penmanshiel,margin,n_true_openings,,,,81.0,70.0
+penmanshiel,margin,median_e_med_share_of_rated_day,,,,81.0,0.09524390243902439
+penmanshiel,dispersion,unit_median_r_min,,,,81.0,-0.20723981900452493
+penmanshiel,dispersion,unit_median_r_max,,,,81.0,0.12210979350762319
+penmanshiel,dispersion,unit_median_r_iqr,,,,81.0,0.0910331262172185
+penmanshiel,dispersion,share_valid_unit_days_x_below_minus_half,,,,81.0,0.015127415479373244
+penmanshiel,dispersion,share_monitored_days_low_wind,,,,81.0,0.2720465890183028
+penmanshiel,dispersion,mad_sd_r_low_wind_days,,,,81.0,0.2258017625227272
+penmanshiel,dispersion,mad_sd_r_high_wind_days,,,,81.0,0.1160106289224195
+penmanshiel,counts,n_openings,,,,,200.0
+penmanshiel,counts,n_false_raw,,,,,130.0
+penmanshiel,counts,unit_years,,,,,91.05270362765229
+kelmarsh,class,a_fault_stop_under_1d,2.0,0.047619047619047616,0.043474379575075876,42.0,
+kelmarsh,class,b_other_stop_not_exempt,16.0,0.38095238095238093,0.347795036600607,42.0,
+kelmarsh,class,c_derating_or_curtailment,1.0,0.023809523809523808,0.021737189787537938,42.0,
+kelmarsh,class,d_partial_data,0.0,0.0,0.0,42.0,
+kelmarsh,class,e_low_wind,16.0,0.38095238095238093,0.347795036600607,42.0,
+kelmarsh,class,f_icing,0.0,0.0,0.0,42.0,
+kelmarsh,class,f_local_wind_deficit,7.0,0.16666666666666666,0.15216032851276556,42.0,
+kelmarsh,class,g_unexplained,0.0,0.0,0.0,42.0,
+kelmarsh,class,h_baseline_offset,0.0,0.0,0.0,42.0,
+kelmarsh,class,i_long_stop_unlabelled,0.0,0.0,0.0,42.0,
+kelmarsh,sensitivity low-wind cut 0.05,a_fault_stop_under_1d,2.0,0.047619047619047616,,42.0,
+kelmarsh,sensitivity low-wind cut 0.05,b_other_stop_not_exempt,16.0,0.38095238095238093,,42.0,
+kelmarsh,sensitivity low-wind cut 0.05,e_low_wind,8.0,0.19047619047619047,,42.0,
+kelmarsh,sensitivity low-wind cut 0.05,f_local_wind_deficit,8.0,0.19047619047619047,,42.0,
+kelmarsh,sensitivity low-wind cut 0.05,g_unexplained,7.0,0.16666666666666666,,42.0,
+kelmarsh,sensitivity low-wind cut 0.05,h_baseline_offset,0.0,0.0,,42.0,
+kelmarsh,sensitivity low-wind cut 0.1,a_fault_stop_under_1d,2.0,0.047619047619047616,,42.0,
+kelmarsh,sensitivity low-wind cut 0.1,b_other_stop_not_exempt,16.0,0.38095238095238093,,42.0,
+kelmarsh,sensitivity low-wind cut 0.1,e_low_wind,16.0,0.38095238095238093,,42.0,
+kelmarsh,sensitivity low-wind cut 0.1,f_local_wind_deficit,7.0,0.16666666666666666,,42.0,
+kelmarsh,sensitivity low-wind cut 0.1,g_unexplained,0.0,0.0,,42.0,
+kelmarsh,sensitivity low-wind cut 0.1,h_baseline_offset,0.0,0.0,,42.0,
+kelmarsh,sensitivity low-wind cut 0.15,a_fault_stop_under_1d,2.0,0.047619047619047616,,42.0,
+kelmarsh,sensitivity low-wind cut 0.15,b_other_stop_not_exempt,16.0,0.38095238095238093,,42.0,
+kelmarsh,sensitivity low-wind cut 0.15,e_low_wind,18.0,0.42857142857142855,,42.0,
+kelmarsh,sensitivity low-wind cut 0.15,f_local_wind_deficit,5.0,0.11904761904761904,,42.0,
+kelmarsh,sensitivity low-wind cut 0.15,g_unexplained,0.0,0.0,,42.0,
+kelmarsh,sensitivity low-wind cut 0.15,h_baseline_offset,0.0,0.0,,42.0,
+kelmarsh,margin,share_opening_with_peer_ratio_at_least_half,,,,42.0,0.2857142857142857
+kelmarsh,margin,share_baseline_at_least_0.25,,,,42.0,0.0
+kelmarsh,margin,share_within_7_days_of_previous_close,,,,42.0,0.023809523809523808
+kelmarsh,margin,share_on_day_with_30pct_of_units_opening,,,,42.0,0.047619047619047616
+kelmarsh,margin,n_true_openings,,,,42.0,26.0
+kelmarsh,margin,median_e_med_share_of_rated_day,,,,42.0,0.13771341458841463
+kelmarsh,dispersion,unit_median_r_min,,,,42.0,-0.18341297786720323
+kelmarsh,dispersion,unit_median_r_max,,,,42.0,0.1404599213327784
+kelmarsh,dispersion,unit_median_r_iqr,,,,42.0,0.05565662919738837
+kelmarsh,dispersion,share_valid_unit_days_x_below_minus_half,,,,42.0,0.018986063421531005
+kelmarsh,dispersion,share_monitored_days_low_wind,,,,42.0,0.25624553890078516
+kelmarsh,dispersion,mad_sd_r_low_wind_days,,,,42.0,0.20139954171225358
+kelmarsh,dispersion,mad_sd_r_high_wind_days,,,,42.0,0.14064286712291055
+kelmarsh,counts,n_openings,,,,,99.0
+kelmarsh,counts,n_false_raw,,,,,73.0
+kelmarsh,counts,unit_years,,,,,46.0041067761807

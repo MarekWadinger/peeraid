@@ -1,0 +1,5 @@
+setting,scope,n_faults,n_missed,i_open_at_onset,ii_no_valid_day,iii_x_above_cut,iv_other
+ours_1d|matched_exempt:rule_xy,hot,184,34,12,1,21,0
+ours_1d|matched_exempt:rule_xy,penmanshiel,81,16,3,0,13,0
+ours_1d|matched_exempt:rule_xy,kelmarsh,28,3,1,0,2,0
+ours_1d|matched_exempt:rule_xy,pooled,293,53,16,1,36,0

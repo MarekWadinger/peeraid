@@ -1,0 +1,16 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "low_wind_shares": [
+    0.05,
+    0.1,
+    0.15
+  ],
+  "wind_ratio_cut": 0.85
+}
