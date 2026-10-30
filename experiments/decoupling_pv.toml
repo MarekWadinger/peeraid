@@ -1,0 +1,4 @@
+# E1 of experiments/decoupling_prestatement.md: masked outage on PV (9069 strings, 7333 inverters), 20 seeds.
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+fleets = ["9069", "7333"]
+per_depth = 2

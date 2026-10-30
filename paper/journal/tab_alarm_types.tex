@@ -2,7 +2,7 @@
 % src/anomalydetection/alarm_types.py, research/results/alarm_types.md ("What I had to fix where the spec was silent"),
 % research/results/FINAL_EXPERIMENT.md b, c. Notation as in the method diagram (scripts/fig_method_diagram.py):
 % d = unit / same-day peer median - 1, x = d - b; b_roll rolling, b_prot protected; all days are valid days.
-% Full text width (390 pt): 7 columns, 6 x 6 pt column gaps, 354 pt of p-columns. No automatic hyphenation; breaks only at explicit hyphens.
+% 390 pt wide (narrower than the 522-pt 5p text width): 7 columns, 6 x 6 pt column gaps, 354 pt of p-columns. No automatic hyphenation; breaks only at explicit hyphens.
 \hyphenpenalty=10000
 \begin{tabular}{@{}p{46pt}p{74pt}p{60pt}p{50pt}p{52pt}p{36pt}p{36pt}@{}}
 \toprule
@@ -18,7 +18,7 @@
 \addlinespace
 \raggedright Lasting loss
  & \raggedright Median of $x = d - b_{\mathrm{prot}}$ over the last $n$ valid days $< -0.05$
- & \raggedright $b_{\mathrm{prot}}$: median of $d$, last 90 valid days without an outage or lasting-loss condition
+ & \raggedright $b_{\mathrm{prot}}$: median of $d$, last 90 valid days on which the unit's combined alarm was closed (frozen while open)
  & \raggedright That median $\ge -0.025$
  & \raggedright Unit alarm; repair planned within weeks (ours)
  & \raggedright $n = 7$
