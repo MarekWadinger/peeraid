@@ -1,0 +1,6 @@
+# E4 of experiments/decoupling_prestatement.md: withheld Hill of Towie 2025 re-scored with fleet-wide folding on (first opening kept).
+seeds = [0]
+history_year = 2024
+scored_year = 2025
+history_root = ""
+scored_root = "heldout_hot_2025"
