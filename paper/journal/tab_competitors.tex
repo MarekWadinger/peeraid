@@ -1,6 +1,8 @@
 % Methods compared. Sources: research/baselines.md 1.1 (all port deviations), research/results/FINAL_EXPERIMENT.md e,
 % results/safeprocess/competitors.json, research/results/eswa2024_reference.md, research/results/v6.md (setup),
-% research/results/journal_extras.md (case study with the final method). Data: wind = Hill of Towie, Penmanshiel,
+% research/results/journal_extras.md (case study with the final method). Papatheou, Cambron, Skomedal rows:
+% research/baselines.md 1.1 and 3, src/anomalydetection/competitors.py docstrings, research/results/skomedal.md
+% DEV-1..DEV-5 (lines 44-54), research/results/review_analyses.md K (wind runs at published settings). Data: wind = Hill of Towie, Penmanshiel,
 % Kelmarsh; PV = PVDAQ 9069 and 7333 with injected faults; withheld = Hill of Towie 2025.
 % Leloux variants: leloux_pub (published per-test rule, n = 1) for wind (trigger comparison), CARE and the design-rate
 % check; peers_leloux (our reading, 3-day on-delay) for wind, PV, case, withheld.
@@ -24,6 +26,18 @@
  & \raggedright Leave-one-out peer median; 99th-percentile threshold, 1\,\% day budget
  & \raggedright PV, case
  & \raggedright Code release by the authors (paper not available to us), run on daily data; no clear-sky normalisation; threshold from the history only \tabularnewline
+\raggedright Papatheou
+ & \raggedright Other turbines \citep{papatheou2015performance}; regression on the others, extreme-value limit at the 99\,\% level (1\,\% per test)
+ & \raggedright Wind; design-rate check
+ & \raggedright Our port: regression on the mean of the other turbines, not a power-curve model; daily relative residual, deficit side only; extreme-value fit by maximum likelihood on 7-day block maxima of the history, not by differential evolution; no moving-window averaging \tabularnewline
+\raggedright Cambron's EWMA
+ & \raggedright Farm average \citep{cambron2018control}; EWMA chart, weight 0.3, $3\sigma$ limit, $\sigma$ from a fault-free reference year; no design rate
+ & \raggedright Wind
+ & \raggedright Our port: daily energy ratio to the mean of the other turbines, not a generator-temperature difference; deficit side only; history as reference year, not cleaned \tabularnewline
+\raggedright Skomedal (our surrogate port)
+ & \raggedright Group median \citep{Skomedal2021SmallPowerLosses}; CUSUM on the relative yield; under 1\,\% of units with a false alarm in ten years
+ & \raggedright Wind
+ & \raggedright Our surrogate port: no published parameter value reused (the paper's table of optimal parameters was not extractable); the design rate replaced by a surrogate, zero replayed false alarms on the history; daily energy, low-energy gate instead of the clear-sky filter; two-harmonic annual profile instead of STL \tabularnewline
 \raggedright CARE autoencoder
  & \raggedright Per-turbine model on full SCADA \citep{guck2024care}; score 0.66; no design rate
  & \raggedright CARE
