@@ -1,0 +1,238 @@
+{
+  "cut_3d_hot": 0.14482337725647687,
+  "round5_run": "round5_dev/20261028T105829Z-138874e",
+  "stops": [
+    {
+      "unit": "hot.T19",
+      "onset": "2025-02-08",
+      "end": "2025-02-10",
+      "days": 3,
+      "n_valid_days": 2,
+      "n_def_c3": 2
+    },
+    {
+      "unit": "hot.T14",
+      "onset": "2025-02-21",
+      "end": "2025-02-26",
+      "days": 6,
+      "n_valid_days": 6,
+      "n_def_c3": 5
+    },
+    {
+      "unit": "hot.T10",
+      "onset": "2025-03-08",
+      "end": "2025-03-09",
+      "days": 2,
+      "n_valid_days": 1,
+      "n_def_c3": 1
+    },
+    {
+      "unit": "hot.T04",
+      "onset": "2025-03-20",
+      "end": "2025-03-23",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 4
+    },
+    {
+      "unit": "hot.T01",
+      "onset": "2025-03-31",
+      "end": "2025-04-01",
+      "days": 2,
+      "n_valid_days": 2,
+      "n_def_c3": 1
+    },
+    {
+      "unit": "hot.T18",
+      "onset": "2025-03-31",
+      "end": "2025-04-01",
+      "days": 2,
+      "n_valid_days": 2,
+      "n_def_c3": 0
+    },
+    {
+      "unit": "hot.T12",
+      "onset": "2025-04-04",
+      "end": "2025-04-07",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T18",
+      "onset": "2025-04-04",
+      "end": "2025-04-07",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 4
+    },
+    {
+      "unit": "hot.T09",
+      "onset": "2025-04-12",
+      "end": "2025-04-15",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 4
+    },
+    {
+      "unit": "hot.T07",
+      "onset": "2025-06-08",
+      "end": "2025-06-10",
+      "days": 3,
+      "n_valid_days": 3,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T10",
+      "onset": "2025-06-18",
+      "end": "2025-06-19",
+      "days": 2,
+      "n_valid_days": 1,
+      "n_def_c3": 1
+    },
+    {
+      "unit": "hot.T12",
+      "onset": "2025-07-14",
+      "end": "2025-07-18",
+      "days": 5,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T18",
+      "onset": "2025-08-16",
+      "end": "2025-08-18",
+      "days": 3,
+      "n_valid_days": 0,
+      "n_def_c3": 0
+    },
+    {
+      "unit": "hot.T21",
+      "onset": "2025-09-02",
+      "end": "2025-09-03",
+      "days": 2,
+      "n_valid_days": 2,
+      "n_def_c3": 1
+    },
+    {
+      "unit": "hot.T17",
+      "onset": "2025-09-23",
+      "end": "2025-09-26",
+      "days": 4,
+      "n_valid_days": 3,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T03",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T05",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T07",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 4
+    },
+    {
+      "unit": "hot.T10",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 2
+    },
+    {
+      "unit": "hot.T11",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 4
+    },
+    {
+      "unit": "hot.T14",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 4
+    },
+    {
+      "unit": "hot.T15",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T16",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T18",
+      "onset": "2025-10-03",
+      "end": "2025-10-06",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T05",
+      "onset": "2025-11-02",
+      "end": "2025-11-03",
+      "days": 2,
+      "n_valid_days": 2,
+      "n_def_c3": 2
+    },
+    {
+      "unit": "hot.T14",
+      "onset": "2025-11-03",
+      "end": "2025-11-05",
+      "days": 3,
+      "n_valid_days": 3,
+      "n_def_c3": 1
+    },
+    {
+      "unit": "hot.T12",
+      "onset": "2025-11-19",
+      "end": "2025-11-21",
+      "days": 3,
+      "n_valid_days": 3,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T01",
+      "onset": "2025-12-05",
+      "end": "2025-12-08",
+      "days": 4,
+      "n_valid_days": 3,
+      "n_def_c3": 3
+    },
+    {
+      "unit": "hot.T03",
+      "onset": "2025-12-09",
+      "end": "2025-12-12",
+      "days": 4,
+      "n_valid_days": 4,
+      "n_def_c3": 2
+    }
+  ]
+}
