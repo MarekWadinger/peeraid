@@ -1,0 +1,18 @@
+{
+  "experiment": "review6_c2",
+  "run_id": "20261030T171121Z-ceec643",
+  "git_commit": "ceec643dd2b57135b06c495652d2dad06bb250a1",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-30T17:11:21.313580Z",
+  "finished": "2026-10-30T17:12:26.213389Z"
+}

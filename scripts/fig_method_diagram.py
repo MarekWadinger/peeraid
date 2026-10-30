@@ -145,7 +145,7 @@ def draw(ax: Axes) -> None:
     """Draw the whole diagram in mm coordinates. Rules in full are in the paper's alarm-type table."""
     header(ax, X_IN, "inputs")
     header(ax, (X_MED[0], X_DEF[1]), "peer comparison")
-    header(ax, X_TYPE, "alarm types (state per unit)")
+    header(ax, X_TYPE, "alarms and alerts (state per unit)")
     header(ax, X_FOLD, "folding")
     header(ax, X_ACT, "operator action")
 

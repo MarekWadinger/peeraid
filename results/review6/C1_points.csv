@@ -1,0 +1,10 @@
+fleet,method,mode,k,ok,n_false_exempt,target,recall,n_faults,n_start_open,n_detected
+hot,decoupled,published,1.0,,2436.0,,0.842391304347826,184,112.0,155.0
+hot,combined,published,1.0,,1956.0,,0.358695652173913,184,113.0,66.0
+hot,combined,matched:decoupled,0.8944271909999159,True,1965.0,2436.0,0.30434782608695654,184,127.0,56.0
+penmanshiel,decoupled,published,1.0,,970.0,,0.8641975308641975,81,38.0,70.0
+penmanshiel,combined,published,1.0,,918.0,,0.4567901234567901,81,40.0,37.0
+penmanshiel,combined,matched:decoupled,0.8944271909999159,True,963.0,970.0,0.37037037037037035,81,48.0,30.0
+kelmarsh,decoupled,published,1.0,,501.0,,0.9285714285714286,28,11.0,26.0
+kelmarsh,combined,published,1.0,,479.0,,0.5714285714285714,28,11.0,16.0
+kelmarsh,combined,matched:decoupled,0.8944271909999159,True,499.0,501.0,0.32142857142857145,28,18.0,9.0

@@ -1,0 +1,5 @@
+# D1 (PV) of experiments/review7_prestatement.md: PVDAQ 9069, masked outage with a step repaired after 40 days, 20 seeds.
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+fleets = ["9069"]
+budgets = [0.056, 0.64]
+per_depth = 2

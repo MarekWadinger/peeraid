@@ -1,0 +1,4 @@
+method,mode,n_false_exempt,n_start_open,n_faults,n_detected,share_start_open
+combined,matched:decoupled,3427.0,193.0,293,95.0,0.658703071672355
+combined,published,3353.0,164.0,293,119.0,0.5597269624573379
+decoupled,published,3907.0,161.0,293,251.0,0.5494880546075085
