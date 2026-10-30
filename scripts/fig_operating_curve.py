@@ -1,10 +1,12 @@
 """Operating curve of the outage alarm on three wind farms (single column, 9 cm).
 
 Recall of labelled fault episodes against exempt false alarms per turbine-year (log x) while the one-day outage cut
-is swept over 60 cuts (``results/trigger_budget/curves.csv``, the same grid as ``fig_trigger_budget.py``; pooled
+is swept over 62 cuts, 60 log-spaced from 0.06 to 3.0 plus 0.5 and 1.0
+(``results/trigger_budget/curves.csv``, the same grid as ``fig_trigger_budget.py``; pooled
 curve bold, per-farm curves thin and labelled directly). Competitors at their published settings (pooled) are grey
 points, read from ``results/split_baselines/wind.csv`` (variant D_split, mode published) and
-``results/eswa2024_reference/wind_published.csv`` (method ``safeband``). Dashed verticals mark the reference rates
+``results/eswa2024_reference/wind_published.csv`` (method ``safeband``); the Leloux 1 d point comes from
+``results/review/B_on_delay.csv``. Dashed verticals mark the reference rates
 0.5, 3.3 and 8 per turbine-year. Our published point (outage cut 0.5) is ringed.
 
 Run from the repository root::

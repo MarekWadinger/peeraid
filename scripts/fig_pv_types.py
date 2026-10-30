@@ -208,7 +208,7 @@ def draw_ramp(ax: Axes, ramp: Ramp) -> None:
     """Panel (b): our slow-loss report on slow ramps, ours only."""
     header_trans = blended_transform_factory(ax.figure.transFigure, ax.transData)
     right_trans = blended_transform_factory(ax.transAxes, ax.transData)
-    ax.text(0.015, 0.1, "Slow ramp: ours only (slow-loss report, not matched)", transform=header_trans, ha="left",
+    ax.text(0.015, 0.1, "Slow ramp: our monthly report (no alarm state)", transform=header_trans, ha="left",
             va="center", fontsize=FS_MAIN, fontweight="bold")  # fmt: skip
     y = -1.0
     _whisker(ax, ramp.recall, ramp.recall_sd, y, ACCENT)

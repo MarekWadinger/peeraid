@@ -10,7 +10,8 @@ published settings, read from
   carry our total openings per turbine-year, ``open_rate``),
 * ``results/withheld_hot2025/verdict.json`` (our false alarms per turbine-year with the exemption, our openings and
   the labelled episodes of the withheld Hill of Towie year),
-* ``results/eswa2024_reference/wind_published.csv`` (method ``safeband``, every scope).
+* ``results/eswa2024_reference/wind_published.csv`` (method ``safeband``, every scope),
+* ``results/review/B_on_delay.csv`` (the ``Leloux 1 d`` column).
 
 For our alarm, panel (b) also shows each farm's labelled fault rate (``n_episodes / unit_years``) and our total
 openings per turbine-year, so false alarms, all openings and real faults can be compared. Dashed lines mark the
@@ -88,7 +89,8 @@ class Rung:
 
 # Copied from research/literature/10b_workload_wind_standards.md (section 2 ladder, lines 119-129; section 1 rows).
 RUNGS: tuple[Rung, ...] = (
-    # line 121 (ladder) and line 140 (D1): 1,345,036 / 1,320 = 1,019 alarms per WT-yr, 191-1,568 by make.
+    # line 121 (ladder), lines 139 (D1) and 140 (by make): 1,345,036 / 1,320 = 1,019 alarms per WT-yr,
+    # 191-1,568 by make.
     Rung("Problem alarms", 191.0, 1568.0, "1,019", "Reder 2016, onshore; 191–1,568 by make", 2.95, mid=1019.0),
     # ponytail: the SPARTA forced-outage rung (23-63, line 122) is left out: a report without DOI, not in the bib.
     # line 125: corrective interventions ~8.2 (Walgern 2026, 3 MW); 8.3, ~10 from year 3 (Carroll 2016, line 53).
@@ -131,11 +133,14 @@ COLUMNS: tuple[str, ...] = (
     "Ours",
     "Ours,\nwithheld\nyear",
     "Duration\nrule",
-    "Peer rule\n(Leloux), 3 d",
+    "Leloux\n3 d",
+    "Leloux\n1 d",
     "2021\nmethod",
     "ESWA\n2024",
 )
-COMPETITOR_COLUMN = {"rule_xy": 2, "peers_leloux": 3, "v2021": 4}
+COMPETITOR_COLUMN = {"rule_xy": 2, "peers_leloux": 3, "v2021": 5}
+PER_TEST_COLUMN = 4  # published per-test peer rule (leloux_pub), exempt rates from review analysis B
+ONDELAY_CSV = ROOT / "results" / "review" / "B_on_delay.csv"
 WITHHELD_SCOPE = "hot"
 
 
@@ -177,7 +182,11 @@ def read_points() -> tuple[list[Point], list[OursExtra]]:
     eswa = pd.read_csv(ESWA_CSV)
     for scope in SCOPES:
         row = eswa[(eswa["scope"] == scope) & (eswa["method"] == "safeband")]
-        points.append(Point(5, scope, float(row["fa_per_unit_year"].iloc[0]), ours=False))
+        points.append(Point(6, scope, float(row["fa_per_unit_year"].iloc[0]), ours=False))
+    od = pd.read_csv(ONDELAY_CSV)
+    od = od[(od["pair"] == "B1 ours_1d vs Leloux n=1 (leloux_pub)") & (od["bin"] == "all")].set_index("scope")
+    for scope in SCOPES:
+        points.append(Point(PER_TEST_COLUMN, scope, float(od.loc[scope, "false_per_unit_year_a"]), ours=False))
     return points, extras
 
 
@@ -239,7 +248,9 @@ def draw_points(ax: Axes, strip: Axes, points: list[Point], extras: list[OursExt
     strip.set_xticks(range(len(COLUMNS)), COLUMNS)
     for a in (ax, strip):
         a.set_xlim(-0.55, len(COLUMNS) - 0.45)
-    strip.set_xlabel("Realised alarms per turbine-year (published settings)", fontsize=FS_MAIN, color=INK)
+    strip.set_xlabel(
+        "Realised false alarms per turbine-year\n(exempt; published thresholds)", fontsize=FS_MAIN, color=INK
+    )
 
     farm_handles = [
         Line2D(
@@ -265,13 +276,13 @@ def draw_points(ax: Axes, strip: Axes, points: list[Point], extras: list[OursExt
             mfc=ACCENT,
             mec=ACCENT_EDGE,
             mew=0.6,
-            label="Ours: false alarms",
+            label="Ours: false alarms (exempt)",
         ),
         Line2D(
             [], [], linestyle="none", marker="o", ms=MS, mfc="white", mec=ACCENT, mew=1.0, label="Ours: all openings"
         ),
         Line2D([], [], color=INK, linewidth=1.4, label="Labelled fault rate"),
-        Patch(facecolor=BAND, edgecolor="none", label="Reference range 0.5–8"),
+        Patch(facecolor=BAND, edgecolor="none", label="Reference range 0.5–8 (our assumption)"),
     ]
     ax.legend(
         handles=farm_handles + kind_handles,

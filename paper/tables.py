@@ -1,6 +1,6 @@
 """Render the paper's tables from result CSVs into paper/tables/*.tex (tabular only; captions live in the .tex).
 
-Run from the repo root: ``python paper/tables.py`` (``make paper`` does it). Stdlib only.
+Run from the repo root: ``python paper/tables.py`` (``make paper`` and ``make journal`` do it). Stdlib only.
 """
 
 import csv
@@ -35,7 +35,8 @@ def rows(path, **match):
         return [r for r in csv.DictReader(f) if all(r[k] == v for k, v in match.items())]
 
 
-OPTION_A = {"variant": "D_split", "mode": "matched"}  # frozen method: outage on rolling, persistent on frozen baseline
+# final method: outage on the rolling, lasting loss on the protected baseline
+OPTION_A = {"variant": "D_split", "mode": "matched"}
 
 
 def n(v, d=2):
@@ -49,8 +50,13 @@ def sg(v):
     return "0.00" if v == 0 else (f"{v:+.3f}" if s in ("+0.00", "-0.00") else s)
 
 
+def end(v):
+    """Interval end as in the text: a minus sign only when negative."""
+    return sg(v).lstrip("+")
+
+
 def ci(diff, lo, hi):
-    return f"{sg(diff)} [{sg(lo)}, {sg(hi)}]" if lo not in ("", None) else sg(diff)
+    return f"{sg(diff)} [{end(lo)}, {end(hi)}]" if lo not in ("", None) else sg(diff)
 
 
 def esc(s):
@@ -199,13 +205,13 @@ def main():
     body.append(["Random (5 seeds)", "", "0.513", "0.494--0.532", "11.4", "10"])
     write("care", ["Method", "", "CARE score", "95\\% CI", "Anomalies found", "Normal alarmed"], body)
 
-    case_name = dict(NAME, ours="Ours, final", ours_unfolded="Ours, final, no folding")
+    case_name = dict(NAME, ours="Ours, final", ours_unfolded="Ours, final, folded alarms kept")
     write(
         "case",
         [
             "Method",
             "",
-            r"\shortstack{Openings\\(/unit-yr)}",
+            r"\shortstack{Notifications,\\count (/unit-yr)}",
             r"\shortstack{Modules\\alarmed}",
             r"\shortstack{1.6.7 first\\alarm}",
             r"\shortstack{1.6.7 alarm\\days (rank)}",
@@ -231,10 +237,7 @@ def main():
         if r["method"] == "ours_outage_type" or r["method"] == r["vs"]
     ]
     pub_label = dict(NAME, peers_leloux="Peer rule (Leloux), 3 d, our reading")
-    per_test = {
-        r["scope"]: r
-        for r in rows("results/review/B_on_delay.csv", pair="B1 ours_1d vs Leloux n=1 (leloux_pub)", bin="all")
-    }
+    per_test = {r["scope"]: r for r in rows("results/review/M2_leloux_pub_published.csv")}  # round-5 analysis M2
     body = []
     for r in pub_rows:
         body.append(
@@ -247,16 +250,16 @@ def main():
                 f"{float(r['delay_median']):g}/{float(r['delay_p90']):g}",
             ]
         )
-        if r["method"] == "peers_leloux" and r["scope"] in per_test:  # published per-test rule: FA and recall only
+        if r["method"] == "peers_leloux" and r["scope"] in per_test:  # published per-test rule after our reading
             t = per_test[r["scope"]]
             body.append(
                 [
                     NAME[r["scope"]],
                     "Peer rule (Leloux), 1 d, published",
-                    n(t["false_per_unit_year_a"]),
-                    n(t["recall_b"]),
-                    "--",
-                    "--",
+                    n(t["fa_per_unit_year"]),
+                    n(t["recall"]),
+                    n(t["precision"]),
+                    f"{float(t['delay_median']):g}/{float(t['delay_p90']):g}",
                 ]
             )
     write("wind_published_final", ["Fleet", "Method", fa, rec, prec, dly], body)
@@ -390,16 +393,34 @@ def main():
         r = od[k, stops]
         a, b = (x.split("|")[0].split(":")[-1] for x in (r["a"], r["b"]))
         (na, ta), (nb, tb) = trig[a], trig[b]
+        ra, rb, d = r["recall_a"], r["recall_b"], (r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"])
+        if k == cost:  # shown as one day minus three days, the sign used in the text
+            (na, ta), (nb, tb), ra, rb = (nb, tb), (na, ta), rb, ra
+            d = (-float(d[0]), -float(d[2]), -float(d[1]))
         body.append(
             [
                 f"{na}, {ta}",
                 f"{nb}, {tb}",
                 n(r["false_per_unit_year_a"]),
-                n(r["recall_a"]),
-                n(r["recall_b"]),
-                ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
-                {"all": "all", "2": "2 d", "3-6": "3--6 d", ">=7": r"$\ge$7 d"}[stops],
+                n(ra),
+                n(rb),
+                ci(*d),
+                {"all": "all", "2": "2 cal. d", "3-6": "3--6 cal. d", ">=7": r"$\ge$7 cal. d"}[stops],
                 r["n_faults"].split(".")[0],
+            ]
+        )
+    # same pair by deficit days, valid stop days below the 3-day variant's matched cut (round-5 analysis M1)
+    for r in rows("results/review/M1_deficit_day_bins.csv", scope="pooled", bin_kind="deficit_days_c3"):
+        body.append(
+            [
+                "Ours, 1 d",
+                "Ours, 3 d",
+                body[-1][2],
+                n(r["recall_1d"]),
+                n(r["recall_3d"]),
+                ci(r["diff_1d_minus_3d"], r["diff_lo"], r["diff_hi"]),
+                {"0-1": "0--1 def. d", "2": "2 def. d", ">=3": r"$\ge$3 def. d"}[r["bin"]],
+                r["n_faults"],
             ]
         )
     write(
