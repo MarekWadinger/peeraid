@@ -15,7 +15,7 @@ REPO_ROOT := $(patsubst %/.git,%,$(shell git rev-parse --path-format=absolute --
 WORKTREES := $(REPO_ROOT).worktrees
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
 # ─── Install ──────────────────────────────────────────────
@@ -75,11 +75,11 @@ experiment: ## Run experiments/<EXP>.py with <EXP>.toml into results/<EXP>/<run>
 
 # ─── Release ──────────────────────────────────────────────
 
-paper: ## Build the SAFEPROCESS paper into paper/main.pdf (tables from result CSVs first)
+paper: ## Build the dropped SAFEPROCESS draft
 	uv run python paper/tables.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/main.tex
 
-journal: ## Build the journal extension into paper/journal/main.pdf
+journal: ## Build the CEP manuscript
 	uv run python paper/tables.py
 	uv run python scripts/graphical_abstract.py
 	uv run python scripts/fig_workload_ladder.py
@@ -94,6 +94,7 @@ journal: ## Build the journal extension into paper/journal/main.pdf
 	uv run python scripts/fig_case_timeline.py
 	uv run python scripts/fig_trigger_budget.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
+	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/supplement.tex
 
 build: ## Build the package
 	uv build

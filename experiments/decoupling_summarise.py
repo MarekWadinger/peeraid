@@ -291,6 +291,41 @@ def e5(W: dict) -> None:
     pd.DataFrame(rows).to_csv(OUT / "E5_energy_weighted.csv", index=False)
 
 
+def e4() -> None:
+    res = latest("decoupling_e4")
+    fl = {"hot2025": res}
+    rows = []
+    for lab, a, b in (
+        (
+            "P2 as pre-registered (unfolded): ours matched minus rule_xy",
+            ("ours_unfolded", "matched:rule_xy"),
+            ("rule_xy", "published"),
+        ),
+        (
+            "P2 with folding on (first opening kept): ours matched minus rule_xy",
+            ("ours_folded", "matched:rule_xy"),
+            ("rule_xy", "published"),
+        ),
+        ("published cut: folded minus unfolded", ("ours_folded", "published"), ("ours_unfolded", "published")),
+    ):
+        rows += rs.compare(fl, a, b, {"pair": lab, "run": res["_run"]}, bins=("all",))
+    pd.DataFrame(rows).to_csv(OUT / "E4_withheld_folded.csv", index=False)
+    pd.DataFrame(
+        [
+            {
+                k: res[k]
+                for k in (
+                    "n_events",
+                    "n_folded_openings",
+                    "n_dropped_outage_openings",
+                    "n_outage_openings",
+                    "n_episodes",
+                )
+            }
+        ]
+    ).to_csv(OUT / "E4_folding_counts.csv", index=False)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     e1()
@@ -298,6 +333,7 @@ if __name__ == "__main__":
     e2(W)
     e3(W)
     e5(W)
+    e4()
     pd.DataFrame([{"wind_run": W["_run"], "wind_commit": W["_commit"]}]).to_csv(
         OUT / "wind_provenance.csv", index=False
     )

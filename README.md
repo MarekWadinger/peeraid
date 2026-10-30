@@ -11,6 +11,9 @@ An accurate estimation of contamination rates is crucial for effective anomaly d
 
 Our framework is versatile, suitable for various scenarios where uniform signal behavior and consistent measurement are expected.
 
+The paper's current method (separate outage and lasting-loss alarms on the peer deficit) lives in
+`src/anomalydetection/simple_rule.py` and `src/anomalydetection/alarm_types.py`; the library described below is the 2021 method.
+
 Having an issue? Report an [Issue](https://github.com/MarekWadinger/pv-contamination-tuning-ad/issues) or feel free to contribute.
 
 ## 🛠 Setup
@@ -23,9 +26,11 @@ cd pv-contamination-tuning-ad
 make install   # uv sync --all-groups + pre-commit hooks
 ```
 
-The case-study data (155 SolarEdge modules, daily yields) ships in `data/se_daily.json`.
-To download fresh data, copy `.env.example` to `.env`, set `SE_API_URL`, and run
-`uv run python -m anomalydetection.se_api_download`.
+The case-study data (156 SolarEdge modules, daily yields, 2021-06-17 to 2022-02-16) ships in `data/se_daily.json`
+and is the only copy: the SolarEdge data API it came from is dead, so
+`uv run python -m anomalydetection.se_api_download` (with `SE_API_URL` from `.env.example`) documents provenance only.
+
+Reproduce the paper: `make journal` (tables, figures and `paper/journal/main.pdf` from the stored result runs).
 
 ## Usage
 

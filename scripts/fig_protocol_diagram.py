@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from graphical_abstract import (
@@ -35,7 +36,6 @@ from graphical_abstract import (
     GREY_EDGE,
     INK,
     INK_SOFT,
-    MM_PER_INCH,
     arrow,
     turbine,
 )
@@ -45,8 +45,9 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "paper" / "figures"
 
-WIDTH_MM = 190.0
+WIDTH_MM = 190.0  # drawing units (mm); the figure is printed at \textwidth, so 1 unit = TEXT_MM / WIDTH_MM mm
 HEIGHT_MM = 86.0
+SCALE = figstyle.TEXT_MM / WIDTH_MM
 Y_MIN = 6.0  # the drawing spans y in [Y_MIN, Y_MIN + HEIGHT_MM] (mm)
 
 ACCENT_TINT = "#fbe8df"  # light tint of ACCENT for our method's blocks
@@ -176,7 +177,7 @@ def timeline(ax: Axes) -> None:
             hatch="//////",
         )
     )
-    bx = (147.0, 189.0)
+    bx = (143.5, 189.5)
     ax.add_patch(
         FancyBboxPatch(
             (bx[0], y_hot - 7.35),
@@ -260,19 +261,15 @@ def main() -> None:
     """Render the protocol diagram to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-            "mathtext.fontset": "custom",
-            "mathtext.rm": "Arial",
-            "mathtext.it": "Arial:italic",
-            "mathtext.bf": "Arial:bold",
             "hatch.linewidth": 0.4,
             "hatch.color": GREY_DARK,
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
         }
     )
-    fig = plt.figure(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
+    figstyle.apply()
+    mm = SCALE / figstyle.MM_PER_INCH
+    fig = plt.figure(figsize=(WIDTH_MM * mm, HEIGHT_MM * mm))
     ax = fig.add_axes((0.0, 0.0, 1.0, 1.0))
     ax.set_xlim(0.0, WIDTH_MM)
     ax.set_ylim(Y_MIN, Y_MIN + HEIGHT_MM)

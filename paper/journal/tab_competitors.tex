@@ -5,16 +5,16 @@
 % Leloux variants: leloux_pub (published per-test rule, n = 1) for wind (trigger comparison), CARE and the design-rate
 % check; peers_leloux (our reading, 3-day on-delay) for wind, PV, case, withheld.
 % Code commits (Ali c3c128a, CARE EnergyFaultDetector 43ee4a2) are in the run records cited in Data availability.
-% 390 pt wide (narrower than the 522-pt 5p text width): 4 columns, 3 x 6 pt column gaps, 372 pt of p-columns.
+% 522 pt wide (the 5p text width): 4 columns, 3 x 6 pt column gaps, 504 pt of p-columns.
 % No automatic hyphenation (names stay whole); breaks only at explicit hyphens.
 \hyphenpenalty=10000
-\begin{tabular}{@{}p{54pt}p{98pt}p{72pt}p{148pt}@{}}
+\begin{tabular}{@{}p{73pt}p{133pt}p{98pt}p{200pt}@{}}
 \toprule
 \raggedright Method & \raggedright Reference; published setting and design rate & \raggedright Data used & \raggedright Implementation; every deviation of our port \tabularnewline
 \midrule
 \raggedright Peer rule (Leloux)
  & \raggedright Peers \citep{Leloux2014PerformanceToPeers}; below median $-\,3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
- & \raggedright Published rule ($n = 1$): wind, CARE, design-rate check. Our reading (3-day on-delay): wind, PV, case, withheld
+ & \raggedright Published rule ($n = 1$): wind, CARE, design-rate check; on PV only in the masked-outage test, via the library rule with $n = 1$. Our reading (3-day on-delay): wind, PV, case, withheld
  & \raggedright Our port: group median, not correlation-weighted neighbours (about 10\,km); centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; our reading adds a 3-day on-delay that the publication does not have \tabularnewline
 \raggedright Duration rule
  & \raggedright Physical expectation; ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate

@@ -1,4 +1,4 @@
-"""Module 1.6.7 of the SolarEdge fleet over time, with the alarm openings of each method (double column, 19 cm).
+"""Module 1.6.7 of the SolarEdge fleet over time, with the alarm openings of each method (double column, text width).
 
 Top panel: the module's yield over the median of its string (dots: daily; line: 7-day median; only days with a
 string median of at least 1.5 kWh), from ``results/journal_extras/case_ratio.csv``. From late October the string
@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -35,9 +36,9 @@ STORY = ROOT / "results" / "journal_extras" / "case_story.csv"
 FINAL = ROOT / "results" / "journal_extras" / "case_final.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
-WIDTH_MM = 190.0
+WIDTH_MM = figstyle.TEXT_MM
 HEIGHT_MM = 92.0
-MM_PER_INCH = 25.4
+MM_PER_INCH = figstyle.MM_PER_INCH
 
 ACCENT = "#d95926"
 ACCENT_EDGE = "#a8401a"
@@ -48,7 +49,7 @@ INK = "#0b0b0b"
 INK_SOFT = "#52514e"
 HIST_FILL = "#ececea"
 
-FS = 7.0
+FS = figstyle.FS
 PAPER_2021 = pd.Timestamp("2021-08-05")
 RATIO_FIRST = pd.Timestamp("2021-08-16")
 HISTORY_ROWS = 60
@@ -95,8 +96,8 @@ def draw_ratio(ax: Axes, ratio: pd.DataFrame) -> None:
                 arrowprops={"arrowstyle": "|-|", "color": INK_SOFT, "lw": 0.6, "mutation_scale": 2.5,
                             "shrinkA": 0, "shrinkB": 0})  # fmt: skip
     mid = last + (end - last) / 2
-    ax.text(mid, 0.76, f"no ratio from {last + pd.Timedelta(days=1):%-d %b}: string median below 1.5 kWh\n"
-            "on almost every day (winter); module data continue", fontsize=FS, color=INK_SOFT, ha="center",
+    ax.text(mid, 0.76, f"no ratio from {last + pd.Timedelta(days=1):%-d %b}: string median\nbelow 1.5 kWh "
+            "on almost every day\n(winter); module data continue", fontsize=FS, color=INK_SOFT, ha="center",
             va="top")  # fmt: skip
     ax.text(ratio["date"].iloc[1], 0.06, f"history (not scored), to {ratio['date'].iloc[HISTORY_ROWS - 1]:%-d %b}",
             fontsize=FS, color=INK_SOFT)  # fmt: skip
@@ -122,7 +123,7 @@ def draw_events(ax: Axes, story: pd.DataFrame, first: dict[str, pd.Timestamp]) -
                 ax.scatter([t], [y], marker=MARKER[str(kind)], s=40, color=ACCENT, edgecolor=INK, lw=0.8, zorder=4)
             else:
                 ax.scatter([t], [y], marker="|", s=130, color=INK, lw=1.6, zorder=4)
-            ax.text(float(mdates.date2num(t)) - 2.5, y, f"first {t:%-d %b}", fontsize=FS, color=INK, ha="right",
+            ax.text(float(mdates.date2num(t)) - 3.5, y, f"first {t:%-d %b}", fontsize=FS, color=INK, ha="right",
                     va="center", zorder=5)  # fmt: skip
         n = len(d)
         count = "no alarm" if n == 0 else f"{n} alarm{'s' if n != 1 else ''}"
@@ -136,14 +137,13 @@ def main() -> None:
     """Render the case timeline to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
             "pdf.fonttype": 42,
             "axes.linewidth": 0.5,
             "xtick.major.width": 0.5,
             "ytick.major.width": 0.5,
         }
     )
+    figstyle.apply()
     ratio = pd.read_csv(RATIO, parse_dates=["date"])
     story = pd.read_csv(STORY)
     final = pd.read_csv(FINAL)

@@ -4,6 +4,7 @@ Run from the repo root: ``python paper/tables.py`` (``make paper`` and ``make jo
 """
 
 import csv
+import re
 from pathlib import Path
 
 OUT = Path(__file__).parent / "tables"
@@ -63,7 +64,33 @@ def esc(s):
     return str(s).replace("_", r"\_").replace("%", r"\%")
 
 
+# Matched comparisons only (same false-alarm count): (ours/A column, theirs/B column, difference column).
+BOLD_PAIRS = (
+    ("Recall ours", "Recall theirs", "Diff. [95\\% CI]"),
+    ("Recall A", "Recall B", "A $-$ B [95\\% CI]"),
+    ("Ours, same count", "ESWA recall", "Diff. [95\\% CI]"),
+)
+
+
+def bold_winner(header, body):
+    """Bold the higher recall of a matched pair when the 95 % interval of the difference excludes zero."""
+    for a, b, d in BOLD_PAIRS:
+        if not {a, b, d} <= set(header):
+            continue
+        ia, ib, idx = header.index(a), header.index(b), header.index(d)
+        for r in body:
+            m = re.fullmatch(r"\S+ \[(-?[\d.]+), (-?[\d.]+)\]", r[idx])
+            if not m:
+                continue
+            lo, hi = float(m[1]), float(m[2])
+            win = ia if lo > 0 else ib if hi < 0 else None
+            if win is not None:
+                r[win] = rf"\textbf{{{r[win]}}}"
+    return body
+
+
 def write(name, header, body):
+    body = bold_winner(header, [list(r) for r in body])
     left = 2
     if header[1] == "":  # one label column: drop the empty second column
         header, body, left = [header[0], *header[2:]], [[r[0], *r[2:]] for r in body], 1

@@ -1,7 +1,7 @@
 # ruff: noqa: E501
 """Recall against exempt false alarms per turbine-year for the 1-day and 3-day outage trigger (pooled wind).
 
-Reads only ``results/trigger_budget/curves.csv`` (built by ``experiments/trigger_budget_summarise.py``). 9 cm wide.
+Reads only ``results/trigger_budget/curves.csv`` (built by ``experiments/trigger_budget_summarise.py``). Column width.
 Run from the repository root::
 
     uv run python scripts/fig_trigger_budget.py
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -23,37 +24,40 @@ OUT_DIR = ROOT / "paper" / "figures"
 ACCENT = "#d95926"
 GREY = "#8f8e88"
 INK_SOFT = "#52514e"
-WIDTH_MM, HEIGHT_MM = 90.0, 78.0
-MM_PER_INCH = 25.4
+WIDTH_MM, HEIGHT_MM = figstyle.COLUMN_MM, 86.0
+MM_PER_INCH = figstyle.MM_PER_INCH
 
 # method -> (label, (dx, dy) in points, horizontal alignment)
 POINTS = {
-    "rule_xy": ("Duration rule, 3-day", (6, -4), "left"),
-    "peers_leloux": ("Peer rule (Leloux), 3-day", (4, 2), "left"),
-    "leloux_pub": ("Peer rule (Leloux), 1-day", (-4, 3), "right"),
-    "v2021": ("2021 method", (-4, 4), "right"),
+    "rule_xy": ("Duration rule, 3-day", (6, 2), "left"),
+    "peers_leloux": ("Peer rule (Leloux),\n3-day", (0, 14), "center"),
+    "leloux_pub": ("Peer rule\n(Leloux), 1-day", (5, -9), "left"),
+    "v2021": ("2021 method", (-5, 0), "right"),
     "papatheou_evs": ("Papatheou", (5, 0), "left"),
-    "cambron_ewma": ("Cambron EWMA", (4, -13), "left"),
-    "skomedal_pub": ("Skomedal", (4, -5), "left"),
+    "cambron_ewma": ("Cambron EWMA", (-2, -13), "left"),
+    "skomedal_pub": ("Skomedal", (5, -3), "left"),
 }
+# (x, label, side of the line): two-line labels above the axes, left or right of their line.
 REFS = (
-    (0.5, "0.5 component-failure stops"),
-    (3.3, "3.3 onshore failures (spare part)"),
-    (8.0, "8 offshore corrective visits"),
+    (0.5, "0.5 component-\nfailure stops", "right"),
+    (3.3, "3.3 onshore failures\n(spare part)", "right"),
+    (8.0, "8 offshore\ncorrective visits", "left"),
 )
 
 
 def main() -> None:
     mpl.rcParams.update(
-        {"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "pdf.fonttype": 42, "font.size": 6.5,
-         "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5}
+        {"pdf.fonttype": 42, "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5}
     )  # fmt: skip
+    figstyle.apply()
     df = pd.read_csv(CSV)
     df = df[df.scope == "pooled"]
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH), constrained_layout=True)
-    for x, label in REFS:
+    for x, label, ha in REFS:
         ax.axvline(x, color=GREY, lw=0.5, ls=":", zorder=0)
-        ax.text(x * 1.04, 1.02, label, rotation=90, fontsize=5.2, color=INK_SOFT, va="bottom", ha="left")
+        xt = x * 1.04 if ha == "left" else x / 1.04
+        ax.text(xt, 1.02, label, rotation=90, fontsize=figstyle.FS_SMALL, color=INK_SOFT, va="bottom", ha=ha,
+                linespacing=1.0)  # fmt: skip
     for m, ls, lab in (("ours_1d", "-", "Ours, 1-day"), ("ours_3d", "--", "Ours, 3-day")):
         c = df[(df.method == m) & (df.false_per_turbine_year > 0)].sort_values("false_per_turbine_year")
         ax.plot(c.false_per_turbine_year, c.recall, color=ACCENT, ls=ls, lw=1.2, label=lab, zorder=3)
@@ -65,7 +69,7 @@ def main() -> None:
             (p.false_per_turbine_year, p.recall),
             xytext=off,
             textcoords="offset points",
-            fontsize=5.5,
+            fontsize=figstyle.FS_SMALL,
             color=INK_SOFT,
             ha=ha,
             va="center",
@@ -75,7 +79,7 @@ def main() -> None:
     ax.set_ylim(0, 1.0)
     ax.set_xlabel("false alarms per turbine-year")
     ax.set_ylabel("recall of labelled stops")
-    ax.legend(loc="upper left", frameon=False, fontsize=6.5)
+    ax.legend(loc="center left", bbox_to_anchor=(0.0, 0.62), frameon=False, fontsize=figstyle.FS_SMALL)
     ax.spines[["top", "right"]].set_visible(False)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "trigger_budget.pdf")

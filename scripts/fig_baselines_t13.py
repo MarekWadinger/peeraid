@@ -26,13 +26,13 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
-from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
@@ -44,12 +44,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "paper" / "figures"
 STEM = "baselines_t13"
 
-WIDTH_CM = 19.0
-HEIGHT_CM = 7.8
-CM_PER_INCH = 2.54
+WIDTH_MM = figstyle.TEXT_MM
+HEIGHT_MM = 78.0
 
-# Palette and sizes of scripts/graphical_abstract.py. Both baselines are ours: orange family, told apart by line
-# style and ink (protected: dark, dashed; rolling: orange, solid). Labelled faults are neutral grey.
+# Palette of scripts/graphical_abstract.py, sizes of scripts/figstyle.py. Both baselines are ours: orange family,
+# told apart by line style and ink (protected: dark, dashed; rolling: orange, solid). Labelled faults are neutral grey.
 ACCENT = "#d95926"
 ACCENT_EDGE = "#a8401a"
 PROT = ("#5a2410", (0, (4.0, 1.6)))
@@ -60,8 +59,8 @@ GREY_EDGE = "#8f8e88"
 GREY_DARK = "#6f6e69"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
-FS_MAIN = 7.5
-FS_SMALL = 7.0
+FS_MAIN = figstyle.FS
+FS_SMALL = figstyle.FS_SMALL
 
 WINDOW = 90
 D_BIG = 0.5
@@ -183,11 +182,9 @@ def _style(ax: Axes) -> None:
 def _traces(ax: Axes, f: Fleet, unit: str, lo: pd.Timestamp, hi: pd.Timestamp) -> None:
     d = f.d[unit].loc[lo:hi]
     ax.plot(d.index, d.to_numpy(), color=GREY_EDGE, linewidth=0.5, zorder=2)
-    ax.plot(d.index, d.to_numpy(), linestyle="none", marker="o", markersize=1.1, color=GREY_EDGE, zorder=2)
     for b, (color, ls), z in ((f.b_protected, PROT, 3), (f.b_rolling, ROLL, 4)):
         s = b[unit].loc[lo:hi].ffill()
         ax.plot(s.index, s.to_numpy(), color=color, linewidth=1.4, linestyle=ls, zorder=z, dash_capstyle="butt")
-        ax.plot(s.index, (s - D_BIG).to_numpy(), color=color, linewidth=0.6, linestyle=(0, (1, 1.2)), zorder=z)
     ax.axhline(0.0, color=GREY_EDGE, linewidth=0.5, zorder=1)
     _style(ax)
     ax.set_xlim(_x(lo), _x(hi) + 1.0)
@@ -207,7 +204,7 @@ def _openings(ax: Axes, f: Fleet, unit: str, lo: pd.Timestamp, hi: pd.Timestamp,
         o = frame[(frame["unit"] == unit) & (frame["open"] >= lo) & (frame["open"] <= hi)]["open"]
         _marker(ax, [_x(t) for t in o], yy, protected)
         n, n_false = _counts(f, frame, unit, lo, hi)
-        ax.text(_x(hi) + 3.0, yy, f"{n} alarms, {n_false} false", fontsize=FS_SMALL, color=INK_SOFT, va="center")
+        ax.text(_x(hi) + 3.0, yy, f"{n_false} false", fontsize=FS_SMALL, color=INK_SOFT, va="center")
 
 
 def _intervals(ax: Axes, f: Fleet, unit: str, lo: pd.Timestamp, hi: pd.Timestamp, y: tuple[float, float]) -> None:
@@ -258,39 +255,24 @@ def _gap(ax: Axes, f: Fleet, unit: str, when: pd.Timestamp) -> None:
     ax.annotate("", xy=(x, br), xytext=(x, bp), zorder=8,
                 arrowprops={"arrowstyle": "<|-|>,head_length=0.25,head_width=0.12", "color": INK, "lw": 0.6,
                             "shrinkA": 0, "shrinkB": 0})  # fmt: skip
-    ax.annotate(
-        f"protected baseline {bp - br:.2f} above\nthe rolling one: the unit at parity\n"
-        "($d$ near 0) keeps crossing its cut",
-        xy=(x + 0.8, (bp + br) / 2),
-        xytext=(x + 60.0, 1.78),
-        ha="right",
-        va="center",
-        fontsize=FS_SMALL,
-        color=INK,
-        arrowprops={"arrowstyle": "-", "color": INK_SOFT, "lw": 0.5, "shrinkA": 1, "shrinkB": 1},
-        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.9},
-        zorder=9,
-    )
+    ax.text(x + 3.0, (bp + br) / 2, f"gap {bp - br:.2f}", fontsize=FS_SMALL, color=INK, va="center", zorder=9,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6, "alpha": 0.9})  # fmt: skip
 
 
 def main() -> None:
     """Render both panels to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-            "mathtext.fontset": "custom",
-            "mathtext.rm": "Arial",
-            "mathtext.it": "Arial:italic",
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
             "hatch.linewidth": 0.5,
             "hatch.color": GREY,
         }
     )
+    figstyle.apply()
     f = load_fleet()
-    fig = plt.figure(figsize=(WIDTH_CM / CM_PER_INCH, HEIGHT_CM / CM_PER_INCH))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1.0], left=0.105, right=0.985, bottom=0.09, top=0.74, wspace=0.56)
+    fig = plt.figure(figsize=(WIDTH_MM / figstyle.MM_PER_INCH, HEIGHT_MM / figstyle.MM_PER_INCH))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], left=0.115, right=0.985, bottom=0.09, top=0.8, wspace=0.3)
     rows = (-1.38, -1.72)
     for k, (unit, lo, hi) in enumerate((PANEL_A, PANEL_B)):
         ax = fig.add_subplot(gs[0, k])
@@ -300,18 +282,13 @@ def main() -> None:
         ax.set_ylim(-1.86, 2.2)
         _rows(ax, rows, named=k == 0)
         name = unit.split(".")[-1]
-        stop = f.exempt[(f.exempt["unit"] == unit) & (f.exempt["end"] >= lo) & (f.exempt["onset"] <= hi)]
-        for on in stop["onset"]:
-            ax.text(_x(on) + 2.5, 2.12, "logged\nnon-fault stop", fontsize=FS_SMALL - 0.5, color=INK_SOFT,
-                    ha="left", va="top", linespacing=0.95)  # fmt: skip
         if k == 0:
             _openings(ax, f, unit, lo, hi, rows)
             _months(ax, "%b %Y")
             _gap(ax, f, unit, _day("2018-11-01"))
             n_p, f_p = _counts(f, f.outage_protected, unit, lo, hi)
             n_r, f_r = _counts(f, f.outage_rolling, unit, lo, hi)
-            title = (f"(a) Hill of Towie {name}, {lo:%b}–{hi:%b %Y}:\nprotected baseline {f_p} false outage alarms, "
-                     f"rolling {f_r}")  # fmt: skip
+            title = f"(a) {name}, {lo:%b}–{hi:%b %Y}: false alarms, protected {f_p}, rolling {f_r}"
             ax.set_ylabel("peer deficit $d$", fontsize=FS_MAIN, color=INK)
             print(f"(a) openings protected {n_p} ({f_p} false), rolling {n_r} ({f_r} false)")
         else:
@@ -320,32 +297,30 @@ def main() -> None:
             flt = f.faults[(f.faults["unit"] == unit) & (f.faults["end"] >= lo) & (f.faults["onset"] <= hi)]
             longest = flt.loc[(flt["end"] - flt["onset"]).idxmax()]
             days = int((longest["end"] - longest["onset"]).days)
-            ax.text((_x(longest["onset"]) + _x(longest["end"])) / 2, 0.75, f"labelled fault stop\n{days} days",
-                    fontsize=FS_SMALL, color=INK_SOFT, ha="center", va="center")  # fmt: skip
             c_r = _closing(f, f.outage_rolling, unit, lo, hi)
             c_p = _closing(f, f.outage_protected, unit, lo, hi)
-            title = (f"(b) Hill of Towie {name}, {days}-day fault stop:\nrolling baseline closes the alarm on "
-                     f"{c_r.day} {c_r:%b},\nprotected keeps it to {c_p.day} {c_p:%b}")  # fmt: skip
+            closes = f"closes {c_r.day} {c_r:%b} (rolling), {c_p.day} {c_p:%b} (protected)"
+            title = f"(b) {name}, {days}-day fault:\n{closes}"
         ax.text(0.0, 1.03, title, transform=ax.transAxes, fontsize=FS_MAIN, color=INK, ha="left", va="bottom",
                 linespacing=1.15)  # fmt: skip
         print(f"{unit} {lo.date()}..{hi.date()}: {n_fault} fault episodes, {n_ex} exempt stops")
-    cut = Line2D([], [], color=PROT[0], linewidth=0.6, linestyle=(0, (1, 1.2)))
-    cut_r = Line2D([], [], color=ROLL[0], linewidth=0.6, linestyle=(0, (1, 1.2)))
     handles = [
-        Line2D([], [], color=GREY_EDGE, linewidth=0.5, marker="o", markersize=1.6),
-        (Line2D([], [], color=PROT[0], linewidth=1.4, linestyle=PROT[1]), cut),
-        (Line2D([], [], color=ROLL[0], linewidth=1.4, linestyle=ROLL[1]), cut_r),
+        Line2D([], [], color=GREY_EDGE, linewidth=0.5),
+        Line2D([], [], color=PROT[0], linewidth=1.4, linestyle=PROT[1]),
+        Line2D([], [], color=ROLL[0], linewidth=1.4, linestyle=ROLL[1]),
         Patch(facecolor=FAULT_FILL, linewidth=0),
+        Patch(facecolor="none", edgecolor=GREY, hatch="//////", linewidth=0),
     ]
     labels = [
         "peer deficit $d$",
-        "protected baseline $b_{\\mathrm{prot}}$; dotted: its outage cut $-0.5$",
-        "rolling baseline $b_{\\mathrm{roll}}$; dotted: its cut",
+        "protected baseline",
+        "rolling baseline",
         "labelled fault",
+        "logged non-fault stop",
     ]
-    fig.legend(handles=handles, labels=labels, loc="upper center", ncol=4, frameon=False, fontsize=FS_SMALL,
+    fig.legend(handles=handles, labels=labels, loc="upper center", ncol=5, frameon=False, fontsize=FS_SMALL,
                bbox_to_anchor=(0.5, 1.0), handlelength=3.2, columnspacing=1.4, labelcolor=INK,
-               handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)})  # fmt: skip
+)  # fmt: skip
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(OUT_DIR / f"{STEM}.{ext}", dpi=300)

@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
@@ -33,7 +34,7 @@ OUT_DIR = ROOT / "paper" / "figures"
 
 WIDTH_MM = 130.0
 HEIGHT_MM = 50.0
-MM_PER_INCH = 25.4
+MM_PER_INCH = figstyle.MM_PER_INCH
 
 # One meaning per colour: orange = a real fault (and the faulty unit) only; methods are
 # told apart by ink vs light grey. Orange and dark ink are both much darker than the
@@ -49,15 +50,15 @@ OURS = "#3d3c38"
 OURS_EDGE = "#2b2a27"
 EDGE_LW = 0.4
 
-FS_MAIN = 7.5
-FS_SMALL = 7.0
+FS_MAIN = figstyle.FS
+FS_SMALL = figstyle.FS_SMALL
 
 ROUND_EDGE = {ACCENT: ACCENT_EDGE, GREY: GREY_EDGE, OURS: OURS_EDGE}
 
 # Shared guidelines (mm) that all three panels snap to.
 TOP = 48.5  # top of bell columns, middle header, result title
 GROUND = 15.5  # turbine bases, trigger boxes, bell pile
-CAPTION_TOP = 10.5
+CAPTION_TOP = 11.5
 
 
 @dataclass(frozen=True)
@@ -313,7 +314,7 @@ def result_block(ax: Axes, cmp: Comparison) -> None:
             centres.append(yc)
             x_end = bx + value * scale
             ax.text(x_end + 1.0, yc, f"{value:.0%}", fontsize=FS_MAIN, fontweight="bold", color=INK, va="center")
-            ax.text(x_end + 7.2, yc, name, fontsize=FS_SMALL, color=INK, va="center")
+            ax.text(x_end + 8.4, yc, name, fontsize=FS_SMALL, color=INK, va="center")
             y_bar -= bar_h + 0.9
     # One bracket joins all bars to one shared pile of false-alarm bells on the ground line.
     kw: dict[str, Any] = {"color": GREY_DARK, "linewidth": 0.7, "solid_capstyle": "round"}
@@ -326,19 +327,18 @@ def result_block(ax: Axes, cmp: Comparison) -> None:
     ax.text(bracket_x + 6.6, GROUND + 2.6, "same false alarms", fontsize=FS_SMALL, color=INK_SOFT, va="center")
     lo = cmp.ours_1d / max(cmp.ours_3d, cmp.rule_3d)
     hi = cmp.ours_1d / min(cmp.ours_3d, cmp.rule_3d)
-    panel_label(ax, 110.0, f"Same false alarms: 1-day\ntriggers find {lo:.1f}–{hi:.0f}× the stops")
+    panel_label(ax, 110.0, f"Same false alarms:\n1-day triggers find\n{lo:.1f}–{hi:.0f}× the stops")
 
 
 def main() -> None:
     """Render the graphical abstract to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
         }
     )
+    figstyle.apply()
     cmp = read_comparison()
     fig = plt.figure(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
     ax = fig.add_axes((0.0, 0.0, 1.0, 1.0))

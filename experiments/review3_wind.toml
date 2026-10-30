@@ -1,0 +1,4 @@
+# A1, A2 and the wind part of A4 of experiments/review3_prestatement.md (development years of the three wind farms).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+floors = [24, 48, 72]

@@ -580,7 +580,7 @@ def _hot_daily(scada: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.concat(features, axis=1).rename_axis(index=None, columns=[None, None]).astype("float64")
 
 
-def _hot_downtime(scada: dict[str, pd.DataFrame]) -> list[dict]:
+def _hot_downtime(scada: dict[str, pd.DataFrame], min_hours: float = 24.0) -> list[dict]:
     ready = scada["wtc_ScReToOp_timeon"]
     rows = []
     for unit in ready.columns:
@@ -591,7 +591,7 @@ def _hot_downtime(scada: dict[str, pd.DataFrame]) -> list[dict]:
         gaps = np.flatnonzero(np.diff(idx) > _HOT_DOWN_MERGE + 1)
         starts, stops = idx[np.r_[0, gaps + 1]], idx[np.r_[gaps, len(idx) - 1]]
         for a, b in zip(starts, stops, strict=True):
-            if (b - a + 1) * _HOT_PERIOD <= pd.Timedelta("1D"):
+            if (b - a + 1) * _HOT_PERIOD <= pd.Timedelta(hours=min_hours):
                 continue
             span = slice(a, b + 1)
             cause = pd.Series({c: np.nansum(scada[f][unit].to_numpy()[span]) for f, c in _HOT_STOP_CAUSE.items()})
@@ -862,6 +862,7 @@ def hill_of_towie_fault_labels(
     years: list[HotYear] | None = None,
     roots: Annotated[list[DirectoryPath], Field(min_length=1)] | None = None,
     min_valid: Fraction = 0.8,
+    min_hours: Annotated[float, Field(gt=0)] = 24.0,
 ) -> RealLabels:
     """Hill of Towie daily energy with **fault-class** SCADA downtime episodes (objective; not peer-derived).
 
@@ -881,6 +882,8 @@ def hill_of_towie_fault_labels(
         plus ``EXTERNAL_DIR / HOT_HELDOUT`` (2016-2019) when present.
     min_valid : fraction
         A turbine-day is NaN when fewer than this share of its 144 periods are present in the SCADA file.
+    min_hours : float
+        A downtime run must last longer than this many hours to be an episode (default 24: "longer than one day").
 
     Returns
     -------
@@ -900,7 +903,7 @@ def hill_of_towie_fault_labels(
     if power.index[0] != first:  # the edge period of the year before (SCADA stamps the period end)
         first += pd.Timedelta("1D")
     v = energy.where(present).loc[first:last]
-    rows = [r for r in _hot_downtime(scada) if r["cls"] == "fault" and first <= r["onset"] <= last]
+    rows = [r for r in _hot_downtime(scada, min_hours) if r["cls"] == "fault" and first <= r["onset"] <= last]
     episodes = _episode_frame(_merge_shared_days(rows), v.index)
     episodes["end"] = episodes["end"].clip(upper=last)
     lost = _lost_on(episodes, -v.sub(v.median(axis=1), axis=0))
