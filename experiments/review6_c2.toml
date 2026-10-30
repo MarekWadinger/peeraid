@@ -1,0 +1,5 @@
+# C2 of experiments/review6_prestatement.md: 1-day vs 3-day trigger on PVDAQ 9069 injected faults, 20 seeds.
+seeds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+fleets = ["9069"]
+per_step = 2
+per_outage = 4
