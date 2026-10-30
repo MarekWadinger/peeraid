@@ -1,0 +1,4 @@
+label,cut,n_false_exempt_unfolded,n_false_exempt_folded_first_kept,n_false_exempt_events_once,n_events,n_events_outage,n_unit_openings_in_events
+published cut 0.5,0.5,75,75,75,1,1,10
+unfolded cut matched to rule_xy,0.5126982236380118,69,69,69,1,1,10
+unfolded cut matched to leloux_pub,0.6215123313858623,36,36,36,1,1,10

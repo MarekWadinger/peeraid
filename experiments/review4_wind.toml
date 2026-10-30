@@ -1,0 +1,5 @@
+# B2 of experiments/review4_prestatement.md: A2 under a response lag, 24 h floor, three wind farms.
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+floors = [24]
+lags = [0, 1, 3, 10]

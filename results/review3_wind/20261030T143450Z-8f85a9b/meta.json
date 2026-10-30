@@ -1,0 +1,18 @@
+{
+  "experiment": "review3_wind",
+  "run_id": "20261030T143450Z-8f85a9b",
+  "git_commit": "8f85a9bc2f399951ce15e4687bc207fe707c4497",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-30T14:34:50.133597Z",
+  "finished": "2026-10-30T14:36:52.056902Z"
+}
