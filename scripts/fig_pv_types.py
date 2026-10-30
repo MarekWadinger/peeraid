@@ -24,6 +24,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -37,11 +38,11 @@ CREDIT_CSV = ROOT / "results" / "review" / "F_pv_credit.csv"
 STRICT = "new opening required (wind rule)"
 OUT_DIR = ROOT / "paper" / "figures"
 
-MM_PER_INCH = 25.4
-WIDTH_MM = 90.0
-HEIGHT_MM = 110.0
+MM_PER_INCH = figstyle.MM_PER_INCH
+WIDTH_MM = figstyle.COLUMN_MM
+HEIGHT_MM = 113.0
 
-# Palette and type sizes shared with scripts/graphical_abstract.py.
+# Palette shared with scripts/graphical_abstract.py; type sizes from scripts/figstyle.py.
 ACCENT = "#d95926"
 ACCENT_EDGE = "#a8401a"
 GREY = "#c4c3bd"
@@ -49,9 +50,8 @@ GREY_EDGE = "#8f8e88"
 GREY_DARK = "#6f6e69"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
-FS_MAIN = 7.5
-FS_SMALL = 7.0
-FS_TINY = 6.3
+FS_MAIN = figstyle.FS
+FS_SMALL = figstyle.FS_SMALL
 
 # fault kind in F_pv_credit.csv, panel title, our alarm type whose matched rate applies (pv.csv ``type``)
 TYPES: tuple[tuple[str, str, str], ...] = (
@@ -189,8 +189,8 @@ def draw_pairs(ax: Axes, pairs: list[Pair]) -> None:
                     fontsize=FS_SMALL, color=INK)  # fmt: skip
             y -= 1.0
         y -= 0.3
-    ax.text(ROW_TEXT_X, 0.0, "Matched false\nalarms per\nunit-year", transform=right_trans, ha="left", va="center",
-            fontsize=FS_TINY, color=INK_SOFT, linespacing=1.0)  # fmt: skip
+    ax.text(ROW_TEXT_X, 0.1, "Matched\nfalse alarms\nper unit-year", transform=right_trans, ha="left", va="center",
+            fontsize=FS_SMALL, color=INK_SOFT, linespacing=1.0)  # fmt: skip
     ax.set_yticks(yticks, ylabels)
     ax.set_ylim(y + 0.6, 0.6)
     _style(ax)
@@ -201,28 +201,28 @@ def draw_pairs(ax: Axes, pairs: list[Pair]) -> None:
         Line2D([], [], color=INK_SOFT, linewidth=0.8, label="±1 SD"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=3, frameon=False, fontsize=FS_SMALL,
-              handletextpad=0.3, columnspacing=1.0, borderaxespad=0.1, handlelength=1.4)  # fmt: skip
+              handletextpad=0.3, columnspacing=0.8, borderaxespad=0.1, handlelength=1.4)  # fmt: skip
 
 
 def draw_ramp(ax: Axes, ramp: Ramp) -> None:
     """Panel (b): our slow-loss report on slow ramps, ours only."""
     header_trans = blended_transform_factory(ax.figure.transFigure, ax.transData)
     right_trans = blended_transform_factory(ax.transAxes, ax.transData)
-    ax.text(0.015, 0.1, "Slow ramp: our monthly report (no alarm state)", transform=header_trans, ha="left",
+    ax.text(0.015, 0.75, "Slow ramp: our monthly report (no alarm state)", transform=header_trans, ha="left",
             va="center", fontsize=FS_MAIN, fontweight="bold")  # fmt: skip
     y = -1.0
     _whisker(ax, ramp.recall, ramp.recall_sd, y, ACCENT)
     ax.plot(ramp.recall, y, "o", ms=4.4, mfc=ACCENT, mec=ACCENT_EDGE, mew=0.6, zorder=4)
     ax.text(ramp.recall - 0.05, y, f"recall {ramp.recall:.3f}, median delay {ramp.delay_median:g} days",
-            ha="right", va="center", fontsize=FS_TINY, color=INK_SOFT)  # fmt: skip
+            ha="right", va="center", fontsize=FS_SMALL, color=INK_SOFT)  # fmt: skip
     ax.text(ROW_TEXT_X, y, f"{ramp.fa_per_unit_year:.2f}", transform=right_trans, ha="left", va="center",
             fontsize=FS_SMALL, color=INK)  # fmt: skip
     ax.text(ROW_TEXT_X, -0.1, "Report lines\nper unit-year", transform=right_trans, ha="left",
-            va="center", fontsize=FS_TINY, color=INK_SOFT, linespacing=1.0)  # fmt: skip
+            va="center", fontsize=FS_SMALL, color=INK_SOFT, linespacing=1.0)  # fmt: skip
     ax.set_yticks([y], [f"Slow-loss report\n({ramp.n_faults} ramps)"])
     for tick in ax.get_yticklabels():
         tick.set_linespacing(1.0)
-    ax.set_ylim(y - 0.6, 0.55)
+    ax.set_ylim(y - 0.6, 1.05)
     _style(ax)
     ax.set_xlabel("Recall (±1 SD), new opening required", fontsize=FS_MAIN, color=INK)
 
@@ -231,23 +231,22 @@ def main() -> None:
     """Render the PV recall chart to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
         }
     )
+    figstyle.apply()
     pairs, notes = read_pairs()
     ramp = read_ramp()
     fig = plt.figure(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
-    grid = fig.add_gridspec(2, 1, height_ratios=(15.9, 2.15), hspace=0.08)
+    grid = fig.add_gridspec(2, 1, height_ratios=(15.9, 2.65), hspace=0.08)
     ax = fig.add_subplot(grid[0])
     ax_ramp = fig.add_subplot(grid[1], sharex=ax)
     draw_pairs(ax, pairs)
     draw_ramp(ax_ramp, ramp)
-    fig.subplots_adjust(left=0.3, right=0.8, bottom=0.17, top=0.93)
+    fig.subplots_adjust(left=0.315, right=0.79, bottom=0.17, top=0.93)
     for i, note in enumerate(notes):
-        fig.text(0.015, 0.012 + 0.035 * (len(notes) - 1 - i), note, ha="left", va="bottom", fontsize=FS_TINY,
+        fig.text(0.015, 0.012 + 0.035 * (len(notes) - 1 - i), note, ha="left", va="bottom", fontsize=FS_SMALL,
                  color=INK_SOFT)  # fmt: skip
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "pv_types.pdf")

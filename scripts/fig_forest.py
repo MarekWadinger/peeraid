@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -41,16 +42,16 @@ ESWA_CSV = ROOT / "results" / "eswa2024_reference" / "wind_matched.csv"
 WITHHELD_CSV = ROOT / "results" / "withheld_hot2025" / "summary.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
-MM_PER_INCH = 25.4
-WIDTH_MM = 150.0
+MM_PER_INCH = figstyle.MM_PER_INCH
+WIDTH_MM = figstyle.TEXT_MM
 HEIGHT_MM = 104.0
 
-# Palette and type sizes shared with scripts/graphical_abstract.py.
+# Palette shared with scripts/graphical_abstract.py; type sizes from scripts/figstyle.py.
 GREY_DARK = "#6f6e69"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
-FS_MAIN = 7.5
-FS_SMALL = 7.0
+FS_MAIN = figstyle.FS
+FS_SMALL = figstyle.FS_SMALL
 
 WITHHELD = "withheld"
 SCOPES = ("hot", "penmanshiel", "kelmarsh", "pooled", WITHHELD)
@@ -69,8 +70,8 @@ COMPETITORS: tuple[tuple[str, str], ...] = (
 )
 X_MIN, X_MAX = -0.3, 1.05
 # Plot area and text columns, in figure fraction.
-PLOT_LEFT, PLOT_RIGHT = 0.262, 0.545
-COL_DIFF, COL_RECALL, COL_FA = 0.565, 0.74, 0.99
+PLOT_LEFT, PLOT_RIGHT = 0.262, 0.575
+COL_DIFF, COL_RECALL, COL_FA = 0.6, 0.765, 0.99
 
 
 @dataclass(frozen=True)
@@ -255,16 +256,15 @@ def main() -> None:
     """Render the wind forest plot to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
             "pdf.fonttype": 42,
             "svg.fonttype": "none",
         }
     )
+    figstyle.apply()
     cells = read_cells()
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
     draw(ax, cells)
-    fig.subplots_adjust(left=PLOT_LEFT, right=PLOT_RIGHT, bottom=0.115, top=0.94)
+    fig.subplots_adjust(left=PLOT_LEFT, right=PLOT_RIGHT, bottom=0.135, top=0.94)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "forest_wind.pdf")
     fig.savefig(OUT_DIR / "forest_wind.png", dpi=300)

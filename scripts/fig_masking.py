@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -39,12 +40,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "paper" / "figures"
 STEM = "masking"
 
-WIDTH_CM = 19.0
-HEIGHT_CM = 6.8
-CM_PER_INCH = 2.54
+WIDTH_MM = figstyle.TEXT_MM
+HEIGHT_MM = 68.0
 
-# Palette and sizes of scripts/graphical_abstract.py: orange for our outage alarm only, neutral greys for the labelled
-# fault and dark ink for the earlier single rule.
+# Palette of scripts/graphical_abstract.py, sizes of scripts/figstyle.py: orange for our outage alarm only, neutral
+# greys for the labelled fault and dark ink for the earlier single rule.
 ACCENT = "#d95926"
 FAULT_FILL = "#e3e2dd"
 ACCENT_EDGE = "#a8401a"
@@ -53,8 +53,8 @@ GREY_EDGE = "#8f8e88"
 GREY_DARK = "#6f6e69"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
-FS_MAIN = 7.5
-FS_SMALL = 7.0
+FS_MAIN = figstyle.FS
+FS_SMALL = figstyle.FS_SMALL
 
 WINDOW = 90
 D_BIG = 0.5
@@ -170,12 +170,11 @@ def main() -> None:
     """Find the example, print it and render the figure to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
         }
     )
+    figstyle.apply()
     ex = find_example()
     lo = _day(min(ex.covering_open, ex.onset) - PAD_BEFORE)
     hi = _day(ex.end + PAD_AFTER)
@@ -185,8 +184,8 @@ def main() -> None:
         f"{ex.covering_close.date() if ex.covering_close is not None else 'end'}; "
         f"outage-type opening {ex.outage_open.date()}; window {lo.date()}..{hi.date()}"
     )
-    fig = plt.figure(figsize=(WIDTH_CM / CM_PER_INCH, HEIGHT_CM / CM_PER_INCH))
-    gs = fig.add_gridspec(2, 1, height_ratios=[1.45, 1.0], left=0.135, right=0.985, bottom=0.10, top=0.88, hspace=0.1)
+    fig = plt.figure(figsize=(WIDTH_MM / figstyle.MM_PER_INCH, HEIGHT_MM / figstyle.MM_PER_INCH))
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.45, 1.0], left=0.14, right=0.985, bottom=0.10, top=0.88, hspace=0.1)
     ax_d = fig.add_subplot(gs[0])
     ax_t = fig.add_subplot(gs[1], sharex=ax_d)
 

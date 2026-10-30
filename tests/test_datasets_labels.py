@@ -334,3 +334,18 @@ def test_load_lead_real() -> None:
     assert v.shape == (8784, 200) and v.isna().to_numpy().sum() > 100_000
     assert v.columns.str.split(".").str[0].nunique() == 14
     assert len(r.episodes) > 5000
+
+
+def test_hill_of_towie_fault_labels_min_hours_floor(hot_roots: list[Path]) -> None:
+    default = hill_of_towie_fault_labels(roots=hot_roots)
+    assert default.episodes[["unit", "onset", "end"]].equals(
+        hill_of_towie_fault_labels(roots=hot_roots, min_hours=24.0).episodes[["unit", "onset", "end"]]
+    )
+    r = hill_of_towie_fault_labels(
+        roots=hot_roots, min_hours=29.0
+    )  # T01 30 h kept; T03 runs of 30 h and 28 h: one kept
+    assert r.episodes[["unit", "onset", "end"]].astype(str).to_numpy().tolist() == [
+        ["hot.T01", "2022-12-31", "2023-01-01"],
+        ["hot.T03", "2023-01-01", "2023-01-02"],
+    ]
+    assert hill_of_towie_fault_labels(roots=hot_roots, min_hours=48.0).episodes.empty

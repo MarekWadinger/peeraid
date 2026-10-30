@@ -1,0 +1,18 @@
+{
+  "experiment": "decoupling_pv",
+  "run_id": "20261030T123946Z-f044314",
+  "git_commit": "f0443140beab69efd25218130de435fe55b2d0b4",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-30T12:39:46.191348Z",
+  "finished": "2026-10-30T13:17:46.889665Z"
+}

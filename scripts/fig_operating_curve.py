@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -32,9 +33,9 @@ ONDELAY = ROOT / "results" / "review" / "B_on_delay.csv"
 ESWA = ROOT / "results" / "eswa2024_reference" / "wind_published.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
-WIDTH_MM = 90.0
+WIDTH_MM = figstyle.COLUMN_MM
 HEIGHT_MM = 82.0
-MM_PER_INCH = 25.4
+MM_PER_INCH = figstyle.MM_PER_INCH
 
 ACCENT = "#d95926"
 ACCENT_EDGE = "#a8401a"
@@ -44,8 +45,8 @@ GREY_EDGE = "#8f8e88"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
 
-FS = 7.0
-FS_SMALL = 6.3
+FS = figstyle.FS
+FS_SMALL = figstyle.FS_SMALL
 XMIN, XMAX = 0.005, 60.0
 # Reference rates per turbine-year; the label row above the axes (axes fraction) where each one is written.
 REFERENCE_LEVELS: tuple[tuple[float, str, float], ...] = (
@@ -58,15 +59,15 @@ FLEET_NAMES = {"hot": "Hill of Towie", "penmanshiel": "Penmanshiel", "kelmarsh":
 COMPETITORS = {
     "rule_xy": "Duration rule",
     "peers_leloux": "Peer rule (Leloux), 3 d",
-    "leloux_pub": "Peer rule (Leloux), 1 d",
+    "leloux_pub": "Peer rule (Leloux),\n1 d",
     "v2021": "2021 method",
     "safeband": "ESWA 2024",
 }
 # (dx, dy) in points and horizontal alignment of each competitor label.
 LABEL_OFFSET = {
     "rule_xy": (-5, 0, "right"),
-    "peers_leloux": (0, 6, "left"),
-    "leloux_pub": (-6, -14, "right"),
+    "peers_leloux": (0, 6, "center"),
+    "leloux_pub": (5, -27, "left"),
     "v2021": (5, 0, "left"),
     "safeband": (0, 6, "center"),
 }
@@ -155,14 +156,13 @@ def main() -> None:
     """Render the operating curve to PDF and 300-dpi PNG."""
     mpl.rcParams.update(
         {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
             "pdf.fonttype": 42,
             "axes.linewidth": 0.5,
             "xtick.major.width": 0.5,
             "ytick.major.width": 0.5,
         }
     )
+    figstyle.apply()
     curve = load_curve()
     comp = load_competitors()
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
@@ -175,7 +175,7 @@ def main() -> None:
     ax.tick_params(labelsize=FS, colors=INK, length=2.5)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    fig.subplots_adjust(left=0.11, right=0.97, bottom=0.12, top=0.85)
+    fig.subplots_adjust(left=0.13, right=0.97, bottom=0.12, top=0.85)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "operating_curve.pdf")
     fig.savefig(OUT_DIR / "operating_curve.png", dpi=300)

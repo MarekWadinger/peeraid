@@ -1,0 +1,146 @@
+pair,role,kind,scope,fleets_ok,n_pairs,recall_a,recall_b,diff,t_lo,t_hi,boot_lo,boot_hi
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,masked_outage,7333,"7333,9069",20,0.86875,0.0875,0.78125,0.7158429982997403,0.8466570017002597,0.71875,0.8375
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,masked_outage,9069,"7333,9069",20,0.88125,0.11875,0.7625,0.6917355994271237,0.8332644005728762,0.7,0.825
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,masked_outage,pooled,"7333,9069",40,0.875,0.103125,0.771875,0.7258135831742438,0.8179364168257561,0.728125,0.815625
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,masked_step,7333,"7333,9069",20,0.725,0.725,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,masked_step,9069,"7333,9069",20,0.85,0.9,-0.05,-0.08981381282048065,-0.010186187179519364,-0.0875,-0.01875
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,masked_step,pooled,"7333,9069",40,0.7875,0.8125,-0.025,-0.045644002756044647,-0.004355997243955353,-0.046875,-0.00625
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,outage,7333,"7333,9069",20,0.8875,0.80625,0.08125,0.02665015204495276,0.13584984795504723,0.0375,0.1375
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,outage,9069,"7333,9069",20,0.95,0.9375,0.0125,-0.00550647435440578,0.03050647435440578,0.0,0.03125
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,outage,pooled,"7333,9069",40,0.91875,0.871875,0.046875,0.017279185238880158,0.07647081476111985,0.021875,0.078125
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,step,7333,"7333,9069",20,0.8125,0.80625,0.00625,-0.006831400340051927,0.01933140034005193,0.0,0.01875
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,step,9069,"7333,9069",20,0.93125,0.9625,-0.03125,-0.05724010703918067,-0.005259892960819329,-0.05625,-0.00625
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,step,pooled,"7333,9069",40,0.871875,0.884375,-0.0125,-0.027648556540884967,0.002648556540884967,-0.028125,0.003125
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,joint,7333,"7333,9069",20,0.8562499999999998,0.5666666666666667,0.28958333333333336,0.2646946738316396,0.31447199283502714,0.2645833333333334,0.3104166666666667
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,joint,9069,"7333,9069",20,0.9208333333333334,0.6729166666666666,0.2479166666666667,0.2214685489272484,0.274364784406085,0.225,0.27088541666666643
+"dec vs comb, common target = dec at k=1 (E1-P primary)",E1-P,joint,pooled,"7333,9069",40,0.8885416666666666,0.6197916666666667,0.26875,0.2501601077749233,0.28733989222507667,0.25,0.28645833333333337
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,masked_outage,7333,"7333,9069",20,0.00625,0.00625,0.0,-0.018980490529777412,0.018980490529777412,-0.01875,0.01875
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,masked_outage,9069,"7333,9069",20,0.50625,0.03125,0.475,0.3771077635765951,0.5728922364234048,0.3875,0.56875
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,masked_outage,pooled,"7333,9069",40,0.25625,0.01875,0.2375,0.14706063441220413,0.32793936558779585,0.153125,0.328125
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,masked_step,7333,"7333,9069",20,0.5875,0.4125,0.175,0.10051517658230678,0.24948482341769318,0.10625,0.2375
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,masked_step,9069,"7333,9069",20,0.6625,0.3375,0.325,0.2668069179793756,0.3831930820206244,0.275,0.38125
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,masked_step,pooled,"7333,9069",40,0.625,0.375,0.25,0.1987885319459023,0.3012114680540977,0.203125,0.296875
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,outage,7333,"7333,9069",20,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,outage,9069,"7333,9069",20,0.73125,0.0,0.73125,0.6437028089172652,0.8187971910827347,0.65,0.8
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,outage,pooled,"7333,9069",40,0.365625,0.0,0.365625,0.24005651277683207,0.4911934872231679,0.240625,0.490625
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,step,7333,"7333,9069",20,0.54375,0.46875,0.075,0.010914488091604849,0.13908551190839513,0.01875,0.1375
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,step,9069,"7333,9069",20,0.7,0.425,0.275,0.2103547786707227,0.3396452213292773,0.2125,0.33125
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,step,pooled,"7333,9069",40,0.621875,0.446875,0.175,0.12083312887556402,0.22916687112443596,0.125,0.225
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,joint,7333,"7333,9069",20,0.18333333333333332,0.1583333333333333,0.025,0.0009913675274589619,0.049008632472541044,0.002083333333333341,0.045833333333333344
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,joint,9069,"7333,9069",20,0.6458333333333333,0.15208333333333332,0.4937499999999999,0.4450395705269808,0.5424604294730191,0.44791666666666663,0.5374999999999999
+"dec vs duration rule, ours at its count (E1-P primary)",E1-P,joint,pooled,"7333,9069",40,0.4145833333333333,0.1552083333333333,0.259375,0.17916597763304576,0.3395840223669543,0.18229166666666669,0.3364583333333333
+"dec vs comb, common target = duration count",sensitivity,masked_outage,7333,"7333,9069",20,0.00625,0.00625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,masked_outage,9069,"7333,9069",20,0.50625,0.2625,0.24375,0.1740758275641589,0.3134241724358411,0.18125,0.30625
+"dec vs comb, common target = duration count",sensitivity,masked_outage,pooled,"7333,9069",40,0.25625,0.134375,0.121875,0.07027491906572403,0.17347508093427597,0.071875,0.17195312499999957
+"dec vs comb, common target = duration count",sensitivity,masked_step,7333,"7333,9069",20,0.5875,0.5875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,masked_step,9069,"7333,9069",20,0.6625,0.6625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,masked_step,pooled,"7333,9069",40,0.625,0.625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,outage,7333,"7333,9069",20,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,outage,9069,"7333,9069",20,0.73125,0.74375,-0.0125,-0.03050647435440578,0.00550647435440578,-0.03125,0.0
+"dec vs comb, common target = duration count",sensitivity,outage,pooled,"7333,9069",40,0.365625,0.371875,-0.00625,-0.015073767154047422,0.0025737671540474218,-0.015625,0.0
+"dec vs comb, common target = duration count",sensitivity,step,7333,"7333,9069",20,0.54375,0.54375,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,step,9069,"7333,9069",20,0.7,0.7,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,step,pooled,"7333,9069",40,0.621875,0.621875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,joint,7333,"7333,9069",20,0.18333333333333332,0.18333333333333332,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, common target = duration count",sensitivity,joint,9069,"7333,9069",20,0.6458333333333333,0.56875,0.07708333333333331,0.05403160767975847,0.10013505898690815,0.05624999999999998,0.09791666666666665
+"dec vs comb, common target = duration count",sensitivity,joint,pooled,"7333,9069",40,0.4145833333333333,0.3760416666666667,0.038541666666666655,0.021906832804925606,0.0551765005284077,0.022916666666666658,0.055208333333333325
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,masked_outage,7333,"7333,9069",20,0.86875,0.09375,0.775,0.7050034094957962,0.8449965905042038,0.70625,0.8375
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,masked_outage,9069,"7333,9069",20,0.88125,0.1625,0.71875,0.6561575335949541,0.7813424664050459,0.6625,0.775
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,masked_outage,pooled,"7333,9069",40,0.875,0.128125,0.746875,0.7011708268946603,0.7925791731053397,0.703125,0.790625
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,masked_step,7333,"7333,9069",20,0.725,0.725,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,masked_step,9069,"7333,9069",20,0.85,0.85,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,masked_step,pooled,"7333,9069",40,0.7875,0.7875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,outage,7333,"7333,9069",20,0.8875,0.80625,0.08125,0.02665015204495276,0.13584984795504723,0.0375,0.1375
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,outage,9069,"7333,9069",20,0.95,0.94375,0.00625,-0.006831400340051927,0.01933140034005193,0.0,0.01875
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,outage,pooled,"7333,9069",40,0.91875,0.875,0.04375,0.01434518398517673,0.07315481601482327,0.01875,0.075
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,step,7333,"7333,9069",20,0.8125,0.8125,0.0,0.0,0.0,0.0,0.0
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,step,9069,"7333,9069",20,0.93125,0.95,-0.01875,-0.040181991308730194,0.0026819913087301993,-0.0375,0.0
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,step,pooled,"7333,9069",40,0.871875,0.88125,-0.009375,-0.020038719982382172,0.0012887199823821745,-0.021875,0.0
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,joint,7333,"7333,9069",20,0.8562499999999998,0.5708333333333333,0.2854166666666667,0.2615124654524215,0.3093208678809119,0.2625,0.30625
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,joint,9069,"7333,9069",20,0.9208333333333334,0.6854166666666666,0.2354166666666667,0.21068936160172758,0.2601439717316058,0.2125,0.2583333333333333
+"dec vs comb, only the outage cut moved (dec target)",sensitivity,joint,pooled,"7333,9069",40,0.8885416666666666,0.628125,0.2604166666666667,0.24212304666709034,0.27871028666624303,0.24268229166666663,0.27708333333333335
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),masked_outage,7333,"7333,9069",20,0.86875,0.86875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),masked_outage,9069,"7333,9069",20,0.88125,0.88125,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),masked_outage,pooled,"7333,9069",40,0.875,0.875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),masked_step,7333,"7333,9069",20,0.725,0.725,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),masked_step,9069,"7333,9069",20,0.85,0.89375,-0.04375,-0.08299420102015578,-0.004505798979844211,-0.08125,-0.0125
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),masked_step,pooled,"7333,9069",40,0.7875,0.809375,-0.021875,-0.041889079555481504,-0.0018609204445184935,-0.04375,-0.00625
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),outage,7333,"7333,9069",20,0.8875,0.8875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),outage,9069,"7333,9069",20,0.95,0.95,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),outage,pooled,"7333,9069",40,0.91875,0.91875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),step,7333,"7333,9069",20,0.8125,0.80625,0.00625,-0.006831400340051927,0.01933140034005193,0.0,0.01875
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),step,9069,"7333,9069",20,0.93125,0.9625,-0.03125,-0.05724010703918067,-0.005259892960819329,-0.05625,-0.00625
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),step,pooled,"7333,9069",40,0.871875,0.884375,-0.0125,-0.027648556540884967,0.002648556540884967,-0.028125,0.003125
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),joint,7333,"7333,9069",20,0.8562499999999998,0.8541666666666666,0.0020833333333333316,-0.002277133446683974,0.006443800113350637,0.0,0.006249999999999994
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),joint,9069,"7333,9069",20,0.9208333333333334,0.93125,-0.010416666666666663,-0.01908003567972688,-0.0017532976536064442,-0.018749999999999996,-0.002083333333333337
+"dec vs comb+reflash, common target = dec at k=1",reported (added after pre-statement),joint,pooled,"7333,9069",40,0.8885416666666666,0.8927083333333334,-0.004166666666666666,-0.009216185513628319,0.0008828521802949881,-0.009374999999999998,0.001041666666666663
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),masked_outage,7333,"7333,9069",20,0.00625,0.00625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),masked_outage,9069,"7333,9069",20,0.50625,0.5125,-0.00625,-0.01933140034005193,0.006831400340051927,-0.01875,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),masked_outage,pooled,"7333,9069",40,0.25625,0.259375,-0.003125,-0.009445909125114877,0.003195909125114877,-0.009375,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),masked_step,7333,"7333,9069",20,0.5875,0.5875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),masked_step,9069,"7333,9069",20,0.6625,0.6625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),masked_step,pooled,"7333,9069",40,0.625,0.625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),outage,7333,"7333,9069",20,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),outage,9069,"7333,9069",20,0.73125,0.73125,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),outage,pooled,"7333,9069",40,0.365625,0.365625,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),step,7333,"7333,9069",20,0.54375,0.54375,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),step,9069,"7333,9069",20,0.7,0.7,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),step,pooled,"7333,9069",40,0.621875,0.621875,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),joint,7333,"7333,9069",20,0.18333333333333332,0.18333333333333332,0.0,0.0,0.0,0.0,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),joint,9069,"7333,9069",20,0.6458333333333333,0.6479166666666667,-0.002083333333333337,-0.006443800113350655,0.0022771334466839804,-0.006250000000000011,0.0
+"dec vs comb+reflash, common target = duration count",reported (added after pre-statement),joint,pooled,"7333,9069",40,0.4145833333333333,0.415625,-0.0010416666666666686,-0.003148636375038298,0.0010653030417049607,-0.0031250000000000054,0.0
+"dec vs comb, common target = Ali count",reported,masked_outage,7333,"7333,9069",20,0.7,0.05625,0.64375,0.5720373963572645,0.7154626036427356,0.575,0.70625
+"dec vs comb, common target = Ali count",reported,masked_outage,9069,"7333,9069",20,0.56875,0.0125,0.55625,0.49195402607380945,0.6205459739261906,0.5,0.6125
+"dec vs comb, common target = Ali count",reported,masked_outage,pooled,"7333,9069",40,0.634375,0.034375,0.6,0.5519252769836321,0.6480747230163678,0.55,0.646875
+"dec vs comb, common target = Ali count",reported,masked_step,7333,"7333,9069",20,0.84375,0.56875,0.275,0.1909697863461064,0.35903021365389365,0.2,0.35
+"dec vs comb, common target = Ali count",reported,masked_step,9069,"7333,9069",20,0.9625,0.68125,0.28125,0.20100269477469299,0.361497305225307,0.20625,0.35625
+"dec vs comb, common target = Ali count",reported,masked_step,pooled,"7333,9069",40,0.903125,0.625,0.278125,0.22269620006856716,0.33355379993143286,0.225,0.3282031249999996
+"dec vs comb, common target = Ali count",reported,outage,7333,"7333,9069",20,0.9,0.5625,0.3375,0.2714762607005122,0.40352373929948787,0.28125,0.4
+"dec vs comb, common target = Ali count",reported,outage,9069,"7333,9069",20,0.9625,0.6,0.3625,0.2892343231165544,0.4357656768834456,0.29375,0.43125
+"dec vs comb, common target = Ali count",reported,outage,pooled,"7333,9069",40,0.93125,0.58125,0.35,0.3027853593552011,0.39721464064479883,0.30625,0.39375
+"dec vs comb, common target = Ali count",reported,step,7333,"7333,9069",20,0.93125,0.69375,0.2375,0.17202418502273878,0.3029758149772612,0.18125,0.3
+"dec vs comb, common target = Ali count",reported,step,9069,"7333,9069",20,0.96875,0.66875,0.3,0.22797410258237688,0.3720258974176231,0.2375,0.3625
+"dec vs comb, common target = Ali count",reported,step,pooled,"7333,9069",40,0.95,0.68125,0.26875,0.22123255965567443,0.3162674403443255,0.225,0.3125
+"dec vs comb, common target = Ali count",reported,joint,7333,"7333,9069",20,0.84375,0.4375,0.40625,0.36247354689453765,0.45002645310546235,0.36875,0.45
+"dec vs comb, common target = Ali count",reported,joint,9069,"7333,9069",20,0.8333333333333334,0.4270833333333333,0.40625,0.37665896141861066,0.43584103858138934,0.38125,0.4333333333333334
+"dec vs comb, common target = Ali count",reported,joint,pooled,"7333,9069",40,0.8385416666666666,0.43229166666666663,0.40625,0.38104753108139566,0.43145246891860434,0.38330729166666666,0.4291666666666666
+"dec vs comb, common target = Leloux 1 d count",reported,masked_outage,7333,7333,20,0.4875,0.03125,0.45625,0.38453739635726436,0.5279626036427356,0.3875,0.525
+"dec vs comb, common target = Leloux 1 d count",reported,masked_outage,pooled,7333,20,0.4875,0.03125,0.45625,0.38453739635726436,0.5279626036427356,0.3875,0.525
+"dec vs comb, common target = Leloux 1 d count",reported,masked_step,7333,7333,20,0.9,0.49375,0.40625,0.32163234204714997,0.49086765795285003,0.33125,0.4875
+"dec vs comb, common target = Leloux 1 d count",reported,masked_step,pooled,7333,20,0.9,0.49375,0.40625,0.32163234204714997,0.49086765795285003,0.33125,0.4875
+"dec vs comb, common target = Leloux 1 d count",reported,outage,7333,7333,20,0.89375,0.2875,0.60625,0.5251097904598221,0.6873902095401778,0.5375,0.68125
+"dec vs comb, common target = Leloux 1 d count",reported,outage,pooled,7333,20,0.89375,0.2875,0.60625,0.5251097904598221,0.6873902095401778,0.5375,0.68125
+"dec vs comb, common target = Leloux 1 d count",reported,step,7333,7333,20,0.9875,0.61875,0.36875,0.29408402149491875,0.4434159785050813,0.3,0.4375
+"dec vs comb, common target = Leloux 1 d count",reported,step,pooled,7333,20,0.9875,0.61875,0.36875,0.29408402149491875,0.4434159785050813,0.3,0.4375
+"dec vs comb, common target = Leloux 1 d count",reported,joint,7333,7333,20,0.7895833333333334,0.31250000000000006,0.4770833333333332,0.43683206162823945,0.5173346050384269,0.4416666666666666,0.5146354166666665
+"dec vs comb, common target = Leloux 1 d count",reported,joint,pooled,7333,20,0.7895833333333334,0.31250000000000006,0.4770833333333332,0.43683206162823945,0.5173346050384269,0.4416666666666666,0.5146354166666665
+"dec vs Leloux 1 d, ours at its count",reported,masked_outage,7333,"7333,9069",20,0.4875,0.2,0.2875,0.1962750945226721,0.37872490547732784,0.20625,0.375
+"dec vs Leloux 1 d, ours at its count",reported,masked_outage,9069,"7333,9069",20,0.36875,0.19375,0.175,0.11091448809160484,0.23908551190839514,0.11875,0.23125
+"dec vs Leloux 1 d, ours at its count",reported,masked_outage,pooled,"7333,9069",40,0.428125,0.196875,0.23125,0.17504118523230106,0.28745881476769897,0.18125,0.284375
+"dec vs Leloux 1 d, ours at its count",reported,masked_step,7333,"7333,9069",20,0.9,0.7875,0.1125,0.03447194446424162,0.19052805553575838,0.04375,0.18125
+"dec vs Leloux 1 d, ours at its count",reported,masked_step,9069,"7333,9069",20,0.96875,0.69375,0.275,0.2076259422220821,0.34237405777791796,0.2125,0.3375
+"dec vs Leloux 1 d, ours at its count",reported,masked_step,pooled,"7333,9069",40,0.934375,0.740625,0.19375,0.13798032332476998,0.24951967667523003,0.140625,0.246875
+"dec vs Leloux 1 d, ours at its count",reported,outage,7333,"7333,9069",20,0.89375,0.84375,0.05,0.01500170474789811,0.0849982952521019,0.01875,0.0875
+"dec vs Leloux 1 d, ours at its count",reported,outage,9069,"7333,9069",20,0.95,0.85625,0.09375,0.04048613055349914,0.14701386944650086,0.05,0.14375
+"dec vs Leloux 1 d, ours at its count",reported,outage,pooled,"7333,9069",40,0.921875,0.85,0.071875,0.040661857036912885,0.1030881429630871,0.04375,0.103125
+"dec vs Leloux 1 d, ours at its count",reported,step,7333,"7333,9069",20,0.9875,0.925,0.0625,0.022236299308442044,0.10276370069155796,0.03125,0.10625
+"dec vs Leloux 1 d, ours at its count",reported,step,9069,"7333,9069",20,0.99375,0.78125,0.2125,0.13401159795968842,0.29098840204031157,0.14375,0.2875
+"dec vs Leloux 1 d, ours at its count",reported,step,pooled,"7333,9069",40,0.990625,0.853125,0.1375,0.08891653558843006,0.18608346441156998,0.09375,0.184375
+"dec vs Leloux 1 d, ours at its count",reported,joint,7333,"7333,9069",20,0.7895833333333334,0.65625,0.1333333333333333,0.09203895076675905,0.17462771589990755,0.09791666666666667,0.17499999999999996
+"dec vs Leloux 1 d, ours at its count",reported,joint,9069,"7333,9069",20,0.7708333333333334,0.6104166666666667,0.16041666666666668,0.12798587579298593,0.19284745754034743,0.12916666666666668,0.19166666666666665
+"dec vs Leloux 1 d, ours at its count",reported,joint,pooled,"7333,9069",40,0.7802083333333333,0.6333333333333334,0.146875,0.12144994373453363,0.17230005626546638,0.12291666666666665,0.17083333333333334
+"dec vs Ali peer index, ours at its count",reported,masked_outage,7333,"7333,9069",20,0.7,0.8625,-0.1625,-0.26311450433760664,-0.0618854956623934,-0.25640624999999995,-0.075
+"dec vs Ali peer index, ours at its count",reported,masked_outage,9069,"7333,9069",20,0.56875,0.8375,-0.26875,-0.3404626036427356,-0.19703739635726436,-0.33140624999999996,-0.2
+"dec vs Ali peer index, ours at its count",reported,masked_outage,pooled,"7333,9069",40,0.634375,0.85,-0.215625,-0.27701705020069195,-0.1542329497993081,-0.278125,-0.15625
+"dec vs Ali peer index, ours at its count",reported,masked_step,7333,"7333,9069",20,0.84375,0.05625,0.7875,0.7162283212447702,0.8587716787552298,0.71875,0.85
+"dec vs Ali peer index, ours at its count",reported,masked_step,9069,"7333,9069",20,0.9625,0.25,0.7125,0.6363411513080022,0.7886588486919979,0.64375,0.78125
+"dec vs Ali peer index, ours at its count",reported,masked_step,pooled,"7333,9069",40,0.903125,0.153125,0.75,0.6987885319459023,0.8012114680540977,0.703125,0.8
+"dec vs Ali peer index, ours at its count",reported,outage,7333,"7333,9069",20,0.9,0.975,-0.075,-0.13001068781889705,-0.019989312181102954,-0.11875,-0.025
+"dec vs Ali peer index, ours at its count",reported,outage,9069,"7333,9069",20,0.9625,0.99375,-0.03125,-0.06343298750363363,0.000932987503633631,-0.0625,0.0
+"dec vs Ali peer index, ours at its count",reported,outage,pooled,"7333,9069",40,0.93125,0.984375,-0.053125,-0.0843381429630871,-0.021911857036912893,-0.08125,-0.021875
+"dec vs Ali peer index, ours at its count",reported,step,7333,"7333,9069",20,0.93125,0.76875,0.1625,0.09647626070051216,0.22852373929948785,0.10625,0.225
+"dec vs Ali peer index, ours at its count",reported,step,9069,"7333,9069",20,0.96875,1.0,-0.03125,-0.05724010703918067,-0.005259892960819329,-0.05625,-0.00625
+"dec vs Ali peer index, ours at its count",reported,step,pooled,"7333,9069",40,0.95,0.884375,0.065625,0.019474704332644227,0.11177529566735578,0.021875,0.1125
+"dec vs Ali peer index, ours at its count",reported,joint,7333,"7333,9069",20,0.84375,0.8687500000000001,-0.024999999999999994,-0.06715777313503152,0.017157773135031522,-0.06458333333333333,0.012499999999999994
+"dec vs Ali peer index, ours at its count",reported,joint,9069,"7333,9069",20,0.8333333333333334,0.9437500000000002,-0.11041666666666669,-0.14345883634082485,-0.07737449699250853,-0.1416666666666667,-0.07916666666666669
+"dec vs Ali peer index, ours at its count",reported,joint,pooled,"7333,9069",40,0.8385416666666666,0.90625,-0.06770833333333334,-0.0967607032993489,-0.03865596336731779,-0.09585937500000002,-0.03854166666666668

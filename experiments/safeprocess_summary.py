@@ -12,7 +12,8 @@ including the unmatched Ali cells) are removed before ranking and before Holm; a
 both methods matched. Zhao 2019 is dropped (see ``DROPPED``). The two scoring tools come from
 ``anomalydetection.scoring`` (renewal conversion, Poisson oracle).
 
-Usage: ``uv run python experiments/safeprocess_summary.py`` (refuses a dirty tree).
+Usage: ``uv run python experiments/safeprocess_summary.py`` (refuses a dirty tree). ``--redraw-f2`` redraws only the
+C2 figure from the stored ``summary.json`` and ``t2_c2_design_rates.csv``, in the manuscript's font (scripts/figstyle.py).
 """
 
 import gzip
@@ -21,6 +22,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -43,14 +45,15 @@ WIDTH_IN = 8.4 / 2.54  # IFAC single column
 HOT = ("hot_ho", "hot_design")
 
 
-def _load(name: str):
-    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+def _load(name: str, folder: Path = HERE):
+    spec = importlib.util.spec_from_file_location(name, folder / f"{name}.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
 
 
 bf = _load("bench_fixes")
+figstyle = _load("figstyle", ROOT / "scripts")  # the manuscript's font and sizes (scripts/figstyle.py)
 bs = bf.bs
 CORE, WIND, PV, EPS = bf.CORE, bf.WIND, bf.PV, bf.EPS
 
@@ -235,9 +238,44 @@ def start_fig(h_in=2.3):
     return plt.subplots(figsize=(WIDTH_IN, h_in))
 
 
+def plot_floor_vs_design(floors: list[float], lo_f: float, hi_f: float, cam_rate: float):
+    """C2 figure: the design rates against the label-free floor, in the manuscript's font at column width."""
+    plt.rcParams.update({"pdf.fonttype": 42, "axes.linewidth": 0.5, "lines.linewidth": 0.8})
+    figstyle.apply()
+    fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.0), layout="constrained")
+    ax.axvspan(lo_f, hi_f, color="0.85", lw=0)
+    ax.scatter(floors, np.zeros(len(floors)), s=8, color="k", zorder=3, label="floor per fleet (ours)")
+    for name, v, yy in (
+        ("Papatheou, Ali 3.65", 3.65, 1),
+        ("Leloux 1.10", 1.10, 2),
+        ("Cambron 0.41 (implied)", cam_rate, 3),
+        ("COSMO 0.1", 0.1, 4),
+        ("Skomedal 0.001", 1.005e-3, 5),
+    ):
+        ax.plot([v, v], [yy - 0.35, yy + 0.35], color="C3" if v < lo_f else "C0")
+        ax.text(v * 1.15, yy, name, va="center", fontsize=figstyle.FS_SMALL)
+    ax.set_xscale("log")
+    ax.set_yticks([])
+    ax.set_xlim(5e-4, 40)
+    ax.set_xlabel("false openings per unit-year")
+    ax.legend(frameon=False, loc="lower left")  # lower right put the legend's dot among the floor dots
+    return fig
+
+
+def redraw_f2() -> None:
+    """Redraw ``f2_c2_floor_vs_design.pdf`` from the stored ``summary.json`` and ``t2_c2_design_rates.csv`` only."""
+    floor = json.loads((OUT / "summary.json").read_text())["floor"]
+    t2 = pd.read_csv(OUT / "t2_c2_design_rates.csv")
+    cam_rate = float(t2.loc[t2["method"] == "cambron_ewma", "design per uy"].iloc[0])
+    fig = plot_floor_vs_design(list(floor["per fleet"].values()), floor["min"], floor["max"], cam_rate)
+    fig.savefig(OUT / "f2_c2_floor_vs_design.pdf")
+    plt.close(fig)
+    print(f"wrote {OUT / 'f2_c2_floor_vs_design.pdf'}")
+
+
 def save_fig(fig, name, claim, runs, caption=""):
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / f"{name}.pdf", bbox_inches="tight")
+    fig.savefig(OUT / f"{name}.pdf", bbox_inches=None if name == "f2_c2_floor_vs_design" else "tight")
     plt.close(fig)
     MANIFEST.append(
         {
@@ -684,23 +722,7 @@ def main():
     # floor cells
     nfl = sum(1 for f in CORE for e in EPS if floors[f] > 1.2 * e)
     summary["floor"] = {"min": lo_f, "max": hi_f, "cells_above_1.2eps": nfl, "per fleet": floors}
-    fig, ax = start_fig(2.0)
-    ax.axvspan(lo_f, hi_f, color="0.85", lw=0)
-    ax.scatter([floors[f] for f in CORE], np.full(7, 0.0), s=8, color="k", zorder=3, label="floor per fleet (ours)")
-    for name, v, yy in (
-        ("Papatheou, Ali 3.65", 3.65, 1),
-        ("Leloux 1.10", 1.10, 2),
-        ("Cambron 0.41 (implied)", cam_rate, 3),
-        ("COSMO 0.1", 0.1, 4),
-        ("Skomedal 0.001", 1.005e-3, 5),
-    ):
-        ax.plot([v, v], [yy - 0.35, yy + 0.35], color="C3" if v < lo_f else "C0")
-        ax.text(v * 1.15, yy, name, va="center", fontsize=5.5)
-    ax.set_xscale("log")
-    ax.set_yticks([])
-    ax.set_xlim(5e-4, 40)
-    ax.set_xlabel("false openings per unit-year")
-    ax.legend(frameon=False, loc="lower right")
+    fig = plot_floor_vs_design([floors[f] for f in CORE], lo_f, hi_f, cam_rate)
     save_fig(
         fig,
         "f2_c2_floor_vs_design",
@@ -799,4 +821,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--redraw-f2"]:
+        redraw_f2()
+    else:
+        main()

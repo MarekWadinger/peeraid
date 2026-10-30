@@ -1,0 +1,5 @@
+measure,scope,n,of,value,lo,hi,note
+share of fault stops starting under an open duration-rule alarm,hot,13.0,184,0.07065217391304347,,,
+share of fault stops starting under an open duration-rule alarm,penmanshiel,1.0,81,0.012345679012345678,,,
+share of fault stops starting under an open duration-rule alarm,kelmarsh,1.0,28,0.03571428571428571,,,
+share of fault stops starting under an open duration-rule alarm,pooled,15.0,293,0.051194539249146756,0.031266797939916484,0.08273836479961824,"Wilson interval, faults treated as independent"

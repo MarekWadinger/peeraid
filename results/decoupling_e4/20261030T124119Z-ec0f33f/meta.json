@@ -1,0 +1,18 @@
+{
+  "experiment": "decoupling_e4",
+  "run_id": "20261030T124119Z-ec0f33f",
+  "git_commit": "ec0f33ff9c6c94c6991bfa0c2aacbc0bbf76725f",
+  "git_dirty": false,
+  "python": "3.12.11",
+  "packages": {
+    "anomalydetection": "0.2.1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyod": "3.6.7",
+    "pydantic": "2.14.1"
+  },
+  "started": "2026-10-30T12:41:19.131835Z",
+  "finished": "2026-10-30T12:41:38.810180Z"
+}
