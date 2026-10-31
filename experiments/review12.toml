@@ -1,0 +1,4 @@
+# H4 of experiments/review12_prestatement.md (per-farm one-day vs three-day at budgets of total openings).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+budgets = [1.0, 2.0]
