@@ -197,7 +197,7 @@ def problem_block(ax: Axes) -> None:
     ax.text(lx, y_real, "real\nfault", fontsize=FS_SMALL, color=INK_SOFT, va="center", linespacing=1.05)
     ax.text(lx, y_real + 6.5, "false\nalarms", fontsize=FS_SMALL, color=INK_SOFT, va="center", linespacing=1.05)
 
-    panel_label(ax, 20.0, "Alarm flood: crews can\nfollow up only a few")
+    panel_label(ax, 20.0, "Too many alarms: crews\ncan follow up only a few")
 
 
 def _day_cells(ax: Axes, x0: float, y: float, bad: set[int], n: int = 6) -> list[float]:

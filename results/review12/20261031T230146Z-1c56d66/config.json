@@ -1,0 +1,14 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "budgets": [
+    1.0,
+    2.0
+  ]
+}
