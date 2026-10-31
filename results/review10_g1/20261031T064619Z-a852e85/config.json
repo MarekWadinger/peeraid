@@ -1,0 +1,18 @@
+{
+  "seeds": [
+    0
+  ],
+  "merge_hours": [
+    1,
+    6,
+    24
+  ],
+  "dominance": [
+    "plurality",
+    "majority"
+  ],
+  "cubico": [
+    "penmanshiel",
+    "kelmarsh"
+  ]
+}

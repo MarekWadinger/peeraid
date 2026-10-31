@@ -935,7 +935,10 @@ Supplementary Section S17.
 autoencoder, which ran from the authors' code. Wind labels are full stops already reported by SCADA; partial losses on
 wind are not labelled. Because a full-day stop forces the energy below half of the peers, the labels are events an
 energy-based outage alarm is built to see, and the size of the trigger result is a property of the label set: 58\,\%
-of the recorded stops have at most two deficit days, and the loss is gone at a 72-hour label floor. The wind evidence comes from three farms, two of them from the same
+of the recorded stops have at most two deficit days, and the loss is gone at a 72-hour label floor. The Hill of Towie
+label rule was chosen after seeing the data; with stops merged across 1, 6 or 24 hours and a plurality or majority
+fault rule, a check stated in advance, the pooled one-day minus three-day gap stays between $+0.24$ and $+0.36$, every
+interval excluding zero (Supplementary Section S21). The wind evidence comes from three farms, two of them from the same
 operator, and the bootstrap resamples turbines and months within farms, so it does not carry variation between farms;
 at Kelmarsh, with six turbines, the intervals are coarse and may undercover. On CARE, the one benchmark whose labels
 are not stops, the peer methods' intervals overlap a random baseline, so the trigger result is untested on labels

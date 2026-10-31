@@ -1,0 +1,4 @@
+# H1-H3 of experiments/review11_prestatement.md (how stops ended, notice at the label-free match, per-farm low budgets).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+budgets = [0.5, 1.0]
