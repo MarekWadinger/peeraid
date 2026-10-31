@@ -28,7 +28,7 @@ N_BOOT = 2000
 
 
 def latest(name: str) -> dict:
-    for d in reversed(sorted((ROOT / "results" / name).glob("*"))):
+    for d in reversed(sorted(p for p in (ROOT / "results" / name).glob("*") if p.is_dir())):
         meta = json.loads((d / "meta.json").read_text())
         if not meta["git_dirty"]:
             gz = d / "result.json.gz"

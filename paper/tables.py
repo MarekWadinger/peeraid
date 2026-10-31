@@ -163,6 +163,21 @@ def main():
         for r in ow
         if r["method"] != "ours_outage_type" and (r["scope"], r["vs"]) in ours
     ]
+    for row in body:  # the stored pooled row of the three-day peer reading covers the two farms where it was matched
+        if row[0] == vs_label["peers_leloux"] and row[1] == NAME["pooled"]:
+            row[1] = "Penmanshiel + Kelmarsh"
+    body += [  # Hill of Towie matched after widening the bisection range (review9 F3), and all three farms pooled
+        [
+            vs_label["peers_leloux"] + "$^{*}$",
+            NAME[r["scope"]],
+            n(r["false_per_unit_year_a"]),
+            n(r["recall_a"]),
+            n(r["recall_b"]),
+            ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
+        ]
+        for r in rows("results/review9/F3_low_budget_pooled.csv", set="all three farms", bin="all")
+        if r["scope"] in ("hot", "pooled")
+    ]
     write(
         "wind_matched_outage",
         ["Competitor (trigger)", "Fleet", fa, "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
@@ -432,7 +447,9 @@ def main():
                 n(ra),
                 n(rb),
                 ci(*d),
-                {"all": "all", "2": "2 cal. d", "3-6": "3--6 cal. d", ">=7": r"$\ge$7 cal. d"}[stops],
+                "all (Pen., Kel.)"
+                if k == "ref ours_1d vs Leloux published"
+                else {"all": "all", "2": "2 cal. d", "3-6": "3--6 cal. d", ">=7": r"$\ge$7 cal. d"}[stops],
                 r["n_faults"].split(".")[0],
             ]
         )
