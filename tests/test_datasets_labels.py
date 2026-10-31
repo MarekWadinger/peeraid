@@ -18,6 +18,8 @@ from anomalydetection.datasets import (
     LEAD_ZIP,
     PVDAQ_DAILY,
     PVDAQ_DIR,
+    _hot_downtime,
+    _hot_scada_roots,
     care_status_labels,
     hill_of_towie_fault_labels,
     load_lead,
@@ -191,6 +193,23 @@ def test_hill_of_towie_fault_labels_real() -> None:
     assert r.X.shape[1] == 21 and r.X.index[0] == pd.Timestamp("2016-01-01")
     assert set(r.episodes["cls"]) == {"fault"} and len(r.episodes) > 150
     assert r.episodes["onset"].dt.year.min() == 2016
+
+
+@pytest.mark.skipif(
+    not (EXTERNAL_DIR / HOT_HELDOUT / HOT_DIR / "scada_2016.csv.gz").is_file()
+    or not (EXTERNAL_DIR / HOT_DIR / "scada_2020.csv.gz").is_file(),
+    reason="Hill of Towie (2016-2019 and 2020-2024) not fetched",
+)
+def test_hill_of_towie_label_rule_defaults_and_merge_gap_monotone() -> None:
+    ref = hill_of_towie_fault_labels().episodes
+    explicit = hill_of_towie_fault_labels(merge_hours=1.0, dominance="plurality").episodes
+    assert ref.equals(explicit) and len(ref) == 206  # 184 of them start after the history year of the benchmark fold
+    assert (ref["onset"] >= pd.Timestamp("2017-01-01")).sum() == 184
+    scada = _hot_scada_roots([EXTERNAL_DIR, EXTERNAL_DIR / HOT_HELDOUT], None)
+    counts = [len(_hot_downtime(scada, 0.5, gap)) for gap in (1.0, 6.0, 24.0)]  # any length: merging only joins runs
+    assert counts[0] >= counts[1] >= counts[2]
+    majority = hill_of_towie_fault_labels(dominance="majority").episodes
+    assert len(majority) <= len(ref)
 
 
 # ─── CARE ──────────────────────────────────────────────────────────────────────

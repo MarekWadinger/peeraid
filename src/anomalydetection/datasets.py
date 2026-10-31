@@ -508,7 +508,7 @@ _HOT_MIN_COVERAGE = 0.5  # share of a day's 144 periods that must be valid for a
 _HOT_MIN_MATCHED_KWH = HOT_RATED_KW  # fleet-median energy over those periods, below = calm day, ratio too noisy
 _HOT_LIMIT_SLACK = 0.1  # a power limit counts as not binding when it is >= 10 % of rated above the peer median
 _HOT_DOWN_READY_S = 300  # a period is "down" when the turbine was ready to operate for less than half of it
-_HOT_DOWN_MERGE = 6  # down runs separated by <= 1 h of readiness are one episode
+_HOT_DOWN_MERGE = 6  # down runs separated by <= 1 h of readiness are one episode (published default)
 _HOT_STOP_CAUSE = {  # SCADA stop-cause timers (s per period) -> episode class, in tie-break order
     "wtc_ScTurSto_timeon": "fault",
     "wtc_ScGrdSto_timeon": "grid",
@@ -580,7 +580,13 @@ def _hot_daily(scada: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.concat(features, axis=1).rename_axis(index=None, columns=[None, None]).astype("float64")
 
 
-def _hot_downtime(scada: dict[str, pd.DataFrame], min_hours: float = 24.0) -> list[dict]:
+def _hot_downtime(
+    scada: dict[str, pd.DataFrame],
+    min_hours: float = 24.0,
+    merge_hours: float = 1.0,
+    dominance: Literal["plurality", "majority"] = "plurality",
+) -> list[dict]:
+    merge = round(merge_hours * _HOT_DOWN_MERGE)  # periods; 1 h = 6 (published)
     ready = scada["wtc_ScReToOp_timeon"]
     rows = []
     for unit in ready.columns:
@@ -588,7 +594,7 @@ def _hot_downtime(scada: dict[str, pd.DataFrame], min_hours: float = 24.0) -> li
         idx = np.flatnonzero((ready[unit] < _HOT_DOWN_READY_S).to_numpy())
         if not len(idx):
             continue
-        gaps = np.flatnonzero(np.diff(idx) > _HOT_DOWN_MERGE + 1)
+        gaps = np.flatnonzero(np.diff(idx) > merge + 1)
         starts, stops = idx[np.r_[0, gaps + 1]], idx[np.r_[gaps, len(idx) - 1]]
         for a, b in zip(starts, stops, strict=True):
             if (b - a + 1) * _HOT_PERIOD <= pd.Timedelta(hours=min_hours):
@@ -596,6 +602,8 @@ def _hot_downtime(scada: dict[str, pd.DataFrame], min_hours: float = 24.0) -> li
             span = slice(a, b + 1)
             cause = pd.Series({c: np.nansum(scada[f][unit].to_numpy()[span]) for f, c in _HOT_STOP_CAUSE.items()})
             cls = str(cause.idxmax()) if cause.max() > 0 else "unavailable"  # ties: first in _HOT_STOP_CAUSE
+            if dominance == "majority" and cls == "fault" and cause["fault"] < 0.5 * cause.sum():
+                cls = "mixed"  # fault plurality without majority: neither a fault nor commanded; exempt downstream
             depth = 1 - np.nanmean(ready[unit].to_numpy()[span]) / 600
             onset, end = ready.index[a].normalize(), ready.index[b].normalize()
             rows.append({"unit": unit, "cls": cls, "depth": depth, "onset": onset, "end": end})
@@ -623,7 +631,10 @@ def _hot_upgrades(root: Path, last: pd.Timestamp) -> list[dict]:
 
 @validated
 def load_hill_of_towie(
-    years: list[HotYear] | None = None, root: DirectoryPath = EXTERNAL_DIR
+    years: list[HotYear] | None = None,
+    root: DirectoryPath = EXTERNAL_DIR,
+    merge_hours: Annotated[float, Field(ge=1 / 6)] = 1.0,
+    dominance: Literal["plurality", "majority"] = "plurality",
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load Hill of Towie (Clerc and Lingkan 2025; 21 Siemens SWT-2.3 turbines) as a daily fleet with real events.
 
@@ -638,6 +649,11 @@ def load_hill_of_towie(
         SCADA years to load (files ``scada_<year>.csv.gz``); None loads every year present.
     root : directory
         ``data/external`` holding ``hill_of_towie/`` from scripts/fetch_hill_of_towie.py.
+    merge_hours : float
+        Downtime runs separated by at most this many hours of readiness are one run (default 1, published).
+    dominance : {"plurality", "majority"}
+        "plurality" (published): the class is the stop-cause timer with the most seconds. "majority": a run whose
+        fault timer leads but holds under 50 % of the summed stop-cause seconds gets ``cls="mixed"`` (exempt).
 
     Returns
     -------
@@ -679,7 +695,11 @@ def load_hill_of_towie(
     scada = _hot_scada(root, years)
     x = _hot_daily(scada).loc[f"{years[0]}-01-01" : f"{years[-1]}-12-31"]  # the edge period of the year before
     first, last = x.index[0], x.index[-1]
-    rows = [r for r in _hot_upgrades(root, last) + _hot_downtime(scada) if first <= r["onset"] <= last]
+    rows = [
+        r
+        for r in _hot_upgrades(root, last) + _hot_downtime(scada, 24.0, merge_hours, dominance)
+        if first <= r["onset"] <= last
+    ]
     events = pd.DataFrame(rows, columns=EPISODE_COLUMNS).astype({"depth": float})
     events["onset"], events["end"] = pd.to_datetime(events["onset"]), pd.to_datetime(events["end"])
     return x, events.sort_values(["onset", "unit", "cls"], ignore_index=True)
@@ -863,6 +883,8 @@ def hill_of_towie_fault_labels(
     roots: Annotated[list[DirectoryPath], Field(min_length=1)] | None = None,
     min_valid: Fraction = 0.8,
     min_hours: Annotated[float, Field(gt=0)] = 24.0,
+    merge_hours: Annotated[float, Field(ge=1 / 6)] = 1.0,
+    dominance: Literal["plurality", "majority"] = "plurality",
 ) -> RealLabels:
     """Hill of Towie daily energy with **fault-class** SCADA downtime episodes (objective; not peer-derived).
 
@@ -884,6 +906,11 @@ def hill_of_towie_fault_labels(
         A turbine-day is NaN when fewer than this share of its 144 periods are present in the SCADA file.
     min_hours : float
         A downtime run must last longer than this many hours to be an episode (default 24: "longer than one day").
+    merge_hours : float
+        Downtime runs separated by at most this many hours of readiness are one run (default 1, published).
+    dominance : {"plurality", "majority"}
+        "plurality" (published): fault when the fault timer has the most seconds. "majority": also at least 50 % of
+        the run's summed stop-cause seconds; otherwise the run is not a fault episode.
 
     Returns
     -------
@@ -903,7 +930,11 @@ def hill_of_towie_fault_labels(
     if power.index[0] != first:  # the edge period of the year before (SCADA stamps the period end)
         first += pd.Timedelta("1D")
     v = energy.where(present).loc[first:last]
-    rows = [r for r in _hot_downtime(scada, min_hours) if r["cls"] == "fault" and first <= r["onset"] <= last]
+    rows = [
+        r
+        for r in _hot_downtime(scada, min_hours, merge_hours, dominance)
+        if r["cls"] == "fault" and first <= r["onset"] <= last
+    ]
     episodes = _episode_frame(_merge_shared_days(rows), v.index)
     episodes["end"] = episodes["end"].clip(upper=last)
     lost = _lost_on(episodes, -v.sub(v.median(axis=1), axis=0))

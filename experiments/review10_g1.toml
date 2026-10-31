@@ -1,0 +1,5 @@
+# G1 of experiments/review10_prestatement.md (Hill of Towie label rule: merge gap x dominance).
+seeds = [0]
+merge_hours = [1, 6, 24]
+dominance = ["plurality", "majority"]
+cubico = ["penmanshiel", "kelmarsh"]
