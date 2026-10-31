@@ -279,7 +279,7 @@ def method_block(ax: Axes) -> None:
     _trigger_box(ax, x0, 65.8, 1, "fires on\nday 1", fires=True)
     _trigger_box(ax, 67.7, x1, 3, "misses a\n2-day stop", fires=False)
 
-    panel_label(ax, 66.75, "At equal false alarms,\nthe trigger decides")
+    panel_label(ax, 66.75, "On short stops, at equal\nfalse alarms, waiting costs")
 
 
 def result_block(ax: Axes, cmp: Comparison) -> None:
@@ -326,8 +326,7 @@ def result_block(ax: Axes, cmp: Comparison) -> None:
         bell(ax, bracket_x + dx, GROUND + dy, 2.0, GREY)
     ax.text(bracket_x + 6.6, GROUND + 2.6, "same false alarms", fontsize=FS_SMALL, color=INK_SOFT, va="center")
     lo = cmp.ours_1d / max(cmp.ours_3d, cmp.rule_3d)
-    hi = cmp.ours_1d / min(cmp.ours_3d, cmp.rule_3d)
-    panel_label(ax, 110.0, f"Same false alarms:\n1-day triggers find\n{lo:.1f}–{hi:.0f}× the stops")
+    panel_label(ax, 110.0, f"At 2 false alarms a year,\n1 day finds {lo:.1f}× the\nstops of 3 days")
 
 
 def main() -> None:
