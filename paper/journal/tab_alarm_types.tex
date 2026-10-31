@@ -12,7 +12,7 @@
  & \raggedright $x = d - b_{\mathrm{roll}} < -0.5$ on one valid day
  & \raggedright $b_{\mathrm{roll}}$: median of $d$, last 90 valid days
  & \raggedright First valid day with $x \ge -0.5$
- & \raggedright Unit alarm; check within days, remote or on site (ours)
+ & \raggedright Alarm; response within about a day, remote or on site (ours)
  & \raggedright $-0.5$; \mbox{90 days}
  & \raggedright Ours \tabularnewline
 \addlinespace
@@ -20,7 +20,7 @@
  & \raggedright Median of $x = d - b_{\mathrm{prot}}$ over the last $n$ valid days $< -0.05$
  & \raggedright $b_{\mathrm{prot}}$: median of $d$, last 90 valid days on which the unit's combined alarm was closed (frozen while open)
  & \raggedright That median $\ge -0.025$
- & \raggedright Unit alert; repair planned within weeks (ours)
+ & \raggedright Alert; repair planned within weeks (ours)
  & \raggedright $n = 7$
  \newline $-0.05$; $-0.025$; \mbox{90 days}
  & \raggedright $n$: \citet{Walker2018OMBestPractices}
@@ -30,7 +30,7 @@
  & \raggedright 30-day median of $d$ minus its history-year median $< -0.03$, checked at each month end (at least 7 valid days in the 30)
  & \raggedright History-year median of $d$
  & \raggedright No state; checked again next month
- & \raggedright Line in the monthly report, not an alarm
+ & \raggedright Report line, not an alert; never announced
  & \raggedright $-0.03$; \mbox{30 days}; \mbox{7 days}
  & \raggedright Ours \tabularnewline
 \addlinespace
@@ -38,7 +38,7 @@
  & \raggedright At least 30\,\% of the group open an outage alarm or lasting-loss alert on the same day
  & \raggedright None (counts unit alarms)
  & \raggedright After the last of the consecutive event days
- & \raggedright One group event listing its member units, their notifications folded into it; check site-level causes (grid, weather, data link)
+ & \raggedright Group notification listing its member units, their alarms and alerts folded into it (fold per class); check each member unit, no common cause implied
  & \raggedright 30\,\%
  & \raggedright Ours \tabularnewline
 \addlinespace
@@ -46,7 +46,7 @@
  & \raggedright Unit missing on at least 2 consecutive days while at least 50\,\% of its peers report
  & \raggedright None (uses the reporting count)
  & \raggedright First day the unit reports, or fewer than half of its peers do
- & \raggedright Data alarm, kept apart from faults; check the data link
+ & \raggedright Alarm on telemetry, kept apart from faults; check the data link
  & \raggedright \mbox{2 days}; 50\,\%
  & \raggedright Ours \tabularnewline
 \bottomrule
