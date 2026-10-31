@@ -1,0 +1,4 @@
+# H5-H7 of experiments/review13_prestatement.md (low-energy gate variants, two-day trigger, label-free deficit days).
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+open_budget = 2.0
