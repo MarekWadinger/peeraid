@@ -1,0 +1,28 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "grid_points": 61,
+  "n_boot": 2000,
+  "min_year_fraction": 0.5,
+  "budgets_false": [
+    0.5,
+    1.0,
+    2.2,
+    3.3
+  ],
+  "budgets_open": [
+    2.0
+  ],
+  "forward_false": [
+    2.2
+  ],
+  "forward_open": [
+    2.0
+  ]
+}
