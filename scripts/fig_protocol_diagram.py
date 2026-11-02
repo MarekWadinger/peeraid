@@ -1,7 +1,7 @@
 """Evaluation-protocol diagram (double-column figure).
 
 Top: one time axis per wind farm, the first year as history (warm-up only) and the rest as the forward, causal
-test; Hill of Towie 2025 as a separate withheld block (sealed, one run, pre-registered). Bottom: the matched
+test; Hill of Towie 2025 as a separate withheld block (sealed, one run, fixed in advance). Bottom: the matched
 comparison loop (competitor at its published setting -> its false-alarm count against the fault labels -> bisect
 our outage cut to the same count, accepted within 0.8-1.25 x the target -> recall on the same faults -> paired
 bootstrap over turbines x months, Holm correction). Dates, sizes and protocol from
@@ -189,7 +189,7 @@ def timeline(ax: Axes) -> None:
             linewidth=0.9,
         )
     )
-    lines = ["withheld: Hill of Towie 2025", "sealed, one run, pre-registered", "(history: 2024)"]
+    lines = ["withheld: Hill of Towie 2025", "sealed, one run, fixed in advance", "(history: 2024)"]
     for k, s in enumerate(lines):
         ax.text(
             (bx[0] + bx[1]) / 2,
