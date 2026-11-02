@@ -53,6 +53,9 @@ class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
     budgets_false: list[float] = [0.5, 1.0, 2.2, 3.3]
     budgets_open: list[float] = [2.0]
+    # post hoc variant (not in the plan): at Hill of Towie drop power-limited 10-min periods of a ready turbine from the
+    # native inputs, as a power-curve monitor filters curtailment; stopped periods stay in
+    drop_power_limited: bool = False
 
 
 class _S(BaseModel):
@@ -76,11 +79,17 @@ class Result(ExperimentResult):
     seconds: float
 
 
-def scada(name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+def scada(name: str, drop_power_limited: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     """10-minute active power (kW) and wind speed (m/s), period start x unit, development years only."""
     if name == "hot":
         s = ds._hot_scada_roots([ds.EXTERNAL_DIR / ds.HOT_HELDOUT, ds.EXTERNAL_DIR], list(range(2016, 2025)))
-        return s["wtc_ActPower_mean"], s["wtc_AcWindSp_mean"]
+        P, W = s["wtc_ActPower_mean"], s["wtc_AcWindSp_mean"]
+        if drop_power_limited:  # lower setpoint of the period's start and end, as datasets._hot_daily
+            ref = s["wtc_PowerRef_endvalue"]
+            limit = ref.where(~(ref.shift(1) < ref), ref.shift(1))
+            limited = (s["wtc_ScReToOp_timeon"] >= 600) & (limit < ds.HOT_RATED_KW)
+            P, W = P.mask(limited), W.mask(limited)
+        return P, W
     raw = ds._cubico_parts(ds.EXTERNAL_DIR, name, "scada", None)
     raw = raw[raw.drop(columns=["time", "turbine"]).notna().any(axis=1)]  # padded empty rows (as _cubico_energy)
     raw = raw.assign(time=pd.to_datetime(raw["time"]), unit=ds.CUBICO_FARMS[name] + "." + raw["turbine"])
@@ -176,7 +185,7 @@ def run(config: Config) -> Result:
         b = c.Bench("hot", fold=_w6.hot_fold(c)) if name == "hot" else c.Bench(name)
         sim = rc.Sim(b)
         units = list(b.ctx.units)
-        P, W = scada(name)
+        P, W = scada(name, config.drop_power_limited)
         q, E, fitted = daily_native(P, W, b.ctx.hist.index[-1] + pd.Timedelta(days=1))
         nat = Native(q, E, b.ctx.hist.index, b.ctx.mon.index, units)
         methods = {m.name: m for m in c.methods()}

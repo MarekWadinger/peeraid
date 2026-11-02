@@ -1,0 +1,6 @@
+# review28 post hoc variant: power-limited periods of ready turbines dropped from the native inputs at Hill of Towie
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+budgets_false = [0.5, 1.0, 2.2, 3.3]
+budgets_open = [2.0]
+drop_power_limited = true
