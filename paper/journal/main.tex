@@ -33,16 +33,16 @@ addressline={Radlinsk\'eho 9}, postcode={812 37}, city={Bratislava}, country={Sl
 \begin{abstract}
 % Nature order: field | background | problem | here we show | method result | validation | scope | perspective.
 % Two relative numbers at most (author's rule). Under 250 words.
-Fleets of wind turbines and photovoltaic strings are monitored by comparing each unit's daily energy with that of its
-peers. Every notification costs the operator a check, yet published fleet monitors are designed for a false-alarm level
+Fleets of wind turbines and photovoltaic strings are monitored by comparing each unit's daily energy with its peers'.
+Each notification costs a check, yet published fleet monitors are designed for a false-alarm level
 per test and reported at their own operating points. Which of them finds the most faults at the false-alarm count an
-operator can handle, and whether that count can be held, has not been measured. We compare peer monitors
-at equal false alarms on the recorded fault stops of three public wind farms. The monitors differ mainly in how long
+operator can handle, and whether that count can be held, has not been measured. We compare them
+at equal false alarms on recorded fault stops of three public wind farms. The monitors differ mainly in how long
 they wait: holding the detector fixed, waiting three days instead of one lost about a third of the stops, all of them
-stops with one or two days in deficit. With every method tuned alike, rules that alarm after one day, ours and the
-published performance-to-peers rule, found about as many stops and more than a three-day rule. Our monitor
-keeps a one-day outage alarm separate from a lasting-loss alert, so that an open alert cannot hide a new outage. A
-withheld year confirmed the comparison. Holding a budget is limited by counting noise: a threshold re-set yearly on the
+stops with one or two days in deficit. With every method tuned alike, rules that alarm after one day, ours and
+performance-to-peers, found about as many stops and more than a three-day rule. Our monitor
+keeps a one-day outage alarm separate from a lasting-loss alert, so that an open alert cannot hide a new outage. The
+comparison held with thresholds set a year in advance and on a withheld year. Holding a budget is limited by counting noise: a threshold re-set yearly on the
 previous year's count is unbiased, but a single farm-year holds too few alarms to keep the count reliably within a
 quarter of the budget, and longer counting periods or pooled farms are needed. Fleet monitors should be
 compared and tuned at the operator's false-alarm count, with the fleet's stop lengths in view.
@@ -413,7 +413,10 @@ count.
 
 Intervals are 95\,\% percentile intervals of a paired two-way bootstrap \citep{Owen2007PigeonholeBootstrap}: turbines
 and calendar months are resampled independently within each farm, and one set of 2000 draws serves every comparison.
-On PV, intervals are $t$ intervals over the 20 seeds.
+To include threshold selection, the symmetric comparisons were repeated with every method re-tuned inside each draw: at
+2.2 and 3.3 exempt false alarms and 2 openings per turbine-year no conclusion changes, while at 0.5 and 1.0, where a farm
+holds few alarms, the intervals widen as noted in Sections~\ref{sec:wait} and~\ref{sec:windmatched}. On PV, intervals are $t$ intervals over
+the 20 seeds.
 
 \paragraph{Development and validation} The method's cuts, windows, low-energy gate and baselines, and the Hill of Towie
 label rule, were set on the development farms. Every later analysis followed a plan committed to our repository before
@@ -489,7 +492,8 @@ pools Penmanshiel and Kelmarsh only. Bold: the higher recall where the interval 
 The size of the cost depends on three things. \emph{The label floor:} counting only stops of 48 hours or more, the share of short stops
 falls from 0.58 to 0.21 and the cost of waiting to 0.09 $[-0.01, 0.21]$; at 72 hours it is gone
 (Table~\ref{tab:labelfloor}). \emph{The budget:} tuned per farm to 1.0 and 0.5 false alarms per turbine-year, the
-one-day trigger still finds more, 0.73 against 0.44 and 0.60 against 0.42; counted in openings, it leads at two per
+one-day trigger still finds more, 0.73 against 0.44 and 0.60 against 0.42, though at 0.5 the lead is not resolved once
+the thresholds are re-tuned inside the bootstrap; counted in openings, it leads at two per
 turbine-year (0.69 against 0.46) and ties at one (Fig.~\ref{fig:trigger_budget}). \emph{The labels:} the cost holds
 under five other Hill of Towie label rules ($+0.24$ to $+0.36$), on the 198 stops with a logged operator action and on
 the 95 without, and with the low-energy gate off ($+0.23$). Part of each arm's false alarms are real events outside
@@ -527,7 +531,8 @@ Table~\ref{tab:matched} gives the one-sided comparison, with our cut tuned to ea
 published one-day peer rule our alarm finds 0.82 of the stops against 0.79, a tie on every farm. Against the duration
 rule it finds 0.82 against 0.41, $+0.41$ $[0.28, 0.53]$, and on all openings, without labels, $+0.32$ $[0.18, 0.46]$.
 The duration rule's deficit is mostly its wait: our own detector with three days does not separate from it ($+0.09$
-$[-0.004, 0.19]$). Our alarm also leads Papatheou's, Cambron's and Skomedal's designs and the 2021 method. At the
+$[-0.004, 0.19]$). The reimplementations of Papatheou's, Cambron's and Skomedal's designs and the 2021 method find
+fewer stops at their own counts. At the
 near-zero count of the three-day peer rule, 13 false alarms in 304 turbine-years, the comparison reverses at Hill of
 Towie (0.26 against 0.03): a one-day cut that strict can be crossed only by units with a high baseline.
 \begin{table}
@@ -561,9 +566,19 @@ waiting, too, appears on every farm; at 2.2 false alarms it is smallest at Kelma
 stops. Counted in
 openings it leads by $+0.32$ $[0.19, 0.45]$ at two per turbine-year and is not resolved at one ($+0.12$
 $[-0.01, 0.27]$). Against the per-test peer rule our alarm stays close: $+0.04$ $[-0.01, 0.10]$ at 2.2, and ahead only
-at the lowest budget, $+0.15$ $[0.02, 0.28]$ at 0.5. Our three-day variant leads the duration rule by about 0.09 at
-every budget, so most of that rule's deficit is its wait, and a smaller part its form. The ranking is the same in both
-designs.
+at the lowest budget, $+0.15$ $[0.02, 0.28]$ at 0.5, a lead that is not resolved once the thresholds are re-tuned
+inside the bootstrap. Our three-day variant leads the duration rule by about 0.09 at every budget, so most of that
+rule's deficit is its wait, and a smaller part its form. The order of the methods is the same in both designs and at
+every budget from 0.5 to 3.3 exempt false alarms and from 1 to 4 openings per turbine-year.
+
+\paragraph{Thresholds set in advance} An operator tunes on the past and runs on the future. We therefore set every
+method's single parameter on one year and scored it on the next, in a plan committed before the run: 20 farm-years with
+272 stops and 270 turbine-years scored. Set to 2.2 exempt false alarms per turbine-year on the previous year, the
+methods raised 2.1 to 2.6 in the scored years, and the order held: our alarm found 0.80 of the stops, the per-test peer
+rule 0.75, our three-day variant 0.51 and the duration rule 0.39. Our alarm leads its three-day variant by $+0.29$
+$[0.18, 0.41]$, the duration rule by $+0.41$ $[0.29, 0.53]$ and the per-test peer rule by $+0.05$ $[0.003, 0.12]$.
+Set to 2 openings per turbine-year without labels, the leads over the delayed rules are $+0.26$ $[0.14, 0.39]$ and
+$+0.37$ $[0.25, 0.50]$.
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{../figures/symmetric}
@@ -626,7 +641,8 @@ most of it spent by the alert at its stated cut, the single alarm finds 0.32 of 
 $[0.43, 0.64]$. Table~\ref{tab:standing} gives the alert half of a budget $B$ instead, which makes the alert far
 stricter than its stated cut. The single alarm then costs nothing up to 2.2 false alarms per turbine-year, and $+0.09$
 $[0.01, 0.17]$ at 3.3 and $+0.17$ $[0.10, 0.26]$ at 8: the more of the budget the alert may spend, the more outages it
-hides. Re-announcing the open alarm on a new outage closes the gap at every budget; separate alarms and re-announcement
+hides. Since the split gives the alert $B/2$, these rows trace the cost over alert budgets from 0.25 to 4 false alarms
+per turbine-year. Re-announcing the open alarm on a new outage closes the gap at every budget; separate alarms and re-announcement
 open on the same condition and are one remedy.
 
 On PV, where lasting losses can be injected, the cost appears wherever the alert opens on them. A unit receives a step
@@ -721,7 +737,11 @@ $\mu \approx 38$ alarms per counting period, nine in ten need about 110: at two 
 turbine-years. A year of Kelmarsh holds about 6, of Penmanshiel 13 and of Hill of Towie 21 turbine-years, so for the
 label-free target only Hill of Towie could meet the two-thirds rule if nothing drifted, and pooled over the farms a
 steady fleet would land in the band in 55\,\% and 68\,\% of farm-years. The observed shares lie about one standard error
-below these values; Kelmarsh exceeds its value, Hill of Towie and Penmanshiel fall short. A miss on the low side costs recall: at Hill of Towie a busy year set a strict cut, and the next
+below these values; Kelmarsh exceeds its value, Hill of Towie and Penmanshiel fall short. Real counts are more variable
+than Poisson, as alarms cluster in storms and campaigns and rates drift: at the stated cut, the yearly counts vary
+1.5 to 2 (Kelmarsh), 3 to 5 (Penmanshiel) and 8 to 11 times (Hill of Towie) more than Poisson counts of the same mean (post
+hoc); Kelmarsh, the farm closest to Poisson, is the one that exceeded the steady-fleet share. Eq.~(\ref{eq:noise}) is therefore the best
+case. A miss on the low side costs recall: at Hill of Towie a busy year set a strict cut, and the next
 two years found 12 of 36 and 2 of 19 stops. A fixed cut of 0.5 does not aim at a budget; against 3.3 it stays below
 1.25 times the target in 20 of 23 farm-years, mostly far below, because Penmanshiel and Kelmarsh run at about a quarter
 of Hill of Towie's rate.
@@ -759,7 +779,8 @@ The rolling outage baseline learns from every valid day, outage days included. D
 drifts down until the stop looks normal: once about half of the 90-day window is outage days, the alarm returns to
 normal while the fault persists (\citealp{iec62682_2022}, 5.3 and 16.3.8). Four labelled stops lasted 30 days or more;
 three of them alarmed, and one alarm, on a stop of 107 days at Hill of Towie, closed after 46 days
-(Fig.~\ref{fig:baselines}b).
+(Fig.~\ref{fig:baselines}b). That alarm had opened on the stop's first day, so the stop was notified; the drift removed
+the standing alarm for the rest of the stop.
 
 \begin{figure*}
 \centering
@@ -850,7 +871,8 @@ $p$: Holm-adjusted over these tests. Bold: the higher recall where the interval 
 
 \paragraph{Question 1: which monitor at a budget} At about two false alarms per turbine-year, between our reference
 levels, the monitors we compared differ mainly in how long they wait. The detection principle mattered less: two one-day
-peer rules tied, and a three-day rule lost what our own detector lost when made to wait. The comparison an operator
+peer rules tied, and a three-day rule lost what our own detector lost when made to wait, with thresholds matched on
+the scored data and with thresholds set a year in advance alike. The comparison an operator
 needs is therefore at one count, set against the farm's fault rate and the operator's capacity, with the fleet's stop
 lengths in view; Eq.~(\ref{eq:stopmodel}) turns a stop list into an estimate of what waiting costs. Where stops are
 long, where only stops of three days or more matter, or at budgets below about one notification per turbine-year,
@@ -862,11 +884,14 @@ many alarms the counting period holds, Eq.~(\ref{eq:noise}). Within a quarter of
 needs about 38 alarms per period. A farm that raises fewer in a year must count over several years, or pool farms that
 share one setting.
 
-\paragraph{Outlook: the budget as a control problem} Holding a count is a regulation problem. The threshold is the
-actuator, the count of notifications the measurement, and the operator's budget the setpoint. Eq.~(\ref{eq:noise})
-gives the measurement noise; a longer counting period lowers it at the price of a slower response to real drift. A
-controller that trades the two, with the yearly re-set of Section~\ref{sec:forward} as the baseline, is the next step.
-It is also the question with which this line of work began: how many alarms each unit of a fleet should raise.
+\paragraph{The budget as a control problem} Holding a count is a regulation problem: the threshold is the actuator,
+the count of notifications the measurement, and the operator's budget the setpoint. Eq.~(\ref{eq:noise}) is its
+measurement noise in the best case. A threshold that hits the true rate exactly is still judged on a count that is at
+least as variable as a Poisson count, so the share of years within the band cannot exceed
+$2\,\Phi(\ln b\,\sqrt{\mu}) - 1$, on our farms about 0.71 and 0.83 for the two targets (post hoc); clustered alarms
+lower this ceiling further. Any controller can thus gain at most the step from the yearly re-set, 0.45 and 0.55, to
+this ceiling; only a longer counting period or pooled farms raise the ceiling itself.
+This is the question with which this line of work began: how many alarms each unit of a fleet should raise.
 
 \paragraph{What to run} On wind, for a party that sees only energy, we recommend the one-day outage alarm with the
 data alarm beside it. Its cut should be set on the party's own count of notifications, over a counting period long
@@ -908,7 +933,7 @@ We compared fleet peer monitors at equal false alarms on 293 recorded fault stop
 two false alarms per turbine-year, waiting three days instead of one cost our detector about a third of the stops, all
 of them stops with one or two days in deficit; the cost vanishes when only longer stops count and shrinks at low
 budgets. With every method tuned alike, rules that alarm after one day found about as many stops and clearly more than
-a three-day rule. Keeping the outage alarm separate from a lasting-loss alert, or re-announcing an open alarm, keeps new
+a three-day rule, also with thresholds set on the previous year. Keeping the outage alarm separate from a lasting-loss alert, or re-announcing an open alarm, keeps new
 outages from hiding behind a standing alarm, a cost that grows with the budget. A threshold re-set on the farm's own
 count holds a budget nearly as closely as counting noise allows, and we gave the number of alarms a counting period
 needs.
