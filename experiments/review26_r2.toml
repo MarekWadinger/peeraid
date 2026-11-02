@@ -1,0 +1,5 @@
+# R2 of review26_prestatement.md: outage alarm with a baseline that skips its own open days
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+long_days = 30
+after_days = 45

@@ -1,0 +1,23 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "grid_points": 201,
+  "cut_lo": 0.06,
+  "cut_hi": 1.5,
+  "fixed_cut": 0.5,
+  "min_year_fraction": 0.5,
+  "targets_open": [
+    2.0,
+    4.0
+  ],
+  "targets_false_exempt": [
+    3.3,
+    1.0
+  ]
+}
