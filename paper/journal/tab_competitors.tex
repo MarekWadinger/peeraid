@@ -42,10 +42,6 @@
  & \raggedright Local KNN per unit, pooled fit, $c_0 = 0.0046$, $k = 3$; alarm share $= \hat c_i$
  & \raggedright Wind, PV, case, withheld
  & \raggedright Our code (tag \texttt{method-2021}), fitted on the history and run forward (the 2021 paper split days at random); missing days set to 0 and never alarmed (ours) \tabularnewline
-\raggedright ESWA 2024 (reference)
- & \raggedright Own history \citep{wadinger2024adaptable}; adaptive Gaussian limits, $q = 0.99735$, protected update
- & \raggedright Wind, PV (post hoc)
- & \raggedright Our port of the library, checked against it; the unit's own daily energy; 30-day window (ours) \tabularnewline
 \raggedright Ours
  & \raggedright Peers minus own baseline; cuts $-0.5$ and $-0.05$ (7 days), $W = 90$ (ours); no design rate
  & \raggedright Wind, PV, case, withheld
