@@ -93,8 +93,10 @@ journal: ## Build the manuscript
 	uv run python scripts/fig_operating_curve.py
 	uv run python scripts/fig_case_timeline.py
 	uv run python scripts/fig_trigger_budget.py
+	uv run python scripts/fig_symmetric.py
+	uv run python scripts/fig_budget_forward.py
+	uv run python scripts/fig_deficit_days.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
-	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/supplement.tex
 
 build: ## Build the package
 	uv build

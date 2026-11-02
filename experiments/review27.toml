@@ -1,0 +1,5 @@
+# review27_prestatement.md: P1 prospective matching and P2 threshold selection inside the bootstrap (development wind farms)
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+grid_points = 61
+n_boot = 2000

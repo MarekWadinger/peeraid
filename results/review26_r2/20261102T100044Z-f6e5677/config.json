@@ -1,0 +1,12 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "long_days": 30,
+  "after_days": 45
+}
