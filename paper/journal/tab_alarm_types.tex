@@ -12,7 +12,7 @@
  & \raggedright $x = d - b_{\mathrm{roll}} < -0.5$ on one valid day
  & \raggedright $b_{\mathrm{roll}}$: median of $d$, last 90 valid days
  & \raggedright First valid day with $x \ge -0.5$
- & \raggedright Alarm; response within about a day, remote or on site (ours)
+ & \raggedright Alarm where the stop lasts until the party acts, response within about a day, remote or on site; otherwise an event, an availability record (ours)
  & \raggedright $-0.5$; \mbox{90 days}
  & \raggedright Ours \tabularnewline
 \addlinespace
@@ -23,8 +23,7 @@
  & \raggedright Alert; repair planned within weeks (ours)
  & \raggedright $n = 7$
  \newline $-0.05$; $-0.025$; \mbox{90 days}
- & \raggedright $n$: \citet{Walker2018OMBestPractices}
- \newline rest: ours \tabularnewline
+ & \raggedright ours ($n$ by analogy with \citet{Walker2018OMBestPractices}) \tabularnewline
 \addlinespace
 \raggedright Slow loss
  & \raggedright 30-day median of $d$ minus its history-year median $< -0.03$, checked at each month end (at least 7 valid days in the 30)

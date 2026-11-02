@@ -326,7 +326,7 @@ def result_block(ax: Axes, cmp: Comparison) -> None:
         bell(ax, bracket_x + dx, GROUND + dy, 2.0, GREY)
     ax.text(bracket_x + 6.6, GROUND + 2.6, "same false alarms", fontsize=FS_SMALL, color=INK_SOFT, va="center")
     lo = cmp.ours_1d / max(cmp.ours_3d, cmp.rule_3d)
-    panel_label(ax, 110.0, f"At 2 false alarms a year,\n1 day finds {lo:.1f}× the\nstops of 3 days")
+    panel_label(ax, 110.0, f"Same false alarms:\n1 day finds {lo:.1f}× the\nstops of 3 days")
 
 
 def main() -> None:

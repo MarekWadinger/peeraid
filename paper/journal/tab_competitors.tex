@@ -16,11 +16,11 @@
 \midrule
 \raggedright Peer rule (Leloux)
  & \raggedright Peers \citep{Leloux2014PerformanceToPeers}; below median $-\,3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
- & \raggedright Published rule ($n = 1$): wind, CARE, design-rate check; on PV only in the masked-outage test, via the library rule with $n = 1$. Our reading (3-day on-delay): wind, PV, case, withheld
+ & \raggedright Published rule ($n = 1$): wind, design-rate check; on PV only in the masked-outage test, via the library rule with $n = 1$. Our reading (3-day on-delay): wind, PV, case, withheld
  & \raggedright Our port: group median, not correlation-weighted neighbours (about 10\,km); centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; our reading adds a 3-day on-delay that the publication does not have; masked-outage test: openings are rising edges of its daily flags (a scoring convention of ours; the published rule keeps no alarm open) \tabularnewline
 \raggedright Duration rule
  & \raggedright Physical expectation; ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate
- & \raggedright Wind, PV, CARE, case, withheld
+ & \raggedright Wind, PV, case, withheld
  & \raggedright Our port after \citet{Severiano2026RuleBasedPV}, adapted: peer median replaces the physical expectation; low-energy gate replaces the cloudy-day filter \tabularnewline
 \raggedright Ali peer index
  & \raggedright Leave-one-out peer median; 99th-percentile threshold, 1\,\% day budget
@@ -38,13 +38,9 @@
  & \raggedright Group median \citep{Skomedal2021SmallPowerLosses}; CUSUM on the relative yield; under 1\,\% of units with a false alarm in ten years
  & \raggedright Wind
  & \raggedright Our surrogate port: no published parameter value reused (the paper's table of optimal parameters was not extractable); the design rate replaced by a surrogate, zero replayed false alarms on the history; daily energy, low-energy gate instead of the clear-sky filter; two-harmonic annual profile instead of STL \tabularnewline
-\raggedright CARE autoencoder
- & \raggedright Per-turbine model on full SCADA \citep{guck2024care}; score 0.66; no design rate
- & \raggedright CARE
- & \raggedright The benchmark's code, 5 seeds; our run scores 0.607, the published 0.66 is not reproduced \tabularnewline
 \raggedright 2021 method (reference)
  & \raggedright Local KNN per unit, pooled fit, $c_0 = 0.0046$, $k = 3$; alarm share $= \hat c_i$
- & \raggedright Wind, PV, CARE, case, withheld
+ & \raggedright Wind, PV, case, withheld
  & \raggedright Our code (tag \texttt{method-2021}), fitted on the history and run forward (the 2021 paper split days at random); missing days set to 0 and never alarmed (ours) \tabularnewline
 \raggedright ESWA 2024 (reference)
  & \raggedright Own history \citep{wadinger2024adaptable}; adaptive Gaussian limits, $q = 0.99735$, protected update
@@ -52,8 +48,8 @@
  & \raggedright Our port of the library, checked against it; the unit's own daily energy; 30-day window (ours) \tabularnewline
 \raggedright Ours
  & \raggedright Peers minus own baseline; cuts $-0.5$ and $-0.05$ (7 days), $W = 90$ (ours); no design rate
- & \raggedright Wind, PV, CARE, case, withheld
+ & \raggedright Wind, PV, case, withheld
  & \raggedright Ours \tabularnewline
 \bottomrule
-\multicolumn{4}{@{}p{390pt}@{}}{\raggedright All rows of ours use the final method; CARE also reports the earlier combined rule. Code commits: see Data availability.}
+\multicolumn{4}{@{}p{390pt}@{}}{\raggedright All rows of ours use the final method. Code commits: see Data availability.}
 \end{tabular}
