@@ -1,0 +1,13 @@
+fleet,variant,mode,n_tickets,false_n,false_longest_days,false_gt30,false_open_at_end,false_ex_n,false_ex_longest_days,false_ex_gt30,false_ex_open_at_end
+hot,stated,cut0.5,846,694,48,2,0,577,31,1,0
+hot,stated,matched:rule_xy,866,714,48,2,0,598,31,1,0
+hot,fix,cut0.5,876,724,173,4,0,605,31,1,0
+hot,fix,matched:rule_xy,869,717,173,4,0,598,31,1,0
+penmanshiel,stated,cut0.5,200,130,16,0,0,81,3,0,0
+penmanshiel,stated,matched:rule_xy,138,73,16,0,0,30,3,0,0
+penmanshiel,fix,cut0.5,202,132,16,0,0,83,3,0,0
+penmanshiel,fix,matched:rule_xy,138,73,16,0,0,30,3,0,0
+kelmarsh,stated,cut0.5,99,73,17,0,0,42,3,0,0
+kelmarsh,stated,matched:rule_xy,79,54,13,0,0,25,3,0,0
+kelmarsh,fix,cut0.5,101,75,17,0,0,44,3,0,0
+kelmarsh,fix,matched:rule_xy,79,54,13,0,0,25,3,0,0
