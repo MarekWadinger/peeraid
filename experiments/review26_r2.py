@@ -145,7 +145,8 @@ def run(config: Config) -> Result:
                     long_stops.append({"fleet": name, "variant": v, "mode": mode, "unit": str(u), "onset": str(o.date()),
                                        "end": str(e.date()), "stop_days": dur, "alarmed": bool(det[i]),
                                        "open_days": int(a.loc[o:e, u].sum()) if u in a.columns else 0,
-                                       "closed_while_down": bool(((mine["close"] >= o) & (mine["close"] < e)).any()),
+                                       "closed_while_down": bool(((mine["close"] >= o) & (mine["close"] + pd.Timedelta(days=1) < e)).any()),
+                                       "alarm_runs": [f"{a_.date()}..{z_.date()}" for a_, z_ in zip(mine["open"], mine["close"], strict=True)],
                                        "alarm_run_days": [int(v_) for v_ in mine["days"]]})  # fmt: skip
                 prev = ey[
                     (ey["unit"] == u) & (ey["end"] < o) & ((ey["end"] - ey["onset"]).dt.days + 1 >= config.long_days)
