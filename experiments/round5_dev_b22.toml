@@ -1,0 +1,4 @@
+# M1 of round 5 (deficit days per stop) with the cuts R1 matched to 2.2 exempt false alarms per turbine-year; post hoc.
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+budget_false = 2.2
