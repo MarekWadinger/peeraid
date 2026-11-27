@@ -5,20 +5,20 @@
   configs frozen in the jam and jreal pre-registrations. Cells where a method's config was selected on the fleet are flagged
   `*` (IS) and stay flagged everywhere; `~` (DA) marks earlier development on the fleet's data without selection on these
   labels (section 1 lists them per fleet).
-- **Revised after the opponent's required fixes** (`research/results/bench_fixes.md` lists what changed, old against new). What is
+- **Revised after the opponent's required fixes** ([`research/results/bench_fixes.md`](../research/results/bench_fixes.md) lists what changed, old against new). What is
   ours is labelled "ours" next to the field's own criterion: the two-sided band [0.5, 1.2] x eps, the eps grid {0.1, 0.25, 0.5, 1}, the
   oracle ceiling, the unlabelled-event floor, NMDD as we read it and the eps x t pooling are **ours**; the field's criterion is a ceiling on the
   false-alarm rate (section 14) and each competitor's own design rate (section 15). All rankings are **descriptive rankings**.
-- Protocol and decisions fixed before the runs: `experiments/bench_protocol.md` (commit 7894cc4). Departures, all after
+- Protocol and decisions fixed before the runs: [`experiments/bench_protocol.md`](bench_protocol.md) (commit 7894cc4). Departures, all after
   that commit and all recorded here:
-  1. **Aligned competitor set** (`research/baselines.md` section 3) added: `cosmo_pub`, `cambron_ewma`, `papatheou_evs`,
+  1. **Aligned competitor set** ([`research/baselines.md`](../research/baselines.md) section 3) added: `cosmo_pub`, `cambron_ewma`, `papatheou_evs`,
      `ali_peer_index`, `zhao2019` (per-day report), `sign_test` (Gabel); `farouq_pub` is not applicable on daily data (reason
      in section 12). Tier A = competitors, Tier B = positioning (safeband), Tier C = our own mechanisms and baselines (never
-     "the best baseline" for a claim about the fleet problem). The set was fixed in `baselines.md` (commit 197d4f2) after the jam,
+     "the best baseline" for a claim about the fleet problem). The set was fixed in [`baselines.md`](../research/baselines.md) (commit 197d4f2) after the jam,
      jreal and case-study outputs on these fleets had been seen and before the first full `bench_*` run (started after commit 4767c07);
      a smoke run of the harness exists but was not committed, so its timing cannot be verified from git.
   2. **Rolling-quantile window 90** (row `rq_90`), the pick of the pre-registered selection rule on the corrected design run
-     (post-hoc erratum in `research/results/jam.md`: RQ-30 was mostly switched off). `rq_sb` was dropped (identical to it).
+     (post-hoc erratum in [`research/results/jam.md`](../research/results/jam.md): RQ-30 was mostly switched off). `rq_sb` was dropped (identical to it).
   3. `fm_frozen` (selected at B in {5, 10}) runs at the eps-equivalent budgets B = 0.83 .. 8.3: a use of the frozen config at
      other budgets, not a retune.
   4. Runs for CARE B / C started after a code-neutral refactor (commit 70567fc vs 4767c07: Cambron / Papatheou statistics
@@ -35,7 +35,7 @@
   peer-comparison rules, so PV recall rankings are reported separately and carry no claim about real faults. CARE B / C are status
   labels (service / derating, not faults), LEAD labels are human point labels (all methods below 3 % recall: non-discriminating), 7333 outages
   are median 2 d. CARE and LEAD enter only the "all 10" sensitivity. LEAD is a buildings data set.
-- **CARE native protocol** (`research/results/care_native.md`): competitor baseline re-run, published value not reproduced. The
+- **CARE native protocol** ([`research/results/care_native.md`](../research/results/care_native.md)): competitor baseline re-run, published value not reproduced. The
   AE re-run scores 0.607 +- 0.007 on v6 (0.618 on v2, 0.605 on v1) against the published 0.66 (gap unexplained); our fleet-peer methods reach a pooled
   best of 0.498 (`leloux`) at 0.5 false alarms per unit-year, below the AE and about the random level (0.513): peer methods below it under CARE's
   protocol. Caveats (care_native.md section 4): only 60 of 95 datasets are runnable (anonymised clocks; the peer clock is our reconstruction);
@@ -60,7 +60,7 @@
   (our families + Tier A, CD 6.9) 5 of 78 pairs are separated (fm_frozen 10.6 and skomedal 12.1 from rule_xy 3.6). The two HoT fleets are the same turbines: merged, or with either dropped,
   rule_xy and peers_leloux stay first and second (mean ranks 7.1 / 7.2 merged, 7.2 / 7.8 without 2016-19, 6.5 / 7.2 without 2020-24; section 17). This is a descriptive ranking.
 
-### What survives, shrank or fell (numbers in `bench_fixes.md`)
+### What survives, shrank or fell (numbers in [`bench_fixes.md`](../research/results/bench_fixes.md))
 
 1. **Rate: the two-sided hold is not met by anyone, but the field's criterion is a ceiling.** Under our band the best is 18 of 28 cells against an oracle expectation of 23.9
    (0.75 of the ceiling; 17 of 27 resolvable cells; Kelmarsh at eps = 0.1 is unresolvable, 4.6 expected false alarms). Under the field's one-sided criterion, ticket_controller, stack_fast, fm_library,

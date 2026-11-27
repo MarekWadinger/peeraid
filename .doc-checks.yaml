@@ -1,0 +1,21 @@
+# Per-repo settings for the doc-checks hooks (https://github.com/MarekWadinger/doc-checks).
+links:
+  # Records that must keep the paths they had when written: the changelog
+  # and the dated pre-statements and pre-registrations of experiments.
+  exclude_globs:
+    - "**/.venv/**"
+    - "CHANGELOG.md"
+    - "experiments/*_prestatement.md"
+    - "experiments/*_preregistration.md"
+  # Short names in research notes resolve here too (as research notes have always been written).
+  search_dirs:
+    - research
+    - research/results
+    - research/literature
+    - src/anomalydetection
+  # Deliberately not in the repo: downloaded data, local paper PDFs, build outputs.
+  ignore_refs:
+    - "data/external/**"
+    - "research/papers/**"
+    - "paper/journal/main.pdf"
+    - "paper/tables/*"

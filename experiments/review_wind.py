@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from anomalydetection.alarm_types import unit_alarm_episodes
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
-from anomalydetection.peer import rule_xy
+from anomalydetection.peer import rule_xy, rule_xy_tickets
 
 
 def _core():
@@ -137,7 +137,10 @@ def run(config: Config) -> Result:
             "rule_xy": methods["rule_xy"].nominal(b, c.PRIMARY_EPS),
             "peers_leloux": methods["peers_leloux"].nominal(b, c.PRIMARY_EPS),
             "leloux_pub": methods["leloux_pub"].nominal(b, c.PRIMARY_EPS),
-            "rule_xy_1d": c._alarm_out(rule_xy(b.ctx.hist, b.ctx.mon, threshold=None, y_major=1, groups=g, feature="Values")),
+            "rule_xy_1d": (
+                rule_xy(b.ctx.hist, b.ctx.mon, threshold=None, y_major=1, groups=g, feature="Values"),
+                rule_xy_tickets(b.ctx.hist, b.ctx.mon, threshold=None, y_major=1, groups=g, feature="Values"),
+            ),
             "rule_xy_major1d": c._alarm_out(rule_xy(b.ctx.hist, b.ctx.mon, threshold=None, y=10_000, y_major=1, groups=g, feature="Values")),
             "v2021": c._alarm_out(c._units(b, v21)),
         }  # fmt: skip

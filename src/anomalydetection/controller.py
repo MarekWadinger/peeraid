@@ -7,8 +7,8 @@ consecutive valid days with z >= -k_t (off-delay). The target is r* = B / (100 D
 unit-day (DAYS_PER_MONTH = 365.25 / 12). Everything here takes the score as given, so the controller is
 statistic-agnostic: ``fleet_score`` supplies several statistics, each with its original rule as a fixed cut.
 
-Closed loop (``ticket_controller``; ``research/theorem_fleetmon.md`` sec. 1, Thm 1, Thm 2). With N units,
-eta = gain / (r* N DAYS_PER_MONTH) and O_t = charged openings, N_t = units with a valid score on day t,
+Closed loop (``ticket_controller``; fleet monitor theorem note sec. 1, Thm 1, Thm 2, removed, see commit f3ab13d).
+With N units, eta = gain / (r* N DAYS_PER_MONTH) and O_t = charged openings, N_t = units with a valid score on day t,
 
     k_{t+1} = Pi(k_t + eta (O_t - r* N_t)),
 
@@ -312,7 +312,7 @@ def slack_months(gain: PositiveFloat, k_min: float, k_max: float) -> float:
     """Return the bound's slack (k_max - k_min) / eta in months of the fleet's budget: (k_max - k_min) / gain.
 
     The budgeted tickets per month are M = r* N DAYS_PER_MONTH = B N / 100, and eta = gain / M, so the slack
-    (k_max - k_min) / eta = M (k_max - k_min) / gain tickets (theorem_fleetmon Thm 1). Example: k_min 2, k_max 8,
+    (k_max - k_min) / eta = M (k_max - k_min) / gain tickets (Thm 1 of that theorem note). Example: k_min 2, k_max 8,
     gain 0.5 give 12 months of budget.
 
     Parameters
@@ -874,7 +874,7 @@ def fleet_score(
     The ticket logic (``open_loop``, ``ticket_controller``) with the cut ``default_cut``, on-delay ``n`` and
     off-delay ``off_delay`` reproduces the original rule's alarms:
 
-    - ``daily_z`` (E15, experiments/e15_baselines.py): c = peer residual centred on the unit's history median;
+    - ``daily_z`` (E15, experiments/daily_z_baselines.py): c = peer residual centred on the unit's history median;
       score = daily cross-sectional robust z (c - median_j c) / (1.4826 MAD_j c). Original: z < -k on n = 3 valid
       days, k = -Phi^-1(r*) (default_cut = ``gaussian_cut(budget)``); off-delay 1 (the alarm drops on the first
       valid clear day).

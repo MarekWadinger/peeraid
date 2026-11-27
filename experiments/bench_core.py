@@ -148,7 +148,10 @@ def _fm(b: Bench, B: float, cfg: dict[str, Any]) -> Out:
 
 
 def _peer(b: Bench, name: str, thr: float | None, B: float) -> Out:
-    return _alarm_out(_jreal.peer_alarms(name, b.rctx, thr, B))
+    alarms = _jreal.peer_alarms(name, b.rctx, thr, B)
+    if name == "rule_xy":  # alarm days = minor | major; tickets = runs of each rule apart
+        return alarms, _jreal.peer_tickets(name, b.rctx, thr, B)
+    return _alarm_out(alarms)
 
 
 def _loop(b: Bench, name: str, B: float) -> Out:

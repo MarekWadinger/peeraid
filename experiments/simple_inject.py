@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, PositiveInt
 
 from anomalydetection.datasets import load_pvdaq_9069, load_pvdaq_fleet
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
-from anomalydetection.peer import PEER_METHODS
+from anomalydetection.peer import rule_xy_split
 from anomalydetection.simple_rule import ramp_masking_bound, simple_rule_episodes
 
 HIST = 365
@@ -127,14 +127,18 @@ def _inject(
 
 
 def _episodes_xy(X: pd.DataFrame) -> pd.DataFrame:
-    a = PEER_METHODS["rule_xy"](X.iloc[:HIST], X.iloc[HIST:], threshold=None, groups="string", feature="Values")
+    """Episodes of the duration rule: one per run of its minor rule and one per run of its major rule."""
+    minor, major = rule_xy_split(X.iloc[:HIST], X.iloc[HIST:], threshold=None, groups="string", feature="Values")
     rows = []
-    for u in a.columns:
-        s = a[u].to_numpy(dtype=bool)
-        d = np.diff(np.concatenate([[0], s.astype(int), [0]]))
-        for i, j in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=True):
-            rows.append((u, a.index[i], a.index[j] if j < len(a) else pd.NaT, "xy", 0.0))
-    return pd.DataFrame(rows, columns=["unit", "open", "close", "rule", "x_open"])
+    for a in (minor, major):
+        for u in a.columns:
+            s = a[u].to_numpy(dtype=bool)
+            d = np.diff(np.concatenate([[0], s.astype(int), [0]]))
+            for i, j in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1), strict=True):
+                rows.append((u, a.index[i], a.index[j] if j < len(a) else pd.NaT, "xy", 0.0))
+    return pd.DataFrame(rows, columns=["unit", "open", "close", "rule", "x_open"]).sort_values(
+        ["unit", "open"], kind="stable", ignore_index=True
+    )
 
 
 def _score(ep: pd.DataFrame, idx: pd.DatetimeIndex, fault: tuple, valid: np.ndarray, s_star: float) -> dict[str, Any]:

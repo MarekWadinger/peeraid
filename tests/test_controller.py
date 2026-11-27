@@ -144,8 +144,8 @@ def fleet() -> pd.DataFrame:
 
 
 def _e15():
-    path = ROOT / "experiments" / "e15_baselines.py"
-    spec = importlib.util.spec_from_file_location("experiments.e15_baselines", path)
+    path = ROOT / "experiments" / "daily_z_baselines.py"
+    spec = importlib.util.spec_from_file_location("experiments.daily_z_baselines", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -293,7 +293,7 @@ def test_window_margin_equals_brute_force(mode: Saturation) -> None:
 
 
 def test_deep_opening_is_never_charged_c2_matrix() -> None:
-    """research/results/opponent_theorem.md C2: z = [[-5,0,0,0],[-5,-3,0,0]], k_min 2, k_max 4, n 1."""
+    """Examiner's counterexample C2 (commit f3ee4c9): z = [[-5,0,0,0],[-5,-3,0,0]], k_min 2, k_max 4, n 1."""
     z = pd.DataFrame([[-5.0, 0, 0, 0], [-5.0, -3.0, 0, 0]], index=pd.date_range("2021-01-01", periods=2, freq="D"))
     res = ticket_controller(z, 5.0, saturation="deep", k0=3.0, k_min=2.0, k_max=4.0, n=1)
     assert res.report.n_deep == 1 and res.report.n_charged == 1

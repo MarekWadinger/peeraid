@@ -9,4 +9,5 @@
 main.pdf
 tables/
 *.spl
-figures/
+figures/*.png
+submission/

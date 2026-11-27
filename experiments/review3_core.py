@@ -1,4 +1,3 @@
-# type: ignore
 # ruff: noqa: E501
 """Shared helpers of ``review3_prestatement.md`` (A1-A5). Not an experiment (no TOML). Reuses the library and the review helpers."""
 

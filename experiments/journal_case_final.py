@@ -15,7 +15,7 @@ from pydantic import PositiveInt
 
 from anomalydetection.alarm_types import data_alarms, fleet_wide_events, slow_loss_reports, unit_alarm_episodes
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
-from anomalydetection.peer import PEER_METHODS
+from anomalydetection.peer import PEER_METHODS, rule_xy_tickets
 
 
 def _sibling(name: str):
@@ -56,9 +56,11 @@ def run(config: Config) -> Result:
     H = len(ctx.hist)
     rows: list[dict[str, Any]] = []
 
-    def add(name: str, alarms: pd.DataFrame, extra: dict[str, Any] | None = None) -> None:
+    def add(
+        name: str, alarms: pd.DataFrame, extra: dict[str, Any] | None = None, tickets: pd.DataFrame | None = None
+    ) -> None:
         a = alarms.reindex(columns=units).fillna(False).astype(bool)
-        out = case.Out(name, "journal", None, a, case.c.as_tickets(a))
+        out = case.Out(name, "journal", None, a, case.c.as_tickets(a) if tickets is None else tickets)
         m = case.summarise(out, window, units, None, tuple(config.hot_strings), config.story_module, config.cluster_min)
         rows.append({"method": name, "metrics": m, "types": extra or {}})
 
@@ -89,7 +91,8 @@ def run(config: Config) -> Result:
     add("ours", tc.alarm_frame(unf, window, units), types)
     add("ours_unfolded", tc.alarm_frame(ep, window, units), types)
     # competitors and the 2021 method, as in v6_case
-    add("rule_xy", PEER_METHODS["rule_xy"](ctx.hist, ctx.mon, threshold=None, groups=fold.groups, feature="Values"))
+    xy = {"threshold": None, "groups": fold.groups, "feature": "Values"}
+    add("rule_xy", PEER_METHODS["rule_xy"](ctx.hist, ctx.mon, **xy), tickets=rule_xy_tickets(ctx.hist, ctx.mon, **xy))
     add("peers_leloux", PEER_METHODS["peers_leloux"](ctx.hist, ctx.mon, threshold=None, groups=fold.groups,
                                                      feature="Values"))  # fmt: skip
     add("ali_peer_index", case._ali_alarms(fold, ctx, H))

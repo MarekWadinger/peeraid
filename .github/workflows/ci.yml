@@ -98,6 +98,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # full history and tags: baselines' v2021 row reads core/model.py from tag method-2021 (git show)
+          fetch-depth: 0
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7

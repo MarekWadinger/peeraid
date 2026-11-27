@@ -183,6 +183,6 @@ def ramp_masking_bound(d_small: PositiveFloat = 0.05, window: PositiveInt = 90) 
     """Slowest ramp (fraction of the peer level per day) the persistent rule opens on without noise.
 
     A linear loss of slope s makes a rolling-window baseline lag by (W + 1) / 2 days, so x tends to -s (W + 1) / 2 and
-    the rule opens iff s > s_star = 2 d_small / (W + 1) (``research/theory_adaptive_rule.md``: 2k / (w + 1)).
+    the rule opens iff s > s_star = 2 d_small / (W + 1).
     """
     return 2.0 * d_small / (window + 1)

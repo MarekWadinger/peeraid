@@ -6,8 +6,8 @@ median: c_t,i = r_t,i - median_hist r_i. History = rows before ``history_end``; 
 Channels (time x unit; each is a daily cross-sectional robust z over the fleet, low = deficit, NaN = no value):
 
 - ``fast``: one-step innovation of a per-unit rolling median of the last ``fast_window`` valid days of c plus a
-  clipped (Huberised) online AR(1) term (numpy port of ``rq30arc_np`` in experiments/d5rv_core.py: warm-up 14 valid
-  days, scale 1.4826 x rolling median |innovation|, floored at ``peer.SCALE_FLOOR`` x the day's fleet median scale,
+  clipped (Huberised) online AR(1) term (numpy port of a removed experiment's ``rq30arc_np``: warm-up 14 valid days,
+  scale 1.4826 x rolling median |innovation|, floored at ``peer.SCALE_FLOOR`` x the day's fleet median scale,
   AR moments with a 30-day half-life, deviation clipped at +-2 scales, phi in [0, 0.95]). Steps, outages.
 - slow level s_t,i = trailing median over ``slow_window`` calendar days of the fleet-relative residual
   c_t,i - median_j c_t,j (the daily centring makes any common additive drift cancel exactly, before the median).
@@ -27,10 +27,10 @@ Telescoping gives, for every window [s, t], sum (O_u - r* N_u) <= (k_{t+1} - k_s
 (``LoopReport.bound``). Warm start: k_0 = the smallest k in [k_min, k_max] whose fixed-k opening rate on the
 history is <= r* (bisection), when the channel has at least ``WARM_MIN_DAYS`` defined history days; else ``k0``.
 
-Deep priority (``deep_priority=True``, rule L_dp in research/theorem_fleetmon.md): a ticket also opens after ``n``
-consecutive valid days with z < -k_max whatever k_t is; such an opening is not fed back (``LoopReport.n_deep``), and
-tickets release at -min(k_t, k_max). Detection of a deficit below -k_max is then unconditional; the load bound gains
-the number of deep runs, which depends on the z path only.
+Deep priority (``deep_priority=True``, rule L_dp of the fleet monitor theorem note, removed, see commit f3ab13d):
+a ticket also opens after ``n`` consecutive valid days with z < -k_max whatever k_t is; such an opening is not fed
+back (``LoopReport.n_deep``), and tickets release at -min(k_t, k_max). Detection of a deficit below -k_max is then
+unconditional; the load bound gains the number of deep runs, which depends on the z path only.
 
 Schemes: ``split`` = one loop per channel with budget w_c B (w_c = 0: channel off); ``merge`` = one loop with B on a
 merged z: ``evalue`` (p_c = Phi(z_c), calibrated e_c = kappa p_c^(kappa - 1), weighted average over the channels

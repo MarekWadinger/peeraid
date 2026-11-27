@@ -1,11 +1,11 @@
 % Methods compared. Sources: research/baselines.md 1.1 (all port deviations), research/results/FINAL_EXPERIMENT.md e,
-% results/safeprocess/competitors.json, research/results/eswa2024_reference.md, research/results/v6.md (setup),
-% research/results/journal_extras.md (case study with the final method). Papatheou, Cambron, Skomedal rows:
-% research/baselines.md 1.1 and 3, src/anomalydetection/competitors.py docstrings, research/results/skomedal.md
-% DEV-1..DEV-5 (lines 44-54), research/results/review_analyses.md K (wind runs at published settings). Data: wind = Hill of Towie, Penmanshiel,
+% results/safeprocess/competitors.json, research/results/v6.md (setup),
+% research/results/journal_extras.md (case study with the final method). Papatheou row:
+% research/baselines.md 1.1 and 3, src/anomalydetection/competitors.py docstrings, research/results/review_analyses.md K (wind runs at published settings). Data: wind = Hill of Towie, Penmanshiel,
 % Kelmarsh; PV = PVDAQ 9069 and 7333 with injected faults; withheld = Hill of Towie 2025.
-% Leloux variants: leloux_pub (published per-test rule, n = 1) for wind (trigger comparison), CARE and the design-rate
-% check; peers_leloux (our reading, 3-day on-delay) for wind, PV, case, withheld.
+% Native inputs: research/results/review28_analyses.md.
+% Leloux variants: leloux_pub (published per-test rule, n = 1) for wind (trigger comparison) and the design-rate check;
+% peers_leloux (its three-day variant, as named in main.tex) for wind, PV, case, withheld.
 % Code commits (Ali c3c128a, CARE EnergyFaultDetector 43ee4a2) are in the run records cited in Data availability.
 % 522 pt wide (the 5p text width): 4 columns, 3 x 6 pt column gaps, 504 pt of p-columns.
 % No automatic hyphenation (names stay whole); breaks only at explicit hyphens.
@@ -16,34 +16,26 @@
 \midrule
 \raggedright Peer rule (Leloux)
  & \raggedright Peers \citep{Leloux2014PerformanceToPeers}; below median $-\,3\sigma$ of the peer ratio; type-I error below 0.3\,\% per test
- & \raggedright Published rule ($n = 1$): wind, design-rate check; on PV only in the masked-outage test, via the library rule with $n = 1$. Our reading (3-day on-delay): wind, PV, case, withheld
- & \raggedright Our port: group median, not correlation-weighted neighbours (about 10\,km); centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; our reading adds a 3-day on-delay that the publication does not have; masked-outage test: openings are rising edges of its daily flags (a scoring convention of ours; the published rule keeps no alarm open) \tabularnewline
+ & \raggedright Published rule ($n = 1$): wind, design-rate check; on PV only in the masked-outage test, via the library rule with $n = 1$. Variant with a two-day on-delay ($n = 3$): wind, PV, case, withheld
+ & \raggedright Daily energy: group median, not correlation-weighted neighbours (about 10\,km); native: correlation-weighted mean of the other turbines (weights from the history); both: centre and $\sigma$ from a causal history, not in-sample; energy ratio, not capacity-factor ratio; the variant adds a two-day on-delay that the publication does not have; masked-outage test: alarms are rising edges of its daily flags (a scoring convention of ours; the published rule keeps no alarm active) \tabularnewline
 \raggedright Duration rule
  & \raggedright Physical expectation; ratio $< 0.60$ for 3 days or $< 0.80$ for 7 days; tuned on their fleet, no design rate
- & \raggedright Wind, PV, case, withheld
- & \raggedright Our port after \citet{Severiano2026RuleBasedPV}, adapted: peer median replaces the physical expectation; low-energy gate replaces the cloudy-day filter \tabularnewline
+ & \raggedright Wind, PV, case, withheld; native: wind
+ & \raggedright After \citet{Severiano2026RuleBasedPV}. Daily energy: peer median replaces the physical expectation; native (wind): the expectation is the turbine's own power curve on its 10-minute wind speed; both: low-energy gate replaces the cloudy-day filter \tabularnewline
 \raggedright Ali peer index
  & \raggedright Leave-one-out peer median; 99th-percentile threshold, 1\,\% day budget
  & \raggedright PV, case
  & \raggedright Code release by the author (no published paper; design and thresholds from the code), run on daily data; no clear-sky normalisation; threshold from the history only \tabularnewline
-\raggedright Papatheou
+\raggedright Prediction rule (Papatheou)
  & \raggedright Other turbines \citep{papatheou2015performance}; regression on the others, extreme-value limit at the 99\,\% level (1\,\% per test)
  & \raggedright Wind; design-rate check
- & \raggedright Our port: regression on the mean of the other turbines, not a power-curve model; daily relative residual, deficit side only; extreme-value fit by maximum likelihood on 7-day block maxima of the history, not by differential evolution; no moving-window averaging \tabularnewline
-\raggedright Cambron's EWMA
- & \raggedright Farm average \citep{cambron2018control}; EWMA chart, weight 0.3, $3\sigma$ limit, $\sigma$ from a fault-free reference year; no design rate
- & \raggedright Wind
- & \raggedright Our port: daily energy ratio to the mean of the other turbines, not a generator-temperature difference; deficit side only; history as reference year, not cleaned \tabularnewline
-\raggedright Skomedal (our surrogate port)
- & \raggedright Group median \citep{Skomedal2021SmallPowerLosses}; CUSUM on the relative yield; under 1\,\% of units with a false alarm in ten years
- & \raggedright Wind
- & \raggedright Our surrogate port: no published parameter value reused (the paper's table of optimal parameters was not extractable); the design rate replaced by a surrogate, zero replayed false alarms on the history; daily energy, low-energy gate instead of the clear-sky filter; two-harmonic annual profile instead of STL \tabularnewline
+ & \raggedright Daily energy: regression on the mean of the other turbines; native: the turbine's own power curve on its 10-minute wind speed (median power per 0.5\,m/s bin of the history); both: daily relative residual, deficit side only; extreme-value fit by maximum likelihood on 7-day block maxima of the history, not by differential evolution; no moving-window averaging \tabularnewline
 \raggedright 2021 method (reference)
  & \raggedright Local KNN per unit, pooled fit, $c_0 = 0.0046$, $k = 3$; alarm share $= \hat c_i$
  & \raggedright Wind, PV, case, withheld
  & \raggedright Our code (tag \texttt{method-2021}), fitted on the history and run forward (the 2021 paper split days at random); missing days set to 0 and never alarmed (ours) \tabularnewline
 \raggedright Ours
- & \raggedright Peers minus own baseline; cuts $-0.5$ and $-0.05$ (7 days), $W = 90$ (ours); no design rate
+ & \raggedright Peers minus own baseline; thresholds $-0.5$ and $-0.05$ (7 days), $W = 90$ (ours); no design rate
  & \raggedright Wind, PV, case, withheld
  & \raggedright Ours \tabularnewline
 \bottomrule

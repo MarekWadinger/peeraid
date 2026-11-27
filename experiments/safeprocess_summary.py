@@ -14,6 +14,7 @@ both methods matched. Zhao 2019 is dropped (see ``DROPPED``). The two scoring to
 
 Usage: ``uv run python experiments/safeprocess_summary.py`` (refuses a dirty tree). ``--redraw-f2`` redraws only the
 C2 figure from the stored ``summary.json`` and ``t2_c2_design_rates.csv``, in the manuscript's font (scripts/figstyle.py).
+``--redraw-f1`` redraws only the C1 figure from the stored benchmark runs (cell counts, closed-form oracle; no bootstrap).
 """
 
 import gzip
@@ -238,13 +239,63 @@ def start_fig(h_in=2.3):
     return plt.subplots(figsize=(WIDTH_IN, h_in))
 
 
+C1_SIX = ["fm_library", "stack_fast", "ticket_controller", "fm_fast", "conformal_peer", "farouq_exp"]
+C1_SHOWN = ["rule_xy", "amr_fast", "ticket_controller", "fm_frozen", "cosmo", "skomedal", "leloux", "papatheou_evs",
+            "cambron_ewma", "ali_peer_index", "leloux_pub", "cosmo_pub", "skomedal_pub"]  # fmt: skip
+
+
+def ceiling_rows(f1m: pd.DataFrame) -> pd.DataFrame:
+    """The methods drawn in the C1 figure: the six ceiling holders, the named ports and designs, and any in band >= 15."""
+    mm = f1m[~f1m.method.isin(set(DROPPED))].copy()
+    return mm[mm.method.isin(C1_SIX + C1_SHOWN) | (mm["in band (ours, of 28)"] >= 15)].sort_values(
+        "in band (ours, of 28)"
+    )
+
+
+def plot_ceiling_vs_band(sel: pd.DataFrame, ceil: dict):
+    """C1 figure: cells under the ceiling and in the band per method, in the manuscript's font at column width."""
+    plt.rcParams.update({"pdf.fonttype": 42, "axes.linewidth": 0.5, "lines.linewidth": 0.8})
+    figstyle.apply()
+    fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.9), layout="constrained")
+    y = np.arange(len(sel))
+    # Dots above squares: where both counts are equal the dot shows inside its square instead of hiding under it.
+    ax.scatter(sel["<= eps (field, of 28)"], y, s=9, marker="s", color="C1", label="at or below ceiling", zorder=3)
+    ax.scatter(sel["in band (ours, of 28)"], y, s=9, color="C0", label="0.5 to 1.2 × ceiling", zorder=4)
+    ax.axvline(ceil["p_band"], color="C0", ls="--", lw=0.6)
+    ax.axvline(ceil["p_le_eps"], color="C1", ls="--", lw=0.6)
+    ax.set_yticks(
+        y, [m + (" *" if r < 0.05 else "") for m, r in zip(sel.method, sel["mean recall eps 0.5"], strict=True)]
+    )
+    ax.set_ylim(-0.7, len(sel) - 0.3)
+    ax.set_xlabel("fleet-ceiling cells (of 28); dashed: calibrated method")
+    ax.legend(frameon=False, loc="upper left", handletextpad=0.2, borderaxespad=0.2)
+    return fig
+
+
+def redraw_f1() -> None:
+    """Redraw ``f1_c1_ceiling_vs_band.pdf`` from the stored benchmark runs (cell counts and the closed-form oracle; no
+    bootstrap)."""
+    res, R, _, _ = load_all()
+    _, _, ceil, f1m = bf.f1_tables(R, res, bs.tiers())
+    fig = plot_ceiling_vs_band(ceiling_rows(f1m), ceil)
+    fig.savefig(OUT / "f1_c1_ceiling_vs_band.pdf")
+    plt.close(fig)
+    print(f"wrote {OUT / 'f1_c1_ceiling_vs_band.pdf'}")
+
+
 def plot_floor_vs_design(floors: list[float], lo_f: float, hi_f: float, cam_rate: float):
     """C2 figure: the design rates against the label-free floor, in the manuscript's font at column width."""
     plt.rcParams.update({"pdf.fonttype": 42, "axes.linewidth": 0.5, "lines.linewidth": 0.8})
     figstyle.apply()
     fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.0), layout="constrained")
     ax.axvspan(lo_f, hi_f, color="0.85", lw=0)
-    ax.scatter(floors, np.zeros(len(floors)), s=8, color="k", zorder=3, label="floor per fleet (ours)")
+    # Stack dots that would touch (closer than 0.06 decades) so all seven fleets show; x stays exact.
+    xs, ys = sorted(floors), []
+    for i, x in enumerate(xs):
+        near = [ys[j] for j in range(i) if np.log10(x / xs[j]) < 0.06]
+        ys.append(max(near) + 0.3 if near else 0.0)
+    ax.scatter(xs, ys, s=8, color="k", zorder=3)
+    ax.text(lo_f / 1.3, 0, "floor per fleet (ours)", ha="right", va="center", fontsize=figstyle.FS_SMALL)
     for name, v, yy in (
         ("Papatheou, Ali 3.65", 3.65, 1),
         ("Leloux 1.10", 1.10, 2),
@@ -256,9 +307,8 @@ def plot_floor_vs_design(floors: list[float], lo_f: float, hi_f: float, cam_rate
         ax.text(v * 1.15, yy, name, va="center", fontsize=figstyle.FS_SMALL)
     ax.set_xscale("log")
     ax.set_yticks([])
-    ax.set_xlim(5e-4, 40)
+    ax.set_xlim(7e-4, 40)
     ax.set_xlabel("false openings per unit-year")
-    ax.legend(frameon=False, loc="lower left")  # lower right put the legend's dot among the floor dots
     return fig
 
 
@@ -275,7 +325,9 @@ def redraw_f2() -> None:
 
 def save_fig(fig, name, claim, runs, caption=""):
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / f"{name}.pdf", bbox_inches=None if name == "f2_c2_floor_vs_design" else "tight")
+    fig.savefig(
+        OUT / f"{name}.pdf", bbox_inches=None if name in ("f1_c1_ceiling_vs_band", "f2_c2_floor_vs_design") else "tight"
+    )
     plt.close(fig)
     MANIFEST.append(
         {
@@ -437,7 +489,7 @@ def main():
     )
 
     # ===== C1 =====
-    six = ["fm_library", "stack_fast", "ticket_controller", "fm_fast", "conformal_peer", "farouq_exp"]
+    six = C1_SIX
     f1o, f1l, ceil, f1m = bf.f1_tables(R, res, bs.tiers())
     f1m = f1m.set_index("method")
     c1_full = []
@@ -490,41 +542,7 @@ def main():
         "C1 ceiling holders",
     )
 
-    mm = f1m.reset_index()
-    exclude = set(DROPPED)
-    mm = mm[~mm.method.isin(exclude)].copy()
-    sel = mm[
-        mm.method.isin(
-            six
-            + [
-                "rule_xy",
-                "amr_fast",
-                "ticket_controller",
-                "fm_frozen",
-                "cosmo",
-                "skomedal",
-                "leloux",
-                "papatheou_evs",
-                "cambron_ewma",
-                "ali_peer_index",
-                "leloux_pub",
-                "cosmo_pub",
-                "skomedal_pub",
-            ]
-        )
-        | (mm["in band (ours, of 28)"] >= 15)
-    ].sort_values("in band (ours, of 28)")
-    fig, ax = start_fig(3.3)
-    y = np.arange(len(sel))
-    ax.scatter(sel["in band (ours, of 28)"], y, s=9, color="C0", label="in band [0.5, 1.2] eps (ours)", zorder=3)
-    ax.scatter(sel["<= eps (field, of 28)"], y, s=9, marker="s", color="C1", label="<= eps (field's ceiling)", zorder=3)
-    ax.axvline(ceil["p_band"], color="C0", ls="--", lw=0.6)
-    ax.axvline(ceil["p_le_eps"], color="C1", ls="--", lw=0.6)
-    ax.set_yticks(
-        y, [m + (" *" if r < 0.05 else "") for m, r in zip(sel.method, sel["mean recall eps 0.5"], strict=True)]
-    )
-    ax.set_xlabel("cells of 28 (core fleets x eps grid); dashed: Poisson oracle")
-    ax.legend(frameon=False, loc="upper left")
+    fig = plot_ceiling_vs_band(ceiling_rows(f1m.reset_index()), ceil)
     save_fig(
         fig,
         "f1_c1_ceiling_vs_band",
@@ -821,7 +839,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--redraw-f2"]:
+    if sys.argv[1:] == ["--redraw-f1"]:
+        redraw_f1()
+    elif sys.argv[1:] == ["--redraw-f2"]:
         redraw_f2()
     else:
         main()

@@ -36,7 +36,7 @@ def main() -> None:
     figstyle.apply()
     df = pd.read_csv(CSV)
     df = df[df["bin_kind"] == "deficit_days_c3"]
-    fig, axes = plt.subplots(2, 4, figsize=(figstyle.TEXT_MM / figstyle.MM_PER_INCH, 70 / figstyle.MM_PER_INCH), sharex=True,
+    fig, axes = plt.subplots(2, 4, figsize=(figstyle.TEXT_MM / figstyle.MM_PER_INCH, 65 / figstyle.MM_PER_INCH), sharex=True,
                              sharey="row", gridspec_kw={"height_ratios": [0.8, 1.2]}, constrained_layout=True)  # fmt: skip
     x = np.arange(len(BINS))
     w = 0.36
@@ -48,8 +48,8 @@ def main() -> None:
         for xi, (sh, n) in enumerate(zip(share, d["n_faults"], strict=True)):
             top.text(xi, sh + 0.02, f"{n:d}", ha="center", va="bottom", fontsize=figstyle.FS_SMALL, color=INK_SOFT)
         top.set_title(name, fontsize=figstyle.FS)
-        bot.bar(x - w / 2, d["recall_1d"], width=w, color=ACCENT, lw=0, label="1-day trigger")
-        bot.bar(x + w / 2, d["recall_3d"], width=w, facecolor="white", edgecolor=ACCENT, lw=0.8, label="3-day trigger")
+        bot.bar(x - w / 2, d["recall_1d"], width=w, color=ACCENT, lw=0, label="no on-delay")
+        bot.bar(x + w / 2, d["recall_3d"], width=w, facecolor="white", edgecolor=ACCENT, lw=0.8, label="2-day on-delay")
         for ax in (top, bot):
             ax.spines[["top", "right"]].set_visible(False)
         bot.set_xticks(x, BIN_LABELS)
@@ -58,8 +58,13 @@ def main() -> None:
     axes[1, 0].set_ylim(0, 1.05)
     axes[1, 0].set_ylabel("recall")
     fig.supxlabel("deficit days in the stop", fontsize=figstyle.FS)
+    # The trigger key sits in the x-label line, under the recall row it explains, and costs no height of its own.
+    fig.canvas.draw()
+    x0 = axes[1, 0].get_position().x0
+    fig.set_layout_engine("none")
     handles, labels = axes[1, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside upper center", ncol=2, frameon=False, fontsize=figstyle.FS_SMALL)
+    fig.legend(handles, labels, loc="lower left", bbox_to_anchor=(x0, 0.0), ncol=2, frameon=False, borderpad=0.25,
+               borderaxespad=0, fontsize=figstyle.FS_SMALL)  # fmt: skip
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "deficit_days.pdf")
     fig.savefig(OUT_DIR / "deficit_days.png", dpi=300)

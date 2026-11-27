@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
 
-.PHONY: help paper journal install lint format typecheck test test-cov security validate \
+.PHONY: help journal submission data install lint format typecheck test test-cov security validate \
         bump pre-commit build clean worktree experiment
 
 # Main checkout, also when make runs inside a linked worktree
@@ -24,10 +24,11 @@ install: ## Install all dependencies and pre-commit hooks
 	uv sync --all-groups
 	uv run pre-commit install --install-hooks
 
-worktree: ## New branch from origin/main in its own worktree: make worktree NAME=<branch>
-	@test -n "$(NAME)" || { echo "usage: make worktree NAME=<branch>"; exit 1; }
+worktree: ## New branch from the current HEAD (or BASE=<ref>) in its own worktree: make worktree NAME=<branch>
+	@test -n "$(NAME)" || { echo "usage: make worktree NAME=<branch> [BASE=<ref>]"; exit 1; }
 	git fetch -q origin
-	git worktree add -b $(NAME) $(WORKTREES)/$(subst /,-,$(NAME)) origin/main
+	git worktree add -b $(NAME) $(WORKTREES)/$(subst /,-,$(NAME)) $(or $(BASE),HEAD)
+	@if [ -d $(REPO_ROOT)/data/external ]; then ln -s $(REPO_ROOT)/data/external $(WORKTREES)/$(subst /,-,$(NAME))/data/external; fi
 	cd $(WORKTREES)/$(subst /,-,$(NAME)) && uv sync --all-groups
 	@echo "Ready: cd $(WORKTREES)/$(subst /,-,$(NAME))   (remove later: git worktree remove <path>)"
 
@@ -75,28 +76,39 @@ experiment: ## Run experiments/<EXP>.py with <EXP>.toml into results/<EXP>/<run>
 
 # ─── Release ──────────────────────────────────────────────
 
-paper: ## Build the dropped SAFEPROCESS draft
-	uv run python paper/tables.py
-	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/main.tex
+# Raw Hill of Towie years behind two figures (baselines_t13, masking): 2020-2024 and 2016-2019; the last year of each.
+HOT_DIR := $(REPO_ROOT)/data/external
+HOT_DATA := $(HOT_DIR)/hill_of_towie/scada_2024.csv.gz $(HOT_DIR)/heldout_hot_2016/hill_of_towie/scada_2019.csv.gz
 
-journal: ## Build the manuscript
+data: ## Download the Hill of Towie years two figures need (~0.6 GB, ~10 min per year; skips years already present)
+	uv run python scripts/fetch_hill_of_towie.py --root $(HOT_DIR)
+	uv run python scripts/fetch_hill_of_towie.py --years 2016 2017 2018 2019 --root $(HOT_DIR)/heldout_hot_2016
+
+# A fixed date in the figure PDFs, so a rebuild leaves the committed files unchanged.
+journal: export SOURCE_DATE_EPOCH := 1767225600
+journal: ## Build the manuscript (the two raw-data figures are remade only if `make data` has run)
 	uv run python paper/tables.py
 	uv run python scripts/graphical_abstract.py
 	uv run python scripts/fig_workload_ladder.py
-	uv run python scripts/fig_forest.py
-	uv run python scripts/fig_pv_types.py
 	uv run python scripts/fig_rate_conversion.py
-	uv run python scripts/fig_baselines_t13.py
-	uv run python scripts/fig_masking.py
+	@if [ "$(words $(wildcard $(HOT_DATA)))" = "2" ]; then \
+		uv run python scripts/fig_baselines_t13.py && uv run python scripts/fig_masking.py; \
+	else \
+		echo "Hill of Towie data missing: keeping the committed baselines_t13 and masking figures (run make data)"; \
+	fi
 	uv run python scripts/fig_method_diagram.py
-	uv run python scripts/fig_protocol_diagram.py
-	uv run python scripts/fig_operating_curve.py
 	uv run python scripts/fig_case_timeline.py
 	uv run python scripts/fig_trigger_budget.py
 	uv run python scripts/fig_symmetric.py
 	uv run python scripts/fig_budget_forward.py
 	uv run python scripts/fig_deficit_days.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
+
+submission: journal ## Separate journal uploads in paper/submission/: highlights (from main.tex) and graphical abstract
+	mkdir -p paper/submission
+	sed -n '/\\begin{highlights}/,/\\end{highlights}/s/^\\item /- /p' paper/journal/main.tex \
+		| sed 's/\\%/%/g' > paper/submission/highlights.txt
+	cp paper/figures/graphical_abstract.png paper/submission/graphical_abstract.png
 
 build: ## Build the package
 	uv build

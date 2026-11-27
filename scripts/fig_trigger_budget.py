@@ -17,6 +17,7 @@ import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib import patheffects
 
 ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / "results" / "trigger_budget" / "curves.csv"
@@ -29,14 +30,18 @@ MM_PER_INCH = figstyle.MM_PER_INCH
 
 # method -> (label, (dx, dy) in points, horizontal alignment)
 POINTS = {
-    "rule_xy": ("Duration rule, 3-day", (6, 2), "left"),
-    "peers_leloux": ("Peer rule (Leloux),\n3-day", (0, 14), "center"),
-    "leloux_pub": ("Peer rule\n(Leloux), 1-day", (5, -9), "left"),
+    "rule_xy": ("Duration rule, 2-day on-delay", (6, 2), "left"),
+    "peers_leloux": ("Peer rule (Leloux),\n2-day on-delay", (-14, 17), "center"),
+    "leloux_pub": ("Peer rule (Leloux),\nno on-delay", (5, -7), "left"),
     "v2021": ("2021 method", (-5, 0), "right"),
-    "papatheou_evs": ("Papatheou", (5, 0), "left"),
-    "cambron_ewma": ("Cambron EWMA", (-2, -13), "left"),
-    "skomedal_pub": ("Skomedal", (5, -3), "left"),
+    "papatheou_evs": ("Prediction rule\n(Papatheou), no on-delay", (5, 2), "left"),
 }
+# our curves, labelled on the line: method -> (label, line style, (x, y) of the label in data units, alignment)
+CURVES = {
+    "ours_1d": ("Ours, no on-delay", "-", (0.36, 0.62), "right"),
+    "ours_3d": ("Ours, 2-day on-delay", "--", (0.0075, 0.13), "left"),
+}
+HALO = [patheffects.withStroke(linewidth=2.2, foreground="white")]  # dotted lines pass behind labels, not through
 # (x, label, side of the line): two-line labels above the axes, left or right of their line.
 REFS = (
     (0.5, "0.5 component-\nfailure stops", "right"),
@@ -58,9 +63,10 @@ def main() -> None:
         xt = x * 1.04 if ha == "left" else x / 1.04
         ax.text(xt, 1.02, label, rotation=90, fontsize=figstyle.FS_SMALL, color=INK_SOFT, va="bottom", ha=ha,
                 linespacing=1.0)  # fmt: skip
-    for m, ls, lab in (("ours_1d", "-", "Ours, 1-day"), ("ours_3d", "--", "Ours, 3-day")):
+    for m, (lab, ls, xy, ha) in CURVES.items():
         c = df[(df.method == m) & (df.false_per_turbine_year > 0)].sort_values("false_per_turbine_year")
-        ax.plot(c.false_per_turbine_year, c.recall, color=ACCENT, ls=ls, lw=1.2, label=lab, zorder=3)
+        ax.plot(c.false_per_turbine_year, c.recall, color=ACCENT, ls=ls, lw=1.2, zorder=3)
+        ax.text(*xy, lab, fontsize=figstyle.FS_SMALL, color=ACCENT, ha=ha, va="center")
     for m, (lab, off, ha) in POINTS.items():
         p = df[(df.method == m) & (df.kind == "competitor")].iloc[0]
         ax.scatter(p.false_per_turbine_year, p.recall, s=14, color=GREY, edgecolor="#6f6e69", lw=0.4, zorder=4)
@@ -73,13 +79,15 @@ def main() -> None:
             color=INK_SOFT,
             ha=ha,
             va="center",
+            linespacing=1.0,
+            path_effects=HALO,
+            zorder=2,
         )
     ax.set_xscale("log")
     ax.set_xlim(0.003, 60)
     ax.set_ylim(0, 1.0)
     ax.set_xlabel("false alarms per turbine-year")
     ax.set_ylabel("recall of labelled stops")
-    ax.legend(loc="center left", bbox_to_anchor=(0.0, 0.62), frameon=False, fontsize=figstyle.FS_SMALL)
     ax.spines[["top", "right"]].set_visible(False)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "trigger_budget.pdf")
