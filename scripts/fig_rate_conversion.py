@@ -49,9 +49,12 @@ FS_MAIN = figstyle.FS
 FS_SMALL = figstyle.FS_SMALL
 
 ALPHA_MIN, ALPHA_MAX = 1e-4, 1e-1
-Y_MIN, Y_MAX = 1e-4, 100.0
+Y_MIN, Y_MAX = 1e-6, 100.0
 ON_DELAYS: tuple[int, ...] = (1, 3, 7)
-DELAY_COLOR = {1: INK, 3: GREY_DARK, 7: GREY_EDGE}
+OK = figstyle.OKABE
+# Colour-blind safe: each on-delay has its own colour and line style; the caption draws the same swatches.
+DELAY_COLOR = {1: OK["blue"], 3: OK["vermillion"], 7: OK["green"]}
+DELAY_STYLE = {1: "-", 3: "--", 7: "-."}
 LABEL_ALPHA = {1: 1.7e-4, 3: 2.5e-2, 7: 8e-2}  # where each curve gets its direct label
 
 # 0.3 % type-I error per test (Leloux 2014); research/literature/08c_industry_problems.md line 154.
@@ -74,12 +77,6 @@ def per_unit_year(alpha: float, n: int) -> float:
     return opening_rate(alpha, n, 0) * DAYS_PER_YEAR
 
 
-def _sci(value: float) -> str:
-    """``9.8 × 10⁻⁶`` style mathtext for a small positive number."""
-    exp = int(np.floor(np.log10(value)))
-    return rf"${value / 10**exp:.1f} \times 10^{{{exp}}}$"
-
-
 def _power(value: float) -> str:
     """``10⁻⁴`` style mathtext for a power of ten."""
     return rf"$10^{{{round(np.log10(value))}}}$"
@@ -90,7 +87,7 @@ def draw_curves(ax: Axes) -> None:
     alphas = np.logspace(np.log10(ALPHA_MIN), np.log10(ALPHA_MAX), 300)
     for n in ON_DELAYS:
         rates = np.array([per_unit_year(float(a), n) for a in alphas])
-        ax.plot(alphas, rates, color=DELAY_COLOR[n], linewidth=1.4, zorder=3)
+        ax.plot(alphas, rates, color=DELAY_COLOR[n], linestyle=DELAY_STYLE[n], linewidth=1.4, zorder=3)
         x_on = LABEL_ALPHA[n]
         if rates.max() < Y_MIN:
             ax.text(ALPHA_MAX / 1.1, Y_MIN * 1.4, f"n = {n}: below\n{_power(Y_MIN)} (off scale)", ha="right",
@@ -104,42 +101,22 @@ def draw_curves(ax: Axes) -> None:
 
 
 def draw_points(ax: Axes) -> None:
-    """The Peer rule (Leloux) as published (n = 1) and with the three-day delay of our port (n = 3)."""
+    """The Peer rule (Leloux) as published (n = 1) and with a two-day on-delay (n = 3); the caption names both."""
     lel = per_unit_year(LELOUX_ALPHA, LELOUX_N)
-    ax.plot(LELOUX_ALPHA, lel, "o", ms=5.0, mfc="white", mec=INK, mew=0.9, zorder=6)
-    ax.annotate(
-        f"Peer rule (Leloux), published\n{LELOUX_ALPHA * 100:g} % per test, n = {LELOUX_N}\n= {lel:.2f} per unit-year",
-        xy=(LELOUX_ALPHA, lel), xytext=(1.25e-4, 1.1e-2), fontsize=FS_SMALL, color=INK, ha="left", va="center",
-        linespacing=1.05, zorder=6,
-        arrowprops={"arrowstyle": "-", "color": GREY_DARK, "linewidth": 0.6, "shrinkA": 0, "shrinkB": 3},
-    )  # fmt: skip
+    ax.plot(LELOUX_ALPHA, lel, "o", ms=5.5, mfc="white", mec=OK["orange"], mew=1.4, zorder=6)
     ported = per_unit_year(LELOUX_ALPHA, PORTED_N)
-    text = (
-        f"Peer rule (Leloux), 2-day on-delay\n{LELOUX_ALPHA * 100:g} % per test, n = {PORTED_N}\n"
-        f"= {_sci(ported)} per unit-year"
-    )
-    if ported >= Y_MIN:
-        ax.plot(LELOUX_ALPHA, ported, "s", ms=4.6, mfc="white", mec=GREY_DARK, mew=0.9, zorder=6)
-    else:
-        # Off scale: a downward marker on the axis floor, at the same alpha as the published point.
-        ax.plot(LELOUX_ALPHA, Y_MIN, "v", ms=5.0, mfc="white", mec=GREY_DARK, mew=0.9, zorder=6, clip_on=False)
-        text += "\n(below the axis)"
-    # No leader: the text ends just left of the marker on the same baseline, and a leader that short printed as a speck.
-    ax.text(1.25e-4, 1.15e-4, text, fontsize=FS_SMALL, color=INK, ha="left", va="bottom", linespacing=1.05,
-            zorder=6)  # fmt: skip
+    ax.plot(LELOUX_ALPHA, ported, "s", ms=5.0, mfc="white", mec=OK["vermillion"], mew=1.4, zorder=6)
 
 
 def draw(ax: Axes) -> None:
     """Conversion curves, labelled reference rates and the two Peer rule (Leloux) points."""
     for level, label, side in REFERENCE_LEVELS:
-        ax.axhline(level, color=INK_SOFT, linewidth=0.6, linestyle=(0, (4, 3)), zorder=1)
+        ax.axhline(level, color=figstyle.REFERENCE_GREY, linewidth=1.2, linestyle=(0, (1, 1.5)), zorder=1)
         x = 1.12e-4 if side == "left" else ALPHA_MAX / 1.12
         ax.text(x, level * 1.08, label, ha=side, va="bottom", fontsize=FS_SMALL, color=INK_SOFT, zorder=2,
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3})  # fmt: skip
     draw_curves(ax)
     draw_points(ax)
-    ax.text(0.99, 0.985, "n = consecutive days required, on-delay n − 1", transform=ax.transAxes, ha="right", va="top",
-            fontsize=FS_SMALL, color=INK_SOFT)  # fmt: skip
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(ALPHA_MIN, ALPHA_MAX)

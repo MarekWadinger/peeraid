@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "methods": [
+    "papatheou_evs",
+    "cambron_ewma",
+    "skomedal_pub"
+  ]
+}

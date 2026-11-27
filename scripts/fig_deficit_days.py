@@ -23,7 +23,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / "results" / "review" / "M1_deficit_day_bins.csv"
 OUT_DIR = ROOT / "paper" / "figures"
-ACCENT = "#d95926"
+# PeerAID without on-delay filled blue, with a two-day on-delay hatched light blue: fill and colour both differ.
+OURS = figstyle.METHOD_COLOR["peeraid"]
+OURS_2D = figstyle.METHOD_COLOR["peeraid_2d"]
 SHARE = "#8f8e88"
 INK_SOFT = "#52514e"
 SCOPES = (("hot", "Hill of Towie"), ("penmanshiel", "Penmanshiel"), ("kelmarsh", "Kelmarsh"), ("pooled", "Pooled"))
@@ -32,7 +34,9 @@ BIN_LABELS = ("0–1", "2", r"$\geq 3$")
 
 
 def main() -> None:
-    mpl.rcParams.update({"axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5})
+    mpl.rcParams.update(
+        {"axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5, "hatch.linewidth": 0.6}
+    )
     figstyle.apply()
     df = pd.read_csv(CSV)
     df = df[df["bin_kind"] == "deficit_days_c3"]
@@ -48,10 +52,12 @@ def main() -> None:
         for xi, (sh, n) in enumerate(zip(share, d["n_faults"], strict=True)):
             top.text(xi, sh + 0.02, f"{n:d}", ha="center", va="bottom", fontsize=figstyle.FS_SMALL, color=INK_SOFT)
         top.set_title(name, fontsize=figstyle.FS)
-        bot.bar(x - w / 2, d["recall_1d"], width=w, color=ACCENT, lw=0, label="no on-delay")
-        bot.bar(x + w / 2, d["recall_3d"], width=w, facecolor="white", edgecolor=ACCENT, lw=0.8, label="2-day on-delay")
+        bot.bar(x - w / 2, d["recall_1d"], width=w, color=OURS, lw=0, label="PeerAID, 0 d")
+        bot.bar(x + w / 2, d["recall_3d"], width=w, facecolor="white", edgecolor=OURS_2D, hatch="////", lw=0.8,
+                label="PeerAID, 2 d")  # fmt: skip
         for ax in (top, bot):
             ax.spines[["top", "right"]].set_visible(False)
+            figstyle.grid(ax, "y")
         bot.set_xticks(x, BIN_LABELS)
     axes[0, 0].set_ylim(0, 0.75)
     axes[0, 0].set_ylabel("share of stops")

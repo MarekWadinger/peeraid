@@ -8,7 +8,7 @@ on the right (the withheld Hill of Towie year is one farm). Rates at published s
 * ``results/withheld_hot2025/verdict.json`` (our false alarms per turbine-year with the exemption),
 * ``results/review/B_on_delay.csv`` (the published per-test peer rule, row "Peer rule, 1 d").
 
-Dashed lines mark the reference rates 0.5 / 3.3 / 8 per turbine-year of
+Dotted lines mark the reference rates 0.5 / 3.3 / 8 per turbine-year of
 ``research/literature/10b_workload_wind_standards.md`` (section 3, D8). A rate of exactly zero (Kelmarsh, peer rule 3 d)
 is drawn as a left-pointing marker at the axis edge. The published workload ladder (problem alarms, interventions)
 is cited in the caption, not drawn.
@@ -42,11 +42,7 @@ MM_PER_INCH = figstyle.MM_PER_INCH
 WIDTH_MM = figstyle.COLUMN_MM
 HEIGHT_MM = 69.0  # 72 mm before; the 3 mm cut was blank space under the legend
 
-# Palette shared with scripts/graphical_abstract.py; type sizes from scripts/figstyle.py.
-ACCENT = "#d95926"
-ACCENT_EDGE = "#a8401a"
-GREY = "#c4c3bd"
-GREY_EDGE = "#8f8e88"
+# Neutrals shared with scripts/graphical_abstract.py; method colours and type sizes from scripts/figstyle.py.
 GREY_DARK = "#6f6e69"
 INK = "#0b0b0b"
 INK_SOFT = "#52514e"
@@ -91,14 +87,23 @@ class OursExtra:
 
 
 COLUMNS: tuple[str, ...] = (
-    "Ours",
-    "Ours,\nwithheld\nyear",
+    "PeerAID",
+    "PeerAID,\nwithheld\nyear",
     "Duration\nrule",
     "Leloux\n2 d",
     "Leloux\n0 d",
     "2021\nmethod",
 )
 COMPETITOR_COLUMN = {"rule_xy": 2, "peers_leloux": 3, "v2021": 5}
+# Each row in its method's colour across the paper; the farm is told by the marker shape.
+COLUMN_COLOR = {
+    0: figstyle.METHOD_COLOR["peeraid"],
+    1: figstyle.METHOD_COLOR["peeraid"],
+    2: figstyle.METHOD_COLOR["duration"],
+    3: figstyle.METHOD_COLOR["peer_2d"],
+    4: figstyle.METHOD_COLOR["peer"],
+    5: figstyle.METHOD_COLOR["v2021"],
+}
 PER_TEST_COLUMN = 4  # published per-test peer rule (leloux_pub), exempt rates from review analysis B
 ONDELAY_CSV = ROOT / "results" / "review" / "B_on_delay.csv"
 WITHHELD_SCOPE = "hot"
@@ -147,11 +152,11 @@ def read_points() -> tuple[list[Point], list[OursExtra]]:
 
 
 ROWS: tuple[tuple[int, str], ...] = (
-    (0, "Ours"),
-    (1, "Ours, withheld"),
-    (4, "Peer rule, 0 d"),
-    (2, "Duration rule"),
-    (3, "Peer rule, 2 d"),
+    (0, "PeerAID"),
+    (1, "PeerAID, withheld"),
+    (4, "Peer rule\n(Leloux 2014), 0 d"),
+    (2, "Duration rule\n(Severiano 2026)"),
+    (3, "Peer rule\n(Leloux 2014), 2 d"),
     (5, "2021 method"),
 )
 X_MIN, X_MAX = 5e-3, 40.0
@@ -163,7 +168,7 @@ def draw(ax: Axes, points: list[Point]) -> None:
     row_of = {col: i for i, (col, _) in enumerate(ROWS)}
     ax.axvspan(REFERENCE_LEVELS[0][0], REFERENCE_LEVELS[-1][0], color=BAND, zorder=0, linewidth=0)
     for level, label in REFERENCE_LEVELS:
-        ax.axvline(level, color=INK_SOFT, linewidth=0.6, linestyle=(0, (4, 3)), zorder=1)
+        ax.axvline(level, color=figstyle.REFERENCE_GREY, linewidth=1.2, linestyle=(0, (1, 1.5)), zorder=1)
         ax.text(
             level,
             -0.62,
@@ -178,11 +183,11 @@ def draw(ax: Axes, points: list[Point]) -> None:
     ax.text(X_MAX * 0.97, -0.62, "pooled", ha="right", va="bottom", fontsize=FS_SMALL, color=INK_SOFT)
     for p in points:
         y = row_of[p.column]
-        face = ACCENT if p.ours else GREY
+        face = COLUMN_COLOR[p.column]
         if p.column == 1:  # withheld year: one farm, its value printed like a pooled one
             ax.text(X_MAX * 0.97, y, f"{p.value:.2g}", ha="right", va="center", fontsize=FS_SMALL, color=INK)
         if p.scope == "pooled":
-            ax.plot(p.value, y, "D", ms=MS_POOLED, mfc=face, mec=ACCENT_EDGE if p.ours else INK, mew=0.9, zorder=6)
+            ax.plot(p.value, y, "D", ms=MS_POOLED, mfc=face, mec=INK, mew=0.9, zorder=6)
             ax.text(X_MAX * 0.97, y, f"{p.value:.2g}", ha="right", va="center", fontsize=FS_SMALL, color=INK)
             continue
         x = max(p.value, X_MIN * 1.15)
@@ -193,8 +198,8 @@ def draw(ax: Axes, points: list[Point]) -> None:
             marker,
             ms=MS,
             mfc=face,
-            mec=ACCENT_EDGE if p.ours else GREY_EDGE,
-            mew=0.6,
+            mec=INK,
+            mew=0.4,
             zorder=5,
             clip_on=False,
         )
@@ -213,14 +218,14 @@ def draw(ax: Axes, points: list[Point]) -> None:
     ax.grid(axis="x", which="major", color="#e6e5e1", linewidth=0.5, zorder=0)
     handles = [
         Line2D(
-            [], [], linestyle="none", marker=FARM_MARKER[s], ms=MS, mfc=GREY, mec=GREY_EDGE, mew=0.6, label=FARM_NAME[s]
+            [], [], linestyle="none", marker=FARM_MARKER[s], ms=MS, mfc="white", mec=INK, mew=0.6, label=FARM_NAME[s]
         )
         for s in FARMS
-    ] + [Line2D([], [], linestyle="none", marker="D", ms=MS_POOLED, mfc=GREY, mec=INK, mew=0.9, label="Pooled")]
+    ] + [Line2D([], [], linestyle="none", marker="D", ms=MS_POOLED, mfc="white", mec=INK, mew=0.9, label="Pooled")]
     ax.legend(
         handles=handles,
         loc="upper center",
-        bbox_to_anchor=(0.42, -0.2),
+        bbox_to_anchor=(0.23, -0.2),
         ncol=4,
         frameon=False,
         fontsize=FS_SMALL,
@@ -243,7 +248,7 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
     draw(ax, points)
     # Plot area kept at its earlier size in mm (bottom 19.44 mm, height 49.68 mm of the 72 mm figure).
-    fig.subplots_adjust(left=0.255, right=0.97, bottom=16.44 / HEIGHT_MM, top=(16.44 + 49.68) / HEIGHT_MM)
+    fig.subplots_adjust(left=0.36, right=0.97, bottom=16.44 / HEIGHT_MM, top=(16.44 + 49.68) / HEIGHT_MM)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "workload_ladder.pdf")
     fig.savefig(OUT_DIR / "workload_ladder.png", dpi=300)

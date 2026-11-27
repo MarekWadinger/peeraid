@@ -10,7 +10,8 @@ in-sample date), labelled inside the panel so the figure needs no top margin; th
 top-left of the lower panel, clear of that line.
 
 Lower panel: one row per method with its alarm openings on this module (``results/journal_extras/case_story.csv``);
-ours split by alarm type in orange, the 2021 method and the competitors in grey. Each method's first alarm on 1.6.7
+ours split by alarm type (marker shape) in PeerAID's blue, the 2021 method and the competitors as ticks in their
+method colours (``figstyle.METHOD_COLOR``). Each method's first alarm on 1.6.7
 (``m167_first_alarm`` in ``results/journal_extras/case_final.csv``, run ``journal_case_final``) is drawn larger and
 labelled with its date. The data are unlabelled: descriptive only.
 
@@ -42,8 +43,14 @@ WIDTH_MM = figstyle.TEXT_MM
 HEIGHT_MM = 84.0
 MM_PER_INCH = figstyle.MM_PER_INCH
 
-ACCENT = "#d95926"
-ACCENT_EDGE = "#a8401a"
+OURS = figstyle.METHOD_COLOR["peeraid"]
+# Each other method's ticks in its colour across the paper; rows are labelled, so colour only links them.
+TICK_COLOR = {
+    "v2021": figstyle.METHOD_COLOR["v2021"],
+    "rule_xy": figstyle.METHOD_COLOR["duration"],
+    "peers_leloux": figstyle.METHOD_COLOR["peer_2d"],
+    "ali_peer_index": figstyle.METHOD_COLOR["ali"],
+}
 GREY = "#c4c3bd"
 GREY_EDGE = "#8f8e88"
 GREY_DARK = "#6f6e69"
@@ -57,13 +64,13 @@ RATIO_FIRST = pd.Timestamp("2021-08-16")
 HISTORY_ROWS = 60
 # (method key, alarm type or None, row label, whether this row carries the method's first-alarm label)
 ROWS: list[tuple[str, str | None, str, bool]] = [
-    ("ours", "outage", "Ours, outage", False),
-    ("ours", "persistent", "Ours, lasting loss", True),
-    ("ours", "data", "Ours, data problem", False),
+    ("ours", "outage", "PeerAID, outage", False),
+    ("ours", "persistent", "PeerAID, lasting loss", True),
+    ("ours", "data", "PeerAID, data problem", False),
     ("v2021", None, "2021 method", True),
-    ("rule_xy", None, "Duration rule", True),
-    ("peers_leloux", None, "Peer rule (Leloux),\n2-day on-delay", True),
-    ("ali_peer_index", None, "Ali peer index", True),
+    ("rule_xy", None, "Duration rule\n(Severiano 2026)", True),
+    ("peers_leloux", None, "Peer rule\n(Leloux 2014), 2 d", True),
+    ("ali_peer_index", None, "Peer index (Ali 2026)", True),
 ]
 MARKER = {"outage": "v", "persistent": "s", "data": "D"}
 
@@ -111,23 +118,23 @@ def draw_events(ax: Axes, story: pd.DataFrame, first: dict[str, pd.Timestamp]) -
         d = pd.to_datetime(s["open"])
         ours = method == "ours"
         if ours:
-            ax.scatter(d, [y] * len(d), marker=MARKER[str(kind)], s=22, color=ACCENT, edgecolor=ACCENT_EDGE, lw=0.5,
+            ax.scatter(d, [y] * len(d), marker=MARKER[str(kind)], s=22, color=OURS, edgecolor=INK, lw=0.5,
                        zorder=3)  # fmt: skip
         else:
-            ax.scatter(d, [y] * len(d), marker="|", s=70, color=GREY_DARK, lw=1.0, zorder=3)
+            ax.scatter(d, [y] * len(d), marker="|", s=70, color=TICK_COLOR[method], lw=1.0, zorder=3)
         if labelled and method in first:
             t = first[method]
             if ours:
-                ax.scatter([t], [y], marker=MARKER[str(kind)], s=40, color=ACCENT, edgecolor=INK, lw=0.8, zorder=4)
+                ax.scatter([t], [y], marker=MARKER[str(kind)], s=40, color=OURS, edgecolor=INK, lw=0.8, zorder=4)
             else:
-                ax.scatter([t], [y], marker="|", s=130, color=INK, lw=1.6, zorder=4)
+                ax.scatter([t], [y], marker="|", s=130, color=TICK_COLOR[method], lw=1.6, zorder=4)
             ax.text(float(mdates.date2num(t)) - 3.5, y, f"first {t:%-d %b}", fontsize=FS, color=INK, ha="right",
                     va="center", zorder=5)  # fmt: skip
         n = len(d)
         noun = "alert" if kind == "persistent" else "alarm"  # the lasting-loss output is an operator alert
         count = f"no {noun}" if n == 0 else f"{n} {noun}{'s' if n != 1 else ''}"
         ax.text(1.005, y, f"{label}: {count}", transform=ax.get_yaxis_transform(), fontsize=FS,
-                color=ACCENT_EDGE if ours else INK_SOFT, va="center", ha="left", linespacing=1.0)  # fmt: skip
+                color=OURS if ours else INK_SOFT, va="center", ha="left", linespacing=1.0)  # fmt: skip
     ax.set_ylim(-0.7, len(ROWS) - 0.3)
     ax.set_yticks([])
 
@@ -164,6 +171,8 @@ def main() -> None:
         ax.tick_params(labelsize=FS, colors=INK, length=2.5)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
+    figstyle.grid(a1)
+    figstyle.grid(a2, "x")
     a1.axvline(PAPER_2021, color=GREY_DARK, lw=0.7, ls=(0, (1, 2)), zorder=2)
     a1.text(PAPER_2021 + pd.Timedelta(days=2), 0.2, "5 Aug: in-sample date\nof the 2021 paper", ha="left",
             va="center", fontsize=FS, color=INK_SOFT)  # fmt: skip

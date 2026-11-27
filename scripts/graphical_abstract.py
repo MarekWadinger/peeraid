@@ -206,7 +206,7 @@ def problem_block(ax: Axes) -> None:
     ax.plot([xs[-1] + 1.2, lx - 0.4], [y_missed, y_missed], color=INK_SOFT, linewidth=0.6)
     ax.text(lx, y_missed, "missed\nalarm", fontsize=FS_SMALL, color=INK_SOFT, va="center", linespacing=1.05)
 
-    panel_label(ax, 20.0, "An operator can check\nonly so many alarms")
+    panel_label(ax, 20.0, "An operator can check\nonly so many alarms:\nthe alarm budget")
 
 
 def _bar(
@@ -245,10 +245,10 @@ def monitors_block(ax: Axes, d: Data) -> None:
     bell(ax, bx - 0.6, TOP - 2.2, 2.2, ACCENT)
     ax.text(bx + 1.1, TOP, "Fault stops found", fontsize=FS_SMALL, color=INK, va="top")
     monitors = [
-        ("ours", d.recall["ours_1d"]),
-        ("peer rule", d.recall["leloux_pub"]),
-        ("prediction rule", d.recall["papatheou_port"]),
-        ("duration rule", d.recall["rule_xy"]),
+        ("PeerAID (ours)", d.recall["ours_1d"]),
+        ("peer rule\n(Leloux 2014)", d.recall["leloux_pub"]),
+        ("prediction rule\n(Papatheou 2015)", d.recall["papatheou_port"]),
+        ("duration rule\n(Severiano 2026)", d.recall["rule_xy"]),
     ]
     centres = []
     y_bar = TOP - 7.0
@@ -302,9 +302,11 @@ def how_block(ax: Axes) -> None:
     ax.fill_between(xs, ys, [y_use] * len(xs), color=ACCENT_LIGHT, alpha=0.45, linewidth=0, zorder=2)
     # Held baseline stays at the usual share; learning baseline follows the loss down.
     y_learn_end = y_loss + 1.4
-    ax.plot([x0, x1], [y_use, y_use], color=OURS, linewidth=0.9, linestyle=(0, (0.6, 1.0)), zorder=3.1)
-    ax.plot([x0, t_loss, x1], [y_use, y_use, y_learn_end], color=GREY_DARK, linewidth=0.8,
-            linestyle=(0, (0.6, 1.0)), zorder=3.0)  # fmt: skip
+    # Colours and styles as in the baselines figure: held (protected) dashed, learning (rolling) solid.
+    ax.plot([x0, x1], [y_use, y_use], color=figstyle.BASELINE_COLOR["protected"], linewidth=0.9,
+            linestyle=(0, (2.2, 1.2)), zorder=3.1)  # fmt: skip
+    ax.plot([x0, t_loss, x1], [y_use, y_use, y_learn_end], color=figstyle.BASELINE_COLOR["rolling"], linewidth=0.8,
+            zorder=3.0)  # fmt: skip
     ax.plot(xs, ys, color=OURS, linewidth=1.0, solid_joinstyle="round", zorder=3.2)
     ax.text(x1 + 0.5, y_use, "held", fontsize=FS_SMALL, color=INK, va="center")
     ax.text(x1 + 0.5, y_learn_end, "learning", fontsize=FS_SMALL, color=INK_SOFT, va="center")
@@ -325,7 +327,7 @@ def how_block(ax: Axes) -> None:
     bell(ax, t_out, y2 - 0.6 - s, s, ACCENT, hollow=True)
     ax.text(x1 + 0.5, y2 - 0.6 - s / 2, "others:\none alarm", fontsize=FS_SMALL, color=INK_SOFT, va="center",
             linespacing=1.0)  # fmt: skip
-    panel_label(ax, 62.0, "Ours: alarm and alert with\nown baselines, so a loss\ncannot hide an outage")
+    panel_label(ax, 62.0, "Alarm and alert with own\nbaselines, so a loss\ncannot hide an outage")
 
 
 def main() -> None:

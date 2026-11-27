@@ -1,0 +1,1502 @@
+{
+  "rows": [
+    {
+      "kind": "run",
+      "unit": "hot.T03",
+      "start": "2025-10-03 21:30:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 389,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.8663239074550129,
+        "periods_grid": 0.0,
+        "periods_environment": 0.02570694087403599,
+        "periods_commanded": 0.10025706940874037,
+        "periods_none": 0.007712082262210797,
+        "seconds_fault": 0.8716181010984847,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.020031951220562463,
+        "seconds_commanded": 0.10834994768095285,
+        "seconds_total": 232229.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T03",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 15,
+      "label_class": "environment",
+      "values": {
+        "periods_fault": 0.13333333333333333,
+        "periods_grid": 0.0,
+        "periods_environment": 0.6666666666666666,
+        "periods_commanded": 0.0,
+        "periods_none": 0.2,
+        "seconds_fault": 0.15983384504244175,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.8401661549575582,
+        "seconds_commanded": 0.0,
+        "seconds_total": 5537.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T03",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T03",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T03",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 86,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.5465116279069767,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.45348837209302323,
+        "periods_none": 0.0,
+        "seconds_fault": 0.5331032435240852,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.4668967564759148,
+        "seconds_total": 53892.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T03",
+      "start": "2025-10-03 21:30:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 3.0,
+        "days_grid": 0.0,
+        "days_environment": 1.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T05",
+      "start": "2025-10-03 19:40:00",
+      "end": "2025-10-06 06:20:00",
+      "n_periods": 353,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.9716713881019831,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0169971671388102,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0113314447592068,
+        "seconds_fault": 0.9546143190062963,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.04538568099370364,
+        "seconds_commanded": 0.0,
+        "seconds_total": 215839.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T05",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 26,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.6153846153846154,
+        "periods_grid": 0.0,
+        "periods_environment": 0.23076923076923078,
+        "periods_commanded": 0.0,
+        "periods_none": 0.15384615384615385,
+        "seconds_fault": 0.5064490124949617,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.4935509875050383,
+        "seconds_commanded": 0.0,
+        "seconds_total": 19848.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T05",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T05",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T05",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 39,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 23191.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T05",
+      "start": "2025-10-03 19:40:00",
+      "end": "2025-10-06 06:20:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 4.0,
+        "days_grid": 0.0,
+        "days_environment": 0.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T07",
+      "start": "2025-10-03 19:10:00",
+      "end": "2025-10-06 06:40:00",
+      "n_periods": 358,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.9720670391061452,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0111731843575419,
+        "periods_commanded": 0.0,
+        "periods_none": 0.01675977653631285,
+        "seconds_fault": 0.9624675150826951,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.03753248491730483,
+        "seconds_commanded": 0.0,
+        "seconds_total": 216639.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T07",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 29,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.6551724137931034,
+        "periods_grid": 0.0,
+        "periods_environment": 0.13793103448275862,
+        "periods_commanded": 0.0,
+        "periods_none": 0.20689655172413793,
+        "seconds_fault": 0.5780925695309257,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.4219074304690743,
+        "seconds_commanded": 0.0,
+        "seconds_total": 19272.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T07",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T07",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T07",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 41,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 24567.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T07",
+      "start": "2025-10-03 19:10:00",
+      "end": "2025-10-06 06:40:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 4.0,
+        "days_grid": 0.0,
+        "days_environment": 0.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T10",
+      "start": "2025-10-03 21:00:00",
+      "end": "2025-10-06 06:40:00",
+      "n_periods": 347,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 208200.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T10",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 18,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 10800.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T10",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T10",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T10",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 41,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 24600.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T10",
+      "start": "2025-10-03 21:00:00",
+      "end": "2025-10-06 06:40:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 4.0,
+        "days_grid": 0.0,
+        "days_environment": 0.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T11",
+      "start": "2025-10-03 19:40:00",
+      "end": "2025-10-06 06:20:00",
+      "n_periods": 353,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.9773371104815864,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0084985835694051,
+        "periods_commanded": 0.0,
+        "periods_none": 0.014164305949008499,
+        "seconds_fault": 0.9367697812114112,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0632302187885888,
+        "seconds_commanded": 0.0,
+        "seconds_total": 221081.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T11",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 26,
+      "label_class": "environment",
+      "values": {
+        "periods_fault": 0.6923076923076923,
+        "periods_grid": 0.0,
+        "periods_environment": 0.11538461538461539,
+        "periods_commanded": 0.0,
+        "periods_none": 0.19230769230769232,
+        "seconds_fault": 0.4787761258349494,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.5212238741650507,
+        "seconds_commanded": 0.0,
+        "seconds_total": 23205.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T11",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 0.9786597798015495,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.021340220198450454,
+        "seconds_commanded": 0.0,
+        "seconds_total": 88284.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T11",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T11",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 39,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 23192.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T11",
+      "start": "2025-10-03 19:40:00",
+      "end": "2025-10-06 06:20:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 3.0,
+        "days_grid": 0.0,
+        "days_environment": 1.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T14",
+      "start": "2025-10-03 18:40:00",
+      "end": "2025-10-06 06:20:00",
+      "n_periods": 359,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.9610027855153204,
+        "periods_grid": 0.0,
+        "periods_environment": 0.019498607242339833,
+        "periods_commanded": 0.0,
+        "periods_none": 0.019498607242339833,
+        "seconds_fault": 0.9257143368022029,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.07428566319779709,
+        "seconds_commanded": 0.0,
+        "seconds_total": 223704.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T14",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 32,
+      "label_class": "environment",
+      "values": {
+        "periods_fault": 0.5625,
+        "periods_grid": 0.0,
+        "periods_environment": 0.21875,
+        "periods_commanded": 0.0,
+        "periods_none": 0.21875,
+        "seconds_fault": 0.45036339274838605,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.5496366072516139,
+        "seconds_commanded": 0.0,
+        "seconds_total": 24629.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T14",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 0.9655681094310524,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0344318905689476,
+        "seconds_commanded": 0.0,
+        "seconds_total": 89481.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T14",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T14",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 39,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 23194.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T14",
+      "start": "2025-10-03 18:40:00",
+      "end": "2025-10-06 06:20:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 3.0,
+        "days_grid": 0.0,
+        "days_environment": 1.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T15",
+      "start": "2025-10-03 21:50:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 387,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.8682170542635659,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0103359173126615,
+        "periods_commanded": 0.11627906976744186,
+        "periods_none": 0.00516795865633075,
+        "seconds_fault": 0.8750302956858943,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.009093033723426356,
+        "seconds_commanded": 0.11587667059067931,
+        "seconds_total": 231056.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T15",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 13,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.5384615384615384,
+        "periods_grid": 0.0,
+        "periods_environment": 0.3076923076923077,
+        "periods_commanded": 0.0,
+        "periods_none": 0.15384615384615385,
+        "seconds_fault": 0.6617291901465142,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.33827080985348573,
+        "seconds_commanded": 0.0,
+        "seconds_total": 6211.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T15",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T15",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T15",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 86,
+      "label_class": "commanded",
+      "values": {
+        "periods_fault": 0.47674418604651164,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.5232558139534884,
+        "periods_none": 0.0,
+        "seconds_fault": 0.48556057258141994,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.5144394274185801,
+        "seconds_total": 52045.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T15",
+      "start": "2025-10-03 21:50:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 3.0,
+        "days_grid": 0.0,
+        "days_environment": 0.0,
+        "days_commanded": 1.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T16",
+      "start": "2025-10-03 23:30:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 377,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.883289124668435,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.11671087533156499,
+        "periods_none": 0.0,
+        "seconds_fault": 0.8805559462690766,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.11944405373092341,
+        "seconds_total": 227504.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T16",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 3,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 1800.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T16",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T16",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T16",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 86,
+      "label_class": "commanded",
+      "values": {
+        "periods_fault": 0.4883720930232558,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.5116279069767442,
+        "periods_none": 0.0,
+        "seconds_fault": 0.48635263874187207,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.5136473612581279,
+        "seconds_total": 52904.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T16",
+      "start": "2025-10-03 23:30:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 3.0,
+        "days_grid": 0.0,
+        "days_environment": 0.0,
+        "days_commanded": 1.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "run",
+      "unit": "hot.T18",
+      "start": "2025-10-03 21:30:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 389,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.8946015424164524,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.10539845758354756,
+        "periods_none": 0.0,
+        "seconds_fault": 0.8926577307265432,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.10734226927345684,
+        "seconds_total": 234260.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T18",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 15,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 9000.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T18",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T18",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 144,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 86400.0,
+        "full_day": 1.0
+      }
+    },
+    {
+      "kind": "run_day",
+      "unit": "hot.T18",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 86,
+      "label_class": "fault",
+      "values": {
+        "periods_fault": 0.5232558139534884,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.47674418604651164,
+        "periods_none": 0.0,
+        "seconds_fault": 0.520663362561952,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.47933663743804805,
+        "seconds_total": 52460.0,
+        "full_day": 0.0
+      }
+    },
+    {
+      "kind": "run_days_won",
+      "unit": "hot.T18",
+      "start": "2025-10-03 21:30:00",
+      "end": "2025-10-06 14:10:00",
+      "n_periods": 4,
+      "label_class": "fault",
+      "values": {
+        "days_fault": 4.0,
+        "days_grid": 0.0,
+        "days_environment": 0.0,
+        "days_commanded": 0.0,
+        "days_none": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T01",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 2.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 3.0,
+        "periods_fault_gt0": 1.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T02",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 11.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 12.0,
+        "periods_fault_gt0": 1.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T03",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 384.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 11.0,
+        "periods_fault_gt0": 339.0,
+        "periods_commanded_gt0": 44.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T04",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 9.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 16.0,
+        "periods_fault_gt0": 0.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T05",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 348.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 18.0,
+        "periods_fault_gt0": 345.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T06",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 6.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 9.0,
+        "periods_fault_gt0": 1.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T07",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 350.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 18.0,
+        "periods_fault_gt0": 349.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T08",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 2.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 0.0,
+        "periods_fault_gt0": 2.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T09",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 11.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 13.0,
+        "periods_fault_gt0": 2.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T10",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 347.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 0.0,
+        "periods_fault_gt0": 349.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T11",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 348.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 26.0,
+        "periods_fault_gt0": 346.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T12",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 35.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 35.0,
+        "periods_fault_gt0": 0.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T13",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 44.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 35.0,
+        "periods_fault_gt0": 0.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T14",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 372.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 31.0,
+        "periods_fault_gt0": 346.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T15",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 385.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 4.0,
+        "periods_fault_gt0": 338.0,
+        "periods_commanded_gt0": 46.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T16",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 377.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 0.0,
+        "periods_fault_gt0": 337.0,
+        "periods_commanded_gt0": 47.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T17",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 7.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 9.0,
+        "periods_fault_gt0": 1.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T18",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "onset_unit",
+      "values": {
+        "periods_down": 389.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 0.0,
+        "periods_fault_gt0": 352.0,
+        "periods_commanded_gt0": 44.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T19",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 34.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 17.0,
+        "periods_fault_gt0": 3.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T20",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 15.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 17.0,
+        "periods_fault_gt0": 2.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "unit_window",
+      "unit": "hot.T21",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 576,
+      "label_class": "other",
+      "values": {
+        "periods_down": 16.0,
+        "periods_grid_gt0": 0.0,
+        "periods_env_gt0": 19.0,
+        "periods_fault_gt0": 1.0,
+        "periods_commanded_gt0": 0.0
+      }
+    },
+    {
+      "kind": "farm_day",
+      "unit": "farm",
+      "start": "2025-10-03",
+      "end": "2025-10-03",
+      "n_periods": 312,
+      "label_class": "down_periods",
+      "values": {
+        "periods_fault": 0.36538461538461536,
+        "periods_grid": 0.0,
+        "periods_environment": 0.5480769230769231,
+        "periods_commanded": 0.0,
+        "periods_none": 0.08653846153846154,
+        "seconds_fault": 0.34469989969208964,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.6553001003079103,
+        "seconds_commanded": 0.0,
+        "seconds_total": 200383.0
+      }
+    },
+    {
+      "kind": "farm_day",
+      "unit": "farm",
+      "start": "2025-10-04",
+      "end": "2025-10-04",
+      "n_periods": 1310,
+      "label_class": "down_periods",
+      "values": {
+        "periods_fault": 0.9893129770992366,
+        "periods_grid": 0.0,
+        "periods_environment": 0.010687022900763359,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 0.9833577823865648,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.016642217613435175,
+        "seconds_commanded": 0.0,
+        "seconds_total": 790760.0
+      }
+    },
+    {
+      "kind": "farm_day",
+      "unit": "farm",
+      "start": "2025-10-05",
+      "end": "2025-10-05",
+      "n_periods": 1296,
+      "label_class": "down_periods",
+      "values": {
+        "periods_fault": 1.0,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.0,
+        "periods_none": 0.0,
+        "seconds_fault": 1.0,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.0,
+        "seconds_total": 777600.0
+      }
+    },
+    {
+      "kind": "farm_day",
+      "unit": "farm",
+      "start": "2025-10-06",
+      "end": "2025-10-06",
+      "n_periods": 574,
+      "label_class": "down_periods",
+      "values": {
+        "periods_fault": 0.6515679442508711,
+        "periods_grid": 0.0,
+        "periods_environment": 0.0,
+        "periods_commanded": 0.29442508710801396,
+        "periods_none": 0.05400696864111498,
+        "seconds_fault": 0.6841158023905831,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.0,
+        "seconds_commanded": 0.3158841976094169,
+        "seconds_total": 330045.0
+      }
+    },
+    {
+      "kind": "farm_total",
+      "unit": "farm",
+      "start": "2025-10-03",
+      "end": "2025-10-06",
+      "n_periods": 3492,
+      "label_class": "down_periods",
+      "values": {
+        "periods_fault": 0.8820160366552119,
+        "periods_grid": 0.0,
+        "periods_environment": 0.05297823596792669,
+        "periods_commanded": 0.04839633447880871,
+        "periods_none": 0.016609392898052692,
+        "seconds_fault": 0.8814901743291843,
+        "seconds_grid": 0.0,
+        "seconds_environment": 0.06883544216948068,
+        "seconds_commanded": 0.04967438350133506,
+        "seconds_total": 2098788.0
+      }
+    }
+  ],
+  "onset_units": [
+    "hot.T03",
+    "hot.T05",
+    "hot.T07",
+    "hot.T10",
+    "hot.T11",
+    "hot.T14",
+    "hot.T15",
+    "hot.T16",
+    "hot.T18"
+  ],
+  "seconds": 2.067232847213745
+}

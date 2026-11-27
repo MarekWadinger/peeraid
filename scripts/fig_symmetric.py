@@ -25,15 +25,17 @@ RES = ROOT / "results" / "review26"
 OUT_DIR = ROOT / "paper" / "figures"
 INK_SOFT = "#52514e"
 GRID = "#d9d8d4"
-# method -> (label, colour, line style, marker, marker face)
+MC = figstyle.METHOD_COLOR
+# method -> (label, colour, line style, marker, marker face); each method in its colour across the paper, and each
+# with its own marker or line style, so the four read without colour.
 METHODS = {
-    "ours_1d": ("Ours, no on-delay", "#d95926", "-", "o", "#d95926"),
-    "ours_3d": ("Ours, 2-day on-delay", "#d95926", "--", "o", "white"),
-    "leloux_pub": ("Peer rule (Leloux), no on-delay", "#3b6ea8", "-", "^", "#3b6ea8"),
-    "rule_xy": ("Duration rule, 2-day on-delay", "#2f9e77", "-", "s", "#2f9e77"),
+    "ours_1d": ("PeerAID, 0 d", MC["peeraid"], "-", "o", MC["peeraid"]),
+    "ours_3d": ("PeerAID, 2 d", MC["peeraid_2d"], "--", "o", "white"),
+    "leloux_pub": ("Peer rule (Leloux 2014), 0 d", MC["peer"], "-", "^", MC["peer"]),
+    "rule_xy": ("Duration rule (Severiano 2026), 2 d", MC["duration"], "-", "s", MC["duration"]),
 }
 FARMS = (("hot", "Hill of Towie"), ("penmanshiel", "Penmanshiel"), ("kelmarsh", "Kelmarsh"), ("pooled", "Pooled"))
-PAIRS = (("rule_xy", "vs duration rule", "#2f9e77", "s"), ("leloux_pub", "vs peer rule", "#3b6ea8", "^"))
+PAIRS = (("rule_xy", "vs duration rule", MC["duration"], "s"), ("leloux_pub", "vs peer rule", MC["peer"], "^"))
 DODGE = 0.06  # log-axis offset factor so the error bars of the four methods do not overlap
 
 
@@ -69,7 +71,7 @@ def _forest(ax: plt.Axes, diffs: pd.DataFrame) -> None:
     ax.axvline(0, color=INK_SOFT, lw=0.5)
     ax.set_yticks(range(len(FARMS)), [name for _, name in FARMS])
     ax.invert_yaxis()
-    ax.set_xlabel("recall, ours minus method")
+    ax.set_xlabel("recall, PeerAID minus method")
     ax.grid(axis="x", color=GRID, lw=0.4)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)

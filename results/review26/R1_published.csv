@@ -1,5 +1,5 @@
 method,mode,scope,bin,fleets_used,n_faults,recall_a,recall_a_lo,recall_a_hi,recall_b,diff_a_minus_b,diff_lo,diff_hi,false_exempt_a,false_exempt_b,false_per_unit_year_a
 ours_1d,published,pooled,all,"hot,penmanshiel,kelmarsh",293,0.8327645051194539,0.7586177574478067,0.9015166428060128,,,,,700.0,,2.3152256592292093
 ours_3d,published,pooled,all,"hot,penmanshiel,kelmarsh",293,0.3037542662116041,0.2173841533180778,0.39228817093379276,,,,,9.0,,0.029767187047232687
-rule_xy,published,pooled,all,"hot,penmanshiel,kelmarsh",293,0.4129692832764505,0.3103287442099846,0.5191144442161495,,,,,653.0,,2.159774793538105
+rule_xy,published,pooled,all,"hot,penmanshiel,kelmarsh",293,0.4300341296928328,0.323828901957833,0.5357360627177699,,,,,829.0,,2.741888673572878
 leloux_pub,published,pooled,all,"hot,penmanshiel,kelmarsh",293,0.7918088737201365,0.713815102299957,0.867749775985663,,,,,671.0,,2.2193091676325705

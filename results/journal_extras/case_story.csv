@@ -10,6 +10,9 @@ rule_xy,alarm,2021-09-14,2021-09-15,False,False
 rule_xy,alarm,2021-10-05,2021-10-06,False,False
 rule_xy,alarm,2021-10-16,2021-10-17,False,False
 rule_xy,alarm,2021-10-20,2021-11-15,False,False
+rule_xy,alarm,2021-10-26,2021-11-02,False,False
+rule_xy,alarm,2021-11-07,2021-11-08,False,False
+rule_xy,alarm,2021-11-12,2021-11-15,False,False
 peers_leloux,alarm,2021-10-31,2021-10-31,False,False
 ali_peer_index,alarm,2021-08-21,2021-08-21,False,False
 ali_peer_index,alarm,2021-08-25,2021-08-25,False,False

@@ -1,0 +1,6 @@
+# R2 of review26_prestatement.md at the symmetric budget of R1, 2.2 exempt false alarms per turbine-year (post hoc)
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+long_days = 30
+after_days = 45
+budget_false = 2.2

@@ -48,12 +48,11 @@ STEM = "baselines_t13"
 WIDTH_MM = figstyle.TEXT_MM
 HEIGHT_MM = 74.0
 
-# Palette of scripts/graphical_abstract.py, sizes of scripts/figstyle.py. Both baselines are ours: orange family,
-# told apart by line style and ink (protected: dark, dashed; rolling: orange, solid). Labelled faults are neutral grey.
-ACCENT = "#d95926"
-ACCENT_EDGE = "#a8401a"
-PROT = ("#5a2410", (0, (4.0, 1.6)))
-ROLL = (ACCENT, "-")
+# Neutrals of scripts/graphical_abstract.py, sizes and baseline colours of scripts/figstyle.py, as in the graphical
+# abstract. The two baselines differ in colour and line style (protected: purple, dashed; rolling: blue, solid), so
+# they read without colour too. Labelled faults are neutral grey.
+PROT = (figstyle.BASELINE_COLOR["protected"], (0, (4.0, 1.6)))
+ROLL = (figstyle.BASELINE_COLOR["rolling"], "-")
 FAULT_FILL = "#e3e2dd"
 GREY = "#c4c3bd"
 GREY_EDGE = "#8f8e88"

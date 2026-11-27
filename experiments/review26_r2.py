@@ -35,6 +35,9 @@ class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
     long_days: int = 30
     after_days: int = 45
+    # None: the plan's target, the duration rule's published count. A number: that many exempt false alarms per
+    # turbine-year, target round(B x turbine-years) per farm as in R1.
+    budget_false: float | None = None
 
 
 class _S(BaseModel):
@@ -120,14 +123,20 @@ def run(config: Config) -> Result:
         rows: list = []
         out_rx = methods["rule_xy"].nominal(b, c.PRIMARY_EPS)
         met = rc.add(rows, c, sc, b, "rule_xy", "published", out_rx, under=False)
-        target = int(met["n_false_exempt"])
+        if config.budget_false is None:
+            target, mode_m = int(met["n_false_exempt"]), "matched:rule_xy"
+        else:
+            target, mode_m = (
+                int(round(config.budget_false * float(b.ctx.unit_years))),
+                f"matched:{config.budget_false:g}",
+            )
         outs = {}
         for v in ("stated", "fix"):
             outs[(v, "cut0.5")] = mk[v](0.5)
             rc.add(rows, c, sc, b, v, "cut0.5", outs[(v, "cut0.5")], knob=0.5, under=False)
             x, n, ok, o = rc.match(c, sc, b, mk[v], target, rc.BRACKET)
-            outs[(v, "matched:rule_xy")] = o
-            rc.add(rows, c, sc, b, v, "matched:rule_xy", o, knob=float(x), ok=ok, under=False,
+            outs[(v, mode_m)] = o
+            rc.add(rows, c, sc, b, v, mode_m, o, knob=float(x), ok=ok, under=False,
                    params={"cut": float(x), "target_false_exempt": float(target), "realised_false_exempt": float(n)})  # fmt: skip
         sc_ep = b.ctx.scored
         ey = b.ctx.ey

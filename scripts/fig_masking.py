@@ -42,11 +42,10 @@ STEM = "masking"
 WIDTH_MM = figstyle.TEXT_MM
 HEIGHT_MM = 61.0
 
-# Palette of scripts/graphical_abstract.py, sizes of scripts/figstyle.py: orange for our outage alarm only, neutral
-# greys for the labelled fault and dark ink for the combined alarm of our first design.
-ACCENT = "#d95926"
+# Sizes of scripts/figstyle.py: PeerAID's blue for its outage alarm only, neutral greys for the labelled fault and
+# dark ink for the combined alarm of our first design; each sits in its own labelled row.
+OURS = figstyle.METHOD_COLOR["peeraid"]
 FAULT_FILL = "#e3e2dd"
-ACCENT_EDGE = "#a8401a"
 GREY = "#c4c3bd"
 GREY_EDGE = "#8f8e88"
 GREY_DARK = "#6f6e69"
@@ -213,7 +212,7 @@ def main() -> None:
             ax.axvspan(a, z, facecolor=FAULT_FILL, linewidth=0, zorder=0)
         ax_t.plot([a, z], [y_fault] * 2, color=GREY_EDGE, linewidth=4.0, solid_capstyle="butt", zorder=3)
     _bars(ax_t, ex.combined, lo, hi, y_comb, INK_SOFT, INK)
-    _bars(ax_t, ex.outage, lo, hi, y_out, ACCENT, ACCENT_EDGE)
+    _bars(ax_t, ex.outage, lo, hi, y_out, OURS, INK)
     onset = _x(ex.onset)
     for ax in (ax_d, ax_t):
         ax.axvline(onset, color=INK_SOFT, linewidth=0.6, linestyle=(0, (2, 1.5)), zorder=1)
