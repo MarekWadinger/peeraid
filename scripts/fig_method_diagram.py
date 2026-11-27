@@ -27,7 +27,6 @@ import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from graphical_abstract import (
-    ACCENT_EDGE,
     EDGE_LW,
     FS_MAIN,
     FS_SMALL,
@@ -47,7 +46,10 @@ WIDTH_MM = 190.0  # drawing units (mm); the figure is printed at \textwidth, so 
 HEIGHT_MM = 62.0
 SCALE = figstyle.TEXT_MM / WIDTH_MM
 
-ACCENT_TINT = "#fbe8df"  # light tint of ACCENT for our method's blocks (text stays black on it)
+# PeerAID's blocks in its colour across the paper (Okabe-Ito blue), a light tint so the text stays black on it.
+# Blue against grey also holds for red-green colour-weak readers, unlike the orange tint it replaces.
+OURS_EDGE = figstyle.METHOD_COLOR["peeraid"]
+OURS_TINT = "#e0eef6"  # 12 % of OURS_EDGE on white
 GREY_TINT = "#ecebe7"  # light grey for inputs and operator actions
 LINE_MM = 3.15  # baseline-to-baseline distance of 7-7.5 pt text in mm
 LW = 0.7
@@ -79,12 +81,12 @@ def block(
 ) -> None:
     """Rounded block centred on yc with a bold title and body lines (top-down, 7 pt).
 
-    ``ours`` blocks are orange-tinted; ``muted`` blocks (secondary parts of our method) are drawn in grey with a
+    ``ours`` blocks are blue-tinted; ``muted`` blocks (secondary parts of our method) are drawn in grey with a
     dashed edge and soft text, so they recede behind the outage and lasting-loss types.
     """
     x0, x1 = x
     face, edge = (
-        (ACCENT_TINT, ACCENT_EDGE)
+        (OURS_TINT, OURS_EDGE)
         if ours and not muted
         else ("white", GREY_EDGE)
         if muted

@@ -2,11 +2,11 @@
 \toprule
 pair (A - B) & diff & old CI (units) & new CI (unit x month) & p Holm old / new \\
 \midrule
-rule\_xy (Severiano-style) - amr\_fast & +0.104 & [+0.065, +0.143] & [+0.042, +0.176] & 0.003 / 0.081 \\
-rule\_xy (Severiano-style) - fm\_frozen & +0.122 & [+0.075, +0.170] & [+0.034, +0.210] & 0.003 / 0.175 \\
-ticket\_controller - fm\_frozen & +0.111 & [+0.054, +0.165] & [+0.011, +0.214] & 0.013 / 0.770 \\
-ticket\_controller - amr\_fast & +0.093 & [+0.032, +0.152] & [-0.009, +0.209] & 0.047 / 1.000 \\
-rule\_xy (Severiano-style) - ticket\_controller & +0.011 & [-0.046, +0.069] & [-0.108, +0.119] & 1.000 / 1.000 \\
+rule\_xy (Severiano-style) - amr\_fast & +0.041 & [+0.000, +0.082] & [-0.022, +0.110] & 0.944 / 1.000 \\
+rule\_xy (Severiano-style) - fm\_frozen & +0.059 & [+0.004, +0.116] & [-0.031, +0.153] & 0.828 / 1.000 \\
+ticket\_controller - fm\_frozen & +0.111 & [+0.054, +0.165] & [+0.011, +0.214] & 0.016 / 0.910 \\
+ticket\_controller - amr\_fast & +0.093 & [+0.032, +0.152] & [-0.009, +0.209] & 0.057 / 1.000 \\
+rule\_xy (Severiano-style) - ticket\_controller & -0.052 & [-0.110, +0.008] & [-0.172, +0.056] & 1.000 / 1.000 \\
 \bottomrule
 \end{tabular}
 \par\smallskip{\footnotesize Wind, 4 fleets, matched rate eps = 0.5, recall difference A - B on pooled episodes; Holm over the pairs of 8 class representatives. Old: units resampled, 10000 draws, all cells. New: two-way block bootstrap, 2000 draws, unmatched cells removed (p floor 1/2000, so the smallest Holm p is 0.014). rule\_xy (Severiano-style): approximate port of Severiano 2026; main deviation: peer median replaces the physical expectation. amr\_fast, ticket\_controller, fm\_frozen: ours.}

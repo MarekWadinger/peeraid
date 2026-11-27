@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "competitors": [
+    "rule_xy",
+    "peers_leloux",
+    "v2021"
+  ]
+}

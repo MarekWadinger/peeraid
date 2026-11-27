@@ -1,5 +1,5 @@
 {
- "commit": "1179ab8c9e8be40246460df14c02ac71935603f9",
+ "commit": "59e168357c777c0d0b2aa85c3331f6450c701cd5",
  "dirty": false,
  "script": "experiments/safeprocess_summary.py",
  "n_boot": 2000,
@@ -15,22 +15,22 @@
     "t3_c3_wind_holm.tex"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_fixfold/20261022T122836Z-0147c58",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_fixfold/20261127T101051Z-59e1683",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683"
    ],
    "caption": "C3 headline pairs on wind, old and new intervals",
    "sha256": {
-    "t3_c3_wind_holm.csv": "2d3efc938542bd34",
-    "t3_c3_wind_holm.tex": "66224ce7279b2d30"
+    "t3_c3_wind_holm.csv": "609af2fcea840cb6",
+    "t3_c3_wind_holm.tex": "9d7bf8c18ade92b1"
    }
   },
   {
@@ -41,20 +41,20 @@
     "f3_c3_wind_forest.pdf"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683"
    ],
    "caption": "C3 intervals old vs new",
    "sha256": {
-    "f3_c3_wind_forest.pdf": "46d9a299b01eb27d"
+    "f3_c3_wind_forest.pdf": "9e92846235343085"
    }
   },
   {
@@ -65,20 +65,20 @@
     "ranks_after_removal.csv"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683"
    ],
    "caption": "Friedman ranks before and after removing unmatched cells",
    "sha256": {
-    "ranks_after_removal.csv": "d8a1e30e7cf4deee"
+    "ranks_after_removal.csv": "b3aec629af5e4d3d"
    }
   },
   {
@@ -90,21 +90,21 @@
     "t1_c1_ceiling_holders.tex"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683"
    ],
    "caption": "C1 ceiling holders",
    "sha256": {
-    "t1_c1_ceiling_holders.csv": "10f6661b69c1e31e",
-    "t1_c1_ceiling_holders.tex": "366ad3f76e96f38f"
+    "t1_c1_ceiling_holders.csv": "f12e9e47db76aaa2",
+    "t1_c1_ceiling_holders.tex": "2f53f8d905081f74"
    }
   },
   {
@@ -115,20 +115,20 @@
     "f1_c1_ceiling_vs_band.pdf"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683"
    ],
    "caption": "C1: cells in band and under the ceiling against the Poisson oracle; * = near-blind (recall < 0.05)",
    "sha256": {
-    "f1_c1_ceiling_vs_band.pdf": "803e22d6e5aff893"
+    "f1_c1_ceiling_vs_band.pdf": "9d5a2423c46c184b"
    }
   },
   {
@@ -140,24 +140,24 @@
     "t2_c2_design_rates.tex"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_fixfold/20261022T122836Z-0147c58",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_fixfold/20261127T101051Z-59e1683",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07",
-    "results/safeprocess_cells_2107/20261022T144519Z-fb7a9ba",
-    "results/safeprocess_cells_7333/20261022T144537Z-fb7a9ba",
-    "results/safeprocess_cells_9068/20261022T144529Z-fb7a9ba",
-    "results/safeprocess_cells_hot_design/20261022T144458Z-fb7a9ba",
-    "results/safeprocess_cells_hot_ho/20261022T144446Z-fb7a9ba",
-    "results/safeprocess_cells_kelmarsh/20261022T143243Z-fb7a9ba",
-    "results/safeprocess_cells_penmanshiel/20261022T143753Z-fb7a9ba"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683",
+    "results/safeprocess_cells_2107/20261127T102303Z-59e1683",
+    "results/safeprocess_cells_7333/20261127T102314Z-59e1683",
+    "results/safeprocess_cells_9068/20261127T102351Z-59e1683",
+    "results/safeprocess_cells_hot_design/20261127T102158Z-59e1683",
+    "results/safeprocess_cells_hot_ho/20261127T102143Z-59e1683",
+    "results/safeprocess_cells_kelmarsh/20261127T102249Z-59e1683",
+    "results/safeprocess_cells_penmanshiel/20261127T102227Z-59e1683"
    ],
    "caption": "C2 own design rates",
    "sha256": {
@@ -186,11 +186,11 @@
     "f2_c2_floor_vs_design.pdf"
    ],
    "runs": [
-    "results/bench_fixfold/20261022T122836Z-0147c58"
+    "results/bench_fixfold/20261127T101051Z-59e1683"
    ],
    "caption": "C2: design rates against the label-free floor; grey: floor range; red: design below the floor of every core fleet",
    "sha256": {
-    "f2_c2_floor_vs_design.pdf": "3a1271a7d3554c1a"
+    "f2_c2_floor_vs_design.pdf": "0d388a95cdce9b33"
    }
   },
   {
@@ -202,23 +202,23 @@
     "t4_c4_speed_vs_coverage.tex"
    ],
    "runs": [
-    "results/bench_2107/20261022T091631Z-4767c07",
-    "results/bench_7333/20261022T091631Z-4767c07",
-    "results/bench_9068/20261022T091631Z-4767c07",
-    "results/bench_adt/20261022T100127Z-70567fc",
+    "results/bench_2107/20261127T100927Z-59e1683",
+    "results/bench_7333/20261127T093802Z-4830baf",
+    "results/bench_9068/20261127T102702Z-59e1683",
+    "results/bench_adt/20261127T101339Z-59e1683",
     "results/bench_care_b2/20261022T094801Z-70567fc",
     "results/bench_care_c2/20261022T095240Z-70567fc",
-    "results/bench_fixfold/20261022T122836Z-0147c58",
-    "results/bench_hot_design/20261022T091631Z-4767c07",
-    "results/bench_hot_ho/20261022T091631Z-4767c07",
-    "results/bench_kelmarsh/20261022T091631Z-4767c07",
+    "results/bench_fixfold/20261127T101051Z-59e1683",
+    "results/bench_hot_design/20261127T093802Z-4830baf",
+    "results/bench_hot_ho/20261127T102651Z-59e1683",
+    "results/bench_kelmarsh/20261127T102651Z-59e1683",
     "results/bench_lead/20261022T091631Z-4767c07",
-    "results/bench_penmanshiel/20261022T091631Z-4767c07"
+    "results/bench_penmanshiel/20261127T102651Z-59e1683"
    ],
    "caption": "C4 speed against coverage",
    "sha256": {
-    "t4_c4_speed_vs_coverage.csv": "23ce2b5d2817325a",
-    "t4_c4_speed_vs_coverage.tex": "f1f0a7c063206f95"
+    "t4_c4_speed_vs_coverage.csv": "252520646876e2a3",
+    "t4_c4_speed_vs_coverage.tex": "2c8f2d94a39621fa"
    }
   },
   {

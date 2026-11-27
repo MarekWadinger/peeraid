@@ -1,101 +1,101 @@
 scope,by,bin,class,n,n_in_bin,share_in_bin,run,commit
-hot,deficit_days,0-1,site,0,40,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,0-1,remote,0,40,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,0-1,commanded,23,40,0.575,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,0-1,none,17,40,0.425,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,0-1,any logged action,23,40,0.575,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,2,site,0,73,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,2,remote,0,73,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,2,commanded,40,73,0.547945205479452,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,2,none,33,73,0.4520547945205479,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,2,any logged action,40,73,0.547945205479452,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,>=3,site,0,71,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,>=3,remote,0,71,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,>=3,commanded,48,71,0.676056338028169,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,>=3,none,23,71,0.323943661971831,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,deficit_days,>=3,any logged action,48,71,0.676056338028169,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,<=3 d,site,0,137,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,<=3 d,remote,0,137,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,<=3 d,commanded,73,137,0.5328467153284672,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,<=3 d,none,64,137,0.46715328467153283,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,<=3 d,any logged action,73,137,0.5328467153284672,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,>3 d,site,0,47,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,>3 d,remote,0,47,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,>3 d,commanded,38,47,0.8085106382978723,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,>3 d,none,9,47,0.19148936170212766,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-hot,stop_length,>3 d,any logged action,38,47,0.8085106382978723,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,0-1,site,11,16,0.6875,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,0-1,remote,0,16,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,0-1,commanded,0,16,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,0-1,none,5,16,0.3125,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,0-1,any logged action,11,16,0.6875,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,2,site,20,30,0.6666666666666666,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,2,remote,0,30,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,2,commanded,0,30,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,2,none,10,30,0.3333333333333333,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,2,any logged action,20,30,0.6666666666666666,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,>=3,site,31,35,0.8857142857142857,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,>=3,remote,0,35,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,>=3,commanded,0,35,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,>=3,none,4,35,0.11428571428571428,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,deficit_days,>=3,any logged action,31,35,0.8857142857142857,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,<=3 d,site,36,52,0.6923076923076923,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,<=3 d,remote,0,52,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,<=3 d,commanded,0,52,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,<=3 d,none,16,52,0.3076923076923077,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,<=3 d,any logged action,36,52,0.6923076923076923,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,>3 d,site,26,29,0.896551724137931,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,>3 d,remote,0,29,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,>3 d,commanded,0,29,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,>3 d,none,3,29,0.10344827586206896,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-penmanshiel,stop_length,>3 d,any logged action,26,29,0.896551724137931,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,0-1,site,4,4,1.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,0-1,remote,0,4,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,0-1,commanded,0,4,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,0-1,none,0,4,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,0-1,any logged action,4,4,1.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,2,site,5,6,0.8333333333333334,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,2,remote,0,6,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,2,commanded,0,6,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,2,none,1,6,0.16666666666666666,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,2,any logged action,5,6,0.8333333333333334,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,>=3,site,16,18,0.8888888888888888,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,>=3,remote,0,18,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,>=3,commanded,0,18,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,>=3,none,2,18,0.1111111111111111,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,deficit_days,>=3,any logged action,16,18,0.8888888888888888,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,<=3 d,site,12,13,0.9230769230769231,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,<=3 d,remote,0,13,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,<=3 d,commanded,0,13,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,<=3 d,none,1,13,0.07692307692307693,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,<=3 d,any logged action,12,13,0.9230769230769231,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,>3 d,site,13,15,0.8666666666666667,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,>3 d,remote,0,15,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,>3 d,commanded,0,15,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,>3 d,none,2,15,0.13333333333333333,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-kelmarsh,stop_length,>3 d,any logged action,13,15,0.8666666666666667,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,0-1,site,15,60,0.25,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,0-1,remote,0,60,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,0-1,commanded,23,60,0.38333333333333336,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,0-1,none,22,60,0.36666666666666664,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,0-1,any logged action,38,60,0.6333333333333333,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,2,site,25,109,0.22935779816513763,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,2,remote,0,109,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,2,commanded,40,109,0.3669724770642202,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,2,none,44,109,0.4036697247706422,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,2,any logged action,65,109,0.5963302752293578,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,>=3,site,47,124,0.3790322580645161,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,>=3,remote,0,124,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,>=3,commanded,48,124,0.3870967741935484,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,>=3,none,29,124,0.23387096774193547,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,deficit_days,>=3,any logged action,95,124,0.7661290322580645,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,<=3 d,site,48,202,0.2376237623762376,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,<=3 d,remote,0,202,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,<=3 d,commanded,73,202,0.3613861386138614,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,<=3 d,none,81,202,0.400990099009901,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,<=3 d,any logged action,121,202,0.599009900990099,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,>3 d,site,39,91,0.42857142857142855,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,>3 d,remote,0,91,0.0,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,>3 d,commanded,38,91,0.4175824175824176,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,>3 d,none,14,91,0.15384615384615385,review11/20261031T224335Z-9f2f4b5,9f2f4b5
-pooled,stop_length,>3 d,any logged action,77,91,0.8461538461538461,review11/20261031T224335Z-9f2f4b5,9f2f4b5
+hot,deficit_days,0-1,site,0,40,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,0-1,remote,0,40,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,0-1,commanded,23,40,0.575,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,0-1,none,17,40,0.425,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,0-1,any logged action,23,40,0.575,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,2,site,0,72,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,2,remote,0,72,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,2,commanded,39,72,0.5416666666666666,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,2,none,33,72,0.4583333333333333,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,2,any logged action,39,72,0.5416666666666666,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,>=3,site,0,72,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,>=3,remote,0,72,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,>=3,commanded,49,72,0.6805555555555556,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,>=3,none,23,72,0.3194444444444444,review11/20261127T095632Z-59e1683,59e1683
+hot,deficit_days,>=3,any logged action,49,72,0.6805555555555556,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,<=3 d,site,0,137,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,<=3 d,remote,0,137,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,<=3 d,commanded,73,137,0.5328467153284672,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,<=3 d,none,64,137,0.46715328467153283,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,<=3 d,any logged action,73,137,0.5328467153284672,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,>3 d,site,0,47,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,>3 d,remote,0,47,0.0,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,>3 d,commanded,38,47,0.8085106382978723,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,>3 d,none,9,47,0.19148936170212766,review11/20261127T095632Z-59e1683,59e1683
+hot,stop_length,>3 d,any logged action,38,47,0.8085106382978723,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,0-1,site,11,16,0.6875,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,0-1,remote,0,16,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,0-1,commanded,0,16,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,0-1,none,5,16,0.3125,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,0-1,any logged action,11,16,0.6875,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,2,site,20,30,0.6666666666666666,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,2,remote,0,30,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,2,commanded,0,30,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,2,none,10,30,0.3333333333333333,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,2,any logged action,20,30,0.6666666666666666,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,>=3,site,31,35,0.8857142857142857,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,>=3,remote,0,35,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,>=3,commanded,0,35,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,>=3,none,4,35,0.11428571428571428,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,deficit_days,>=3,any logged action,31,35,0.8857142857142857,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,<=3 d,site,36,52,0.6923076923076923,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,<=3 d,remote,0,52,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,<=3 d,commanded,0,52,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,<=3 d,none,16,52,0.3076923076923077,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,<=3 d,any logged action,36,52,0.6923076923076923,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,>3 d,site,26,29,0.896551724137931,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,>3 d,remote,0,29,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,>3 d,commanded,0,29,0.0,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,>3 d,none,3,29,0.10344827586206896,review11/20261127T095632Z-59e1683,59e1683
+penmanshiel,stop_length,>3 d,any logged action,26,29,0.896551724137931,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,0-1,site,4,4,1.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,0-1,remote,0,4,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,0-1,commanded,0,4,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,0-1,none,0,4,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,0-1,any logged action,4,4,1.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,2,site,5,6,0.8333333333333334,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,2,remote,0,6,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,2,commanded,0,6,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,2,none,1,6,0.16666666666666666,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,2,any logged action,5,6,0.8333333333333334,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,>=3,site,16,18,0.8888888888888888,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,>=3,remote,0,18,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,>=3,commanded,0,18,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,>=3,none,2,18,0.1111111111111111,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,deficit_days,>=3,any logged action,16,18,0.8888888888888888,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,<=3 d,site,12,13,0.9230769230769231,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,<=3 d,remote,0,13,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,<=3 d,commanded,0,13,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,<=3 d,none,1,13,0.07692307692307693,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,<=3 d,any logged action,12,13,0.9230769230769231,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,>3 d,site,13,15,0.8666666666666667,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,>3 d,remote,0,15,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,>3 d,commanded,0,15,0.0,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,>3 d,none,2,15,0.13333333333333333,review11/20261127T095632Z-59e1683,59e1683
+kelmarsh,stop_length,>3 d,any logged action,13,15,0.8666666666666667,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,0-1,site,15,60,0.25,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,0-1,remote,0,60,0.0,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,0-1,commanded,23,60,0.38333333333333336,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,0-1,none,22,60,0.36666666666666664,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,0-1,any logged action,38,60,0.6333333333333333,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,2,site,25,108,0.23148148148148148,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,2,remote,0,108,0.0,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,2,commanded,39,108,0.3611111111111111,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,2,none,44,108,0.4074074074074074,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,2,any logged action,64,108,0.5925925925925926,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,>=3,site,47,125,0.376,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,>=3,remote,0,125,0.0,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,>=3,commanded,49,125,0.392,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,>=3,none,29,125,0.232,review11/20261127T095632Z-59e1683,59e1683
+pooled,deficit_days,>=3,any logged action,96,125,0.768,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,<=3 d,site,48,202,0.2376237623762376,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,<=3 d,remote,0,202,0.0,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,<=3 d,commanded,73,202,0.3613861386138614,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,<=3 d,none,81,202,0.400990099009901,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,<=3 d,any logged action,121,202,0.599009900990099,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,>3 d,site,39,91,0.42857142857142855,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,>3 d,remote,0,91,0.0,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,>3 d,commanded,38,91,0.4175824175824176,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,>3 d,none,14,91,0.15384615384615385,review11/20261127T095632Z-59e1683,59e1683
+pooled,stop_length,>3 d,any logged action,77,91,0.8461538461538461,review11/20261127T095632Z-59e1683,59e1683

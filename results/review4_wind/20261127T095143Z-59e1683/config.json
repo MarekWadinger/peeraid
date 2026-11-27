@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    0
+  ],
+  "fleets": [
+    "hot",
+    "penmanshiel",
+    "kelmarsh"
+  ],
+  "floors": [
+    24
+  ],
+  "lags": [
+    0,
+    1,
+    3,
+    10
+  ]
+}

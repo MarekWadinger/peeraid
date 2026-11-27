@@ -1,8 +1,8 @@
 setting,scope,n_faults,n_credited,n_open_on_or_before_end,n_in_tail_end_plus_1_to_2,share_before_end,median_remaining_days_before_end,mean_remaining_days_before_end,median_remaining_days_tail_as_0,share_open_on_onset_day
-ours_1d|matched_exempt:rule_xy,hot,184,150,146,4,0.9733333333333334,1.0,2.7054794520547945,1.0,0.4533333333333333
+ours_1d|matched_exempt:rule_xy,hot,184,152,148,4,0.9736842105263158,1.0,2.7162162162162162,1.0,0.5
 ours_1d|matched_exempt:rule_xy,penmanshiel,81,65,65,0,1.0,1.0,2.4307692307692306,1.0,0.47692307692307695
 ours_1d|matched_exempt:rule_xy,kelmarsh,28,25,25,0,1.0,2.0,3.76,2.0,0.36
-ours_1d|matched_exempt:rule_xy,pooled,293,240,236,4,0.9833333333333333,1.0,2.7415254237288136,1.0,0.45
+ours_1d|matched_exempt:rule_xy,pooled,293,242,238,4,0.9834710743801653,1.0,2.7478991596638656,1.0,0.4793388429752066
 ours_1d|published,hot,184,150,146,4,0.9733333333333334,1.0,2.7054794520547945,1.0,0.4533333333333333
 ours_1d|published,penmanshiel,81,68,68,0,1.0,1.5,2.411764705882353,1.5,0.5441176470588235
 ours_1d|published,kelmarsh,28,26,26,0,1.0,2.0,3.6923076923076925,2.0,0.4230769230769231

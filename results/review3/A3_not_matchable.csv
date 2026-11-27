@@ -1,4 +1,4 @@
 fleet,mode,target,target_count,knob,n_open,ok
-9069,outcut,rule_xy,17,1.128180927925918,52,False
+9069,outcut,rule_xy,20,1.128180927925918,52,False
 9069,outcut,ali_peer_index,916,0.06,696,False
-7333,outcut,rule_xy,12,1.128180927925918,78,False
+7333,outcut,rule_xy,22,1.128180927925918,78,False

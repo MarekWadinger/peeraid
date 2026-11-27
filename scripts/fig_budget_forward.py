@@ -28,8 +28,8 @@ FARMS = (("hot", "Hill of Towie"), ("penmanshiel", "Penmanshiel"), ("kelmarsh", 
 HEIGHT_MM = 68.5  # was 72 with a two-row legend; the one-row key frees one text line, the axes keep their height
 # (kind, rate) -> (label, colour, marker, x offset); the legend names the unit once, ahead of both targets
 TARGETS = {
-    ("open", 2.0): ("2.0 alarms", "#d95926", "o", -0.17),
-    ("false_ex", 3.3): ("3.3 exempt false alarms", "#3b6ea8", "s", 0.17),
+    ("open", 2.0): ("2.0 alarms", figstyle.OKABE["vermillion"], "o", -0.17),
+    ("false_ex", 3.3): ("3.3 exempt false alarms", figstyle.OKABE["blue"], "s", 0.17),
 }
 
 
@@ -78,6 +78,7 @@ def main() -> None:
     ax.set_xlabel("scored year (20xx), threshold set on the year before")
     ax.set_ylabel("realised count / target")
     ax.spines[["top", "right"]].set_visible(False)
+    figstyle.grid(ax, "y")
     handles, labels = ax.get_legend_handles_labels()
     lead = Line2D([], [], linestyle="none", marker="none")
     fig.legend(

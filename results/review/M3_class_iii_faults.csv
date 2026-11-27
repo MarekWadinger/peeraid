@@ -8,14 +8,11 @@ hot,hot.T20,2021-05-12,2021-05-14,3,0,0,0,False,False,iii_x_above_cut,d_other,3,
 hot,hot.T01,2021-10-22,2021-10-23,2,1,0,0,False,False,iii_x_above_cut,a_removed_days_rest_partly_down,1,0,0.9697010018554959,0.0006116045773444378
 hot,hot.T05,2022-03-03,2022-03-04,2,1,1,0,False,False,iii_x_above_cut,a_removed_days_rest_partly_down,1,0,0.7606729263170189,-0.02942449935611441
 hot,hot.T04,2022-03-21,2022-03-23,3,1,1,0,False,False,iii_x_above_cut,a_removed_days_rest_partly_down,2,0,0.6367121460184695,0.058941358864358806
-hot,hot.T20,2022-06-14,2022-06-15,2,2,2,0,False,True,iii_x_above_cut,b_all_days_partly_down,0,0,0.5359319702355135,0.0
-hot,hot.T06,2022-07-16,2022-07-18,3,2,2,0,False,False,iii_x_above_cut,c_low_baseline,1,2,-0.12479881840964868,-0.582482496085809
 hot,hot.T20,2022-08-28,2022-08-29,2,0,0,0,False,False,iii_x_above_cut,d_other,2,0,,0.0018939038321352797
 hot,hot.T03,2023-06-03,2023-06-05,3,1,0,0,False,False,iii_x_above_cut,a_removed_days_rest_partly_down,2,0,0.8957919167140376,0.07954889210542226
 hot,hot.T09,2023-08-06,2023-08-07,2,1,1,0,False,False,iii_x_above_cut,a_removed_days_rest_partly_down,1,0,0.7679765529254142,0.1968836856983296
 hot,hot.T05,2023-11-04,2023-11-05,2,0,0,0,False,False,iii_x_above_cut,d_other,2,0,,-0.06110265913615304
-hot,hot.T11,2023-11-04,2023-11-05,2,0,0,0,False,False,iii_x_above_cut,d_other,2,0,,0.30578198999507455
-hot,hot.T06,2023-12-27,2023-12-28,2,2,2,0,False,True,iii_x_above_cut,b_all_days_partly_down,0,0,0.3451283887989745,-0.2890859765269293
+hot,hot.T11,2023-11-04,2023-11-05,2,0,0,0,False,True,iii_x_above_cut,d_other,2,0,,0.30578198999507455
 hot,hot.T15,2023-12-27,2023-12-28,2,2,2,0,False,False,iii_x_above_cut,b_all_days_partly_down,0,0,0.44812348325610224,-0.3053051811115382
 hot,hot.T05,2024-01-09,2024-01-11,3,0,0,0,False,False,iii_x_above_cut,d_other,3,0,,-0.05841967908474449
 hot,hot.T21,2024-04-29,2024-04-30,2,2,0,0,False,False,iii_x_above_cut,c_low_baseline,0,2,-128.26344178942793,-1.0071723695366237

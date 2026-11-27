@@ -240,35 +240,57 @@ def start_fig(h_in=2.3):
 
 
 C1_SIX = ["fm_library", "stack_fast", "ticket_controller", "fm_fast", "conformal_peer", "farouq_exp"]
-C1_SHOWN = ["rule_xy", "amr_fast", "ticket_controller", "fm_frozen", "cosmo", "skomedal", "leloux", "papatheou_evs",
-            "cambron_ewma", "ali_peer_index", "leloux_pub", "cosmo_pub", "skomedal_pub"]  # fmt: skip
+# The C1 figure shows only ports of methods the paper cites, by the paper's name of each (Section 5), else first
+# author and year; "tuned" where the port maps the ceiling onto the method's own threshold instead of the published setting.
+C1_NAME = {"rule_xy": "Duration rule (Severiano 2026)", "papatheou_evs": "Prediction rule (Papatheou 2015)", "cambron_ewma": "Cambron (2018)", "ali_peer_index": "Peer index (Ali 2026)",
+           "leloux_pub": "Peer rule (Leloux 2014)", "cosmo_pub": "COSMO (Rögnvaldsson 2018)", "skomedal_pub": "Skomedal (2021)", "cosmo": "COSMO (Rögnvaldsson 2018), tuned",
+           "farouq_exp": "Farouq (2022), tuned", "skomedal": "Skomedal (2021), tuned",
+           "leloux": "Peer rule (Leloux 2014), tuned"}  # fmt: skip
 
 
 def ceiling_rows(f1m: pd.DataFrame) -> pd.DataFrame:
-    """The methods drawn in the C1 figure: the six ceiling holders, the named ports and designs, and any in band >= 15."""
-    mm = f1m[~f1m.method.isin(set(DROPPED))].copy()
-    return mm[mm.method.isin(C1_SIX + C1_SHOWN) | (mm["in band (ours, of 28)"] >= 15)].sort_values(
-        "in band (ours, of 28)"
-    )
+    """The methods drawn in the C1 figure: the ports of cited methods, sorted by their in-band count."""
+    return f1m[f1m.method.isin(C1_NAME)].sort_values("in band (ours, of 28)")
 
 
 def plot_ceiling_vs_band(sel: pd.DataFrame, ceil: dict):
     """C1 figure: cells under the ceiling and in the band per method, in the manuscript's font at column width."""
     plt.rcParams.update({"pdf.fonttype": 42, "axes.linewidth": 0.5, "lines.linewidth": 0.8})
     figstyle.apply()
-    fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.9), layout="constrained")
+    fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.3), layout="constrained")
+    names = [C1_NAME[m] for m in sel.method]
     y = np.arange(len(sel))
-    # Dots above squares: where both counts are equal the dot shows inside its square instead of hiding under it.
-    ax.scatter(sel["<= eps (field, of 28)"], y, s=9, marker="s", color="C1", label="at or below ceiling", zorder=3)
-    ax.scatter(sel["in band (ours, of 28)"], y, s=9, color="C0", label="0.5 to 1.2 × ceiling", zorder=4)
-    ax.axvline(ceil["p_band"], color="C0", ls="--", lw=0.6)
-    ax.axvline(ceil["p_le_eps"], color="C1", ls="--", lw=0.6)
-    ax.set_yticks(
-        y, [m + (" *" if r < 0.05 else "") for m, r in zip(sel.method, sel["mean recall eps 0.5"], strict=True)]
+    # Open circles over filled squares: where both counts are equal the square shows inside the circle.
+    # Okabe-Ito orange squares and blue circles, each with its own shape, so the pair reads without colour.
+    ok = figstyle.OKABE
+    ax.scatter(
+        sel["<= eps (field, of 28)"],
+        y,
+        s=9,
+        marker="s",
+        color=ok["orange"],
+        label=r"$\leq$ ceiling",
+        zorder=3,
     )
+    ax.scatter(
+        sel["in band (ours, of 28)"],
+        y,
+        s=16,
+        facecolors="none",
+        edgecolors=ok["blue"],
+        linewidths=0.9,
+        label="0.5 to 1.2 × ceiling",
+        zorder=4,
+    )
+    figstyle.grid(ax, "x")
+    ax.axvline(ceil["p_band"], color=ok["blue"], ls="--", lw=0.8)
+    ax.axvline(ceil["p_le_eps"], color=ok["orange"], ls="-.", lw=0.8)
+    ax.set_yticks(y, [m + (" *" if r < 0.05 else "") for m, r in zip(names, sel["mean recall eps 0.5"], strict=True)])
     ax.set_ylim(-0.7, len(sel) - 0.3)
-    ax.set_xlabel("fleet-ceiling cells (of 28); dashed: calibrated method")
-    ax.legend(frameon=False, loc="upper left", handletextpad=0.2, borderaxespad=0.2)
+    ax.set_xlabel("cells (of 28) by false alarms")
+    ax.tick_params(axis="y", length=0)
+    ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2, handletextpad=0.2, borderaxespad=0.1,
+              columnspacing=0.8)  # fmt: skip
     return fig
 
 
@@ -283,11 +305,30 @@ def redraw_f1() -> None:
     print(f"wrote {OUT / 'f1_c1_ceiling_vs_band.pdf'}")
 
 
-def plot_floor_vs_design(floors: list[float], lo_f: float, hi_f: float, cam_rate: float):
-    """C2 figure: the design rates against the label-free floor, in the manuscript's font at column width."""
+def measured_rates(t2: pd.DataFrame) -> dict[str, tuple[float, float]]:
+    """Design-row label -> (rate measured on the fleets that can check the design, its ratio to the design)."""
+    out = {}
+    for label, method in (
+        ("Prediction rule (Papatheou 2015) 3.65", "papatheou_evs"),
+        ("Peer index (Ali 2026) 3.65", "ali_peer_index"),
+        ("Peer rule (Leloux 2014) 1.10", "leloux_pub"),
+    ):
+        row = t2[(t2["method"] == method) & (t2["unit"] == "openings")].iloc[0]
+        ratio = float(row["x design, assessable fleets"])
+        out[label] = (float(row["design per uy"]) * ratio, ratio)
+    return out
+
+
+def plot_floor_vs_design(
+    floors: list[float], lo_f: float, hi_f: float, cam_rate: float, measured: dict[str, tuple[float, float]]
+):
+    """C2 figure: the design rates against the label-free floor, in the manuscript's font at column width.
+
+    ``measured``: design-row label -> (measured rate on the fleets that can check it, ratio to the design).
+    """
     plt.rcParams.update({"pdf.fonttype": 42, "axes.linewidth": 0.5, "lines.linewidth": 0.8})
     figstyle.apply()
-    fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.0), layout="constrained")
+    fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.1), layout="constrained")
     ax.axvspan(lo_f, hi_f, color="0.85", lw=0)
     # Stack dots that would touch (closer than 0.06 decades) so all seven fleets show; x stays exact.
     xs, ys = sorted(floors), []
@@ -295,20 +336,35 @@ def plot_floor_vs_design(floors: list[float], lo_f: float, hi_f: float, cam_rate
         near = [ys[j] for j in range(i) if np.log10(x / xs[j]) < 0.06]
         ys.append(max(near) + 0.3 if near else 0.0)
     ax.scatter(xs, ys, s=8, color="k", zorder=3)
-    ax.text(lo_f / 1.3, 0, "floor per fleet (ours)", ha="right", va="center", fontsize=figstyle.FS_SMALL)
+    ax.text(lo_f / 1.3, 0, "floor of each fleet", ha="right", va="center", fontsize=figstyle.FS_SMALL)
+    # Blue solid: a design some fleet's floor lies below, so labels can check it; vermillion dashed: below every
+    # floor, uncheckable. Colour and line style both differ, so the two read without colour.
     for name, v, yy in (
-        ("Papatheou, Ali 3.65", 3.65, 1),
-        ("Leloux 1.10", 1.10, 2),
-        ("Cambron 0.41 (implied)", cam_rate, 3),
-        ("COSMO 0.1", 0.1, 4),
-        ("Skomedal 0.001", 1.005e-3, 5),
+        ("Prediction rule (Papatheou 2015) 3.65", 3.65, 1),
+        ("Peer index (Ali 2026) 3.65", 3.65, 2),
+        ("Peer rule (Leloux 2014) 1.10", 1.10, 3),
+        ("Cambron (2018) 0.41 (implied)", cam_rate, 4),
+        ("COSMO (Rögnvaldsson 2018) 0.1", 0.1, 5),
+        ("Skomedal (2021) 0.001", 1.005e-3, 6),
     ):
-        ax.plot([v, v], [yy - 0.35, yy + 0.35], color="C3" if v < lo_f else "C0")
-        ax.text(v * 1.15, yy, name, va="center", fontsize=figstyle.FS_SMALL)
+        checkable = v >= lo_f
+        color = figstyle.OKABE["blue"] if checkable else figstyle.OKABE["vermillion"]
+        ax.plot([v, v], [yy - 0.35, yy + 0.35], color=color, ls="-" if checkable else (0, (2.5, 1.5)), lw=1.0)
+        label = name
+        if name in measured:
+            rate, ratio = measured[name]
+            ax.scatter([rate], [yy], s=14, facecolors="white", edgecolors=color, linewidths=0.8, zorder=3)
+            label += f", ran ×{ratio:.2f}"
+        # Rows with a measured rate sit at the right edge: label them on their empty left side instead.
+        if name in measured:
+            ax.text(min(v, measured[name][0]) / 1.25, yy, label, ha="right", va="center", fontsize=figstyle.FS_SMALL)
+        else:
+            ax.text(v * 1.2, yy, label, va="center", fontsize=figstyle.FS_SMALL)
     ax.set_xscale("log")
     ax.set_yticks([])
-    ax.set_xlim(7e-4, 40)
-    ax.set_xlabel("false openings per unit-year")
+    ax.set_xlim(7e-4, 12)
+    ax.set_xlabel("false alarms per unit-year")
+    figstyle.grid(ax, "x")
     return fig
 
 
@@ -317,7 +373,9 @@ def redraw_f2() -> None:
     floor = json.loads((OUT / "summary.json").read_text())["floor"]
     t2 = pd.read_csv(OUT / "t2_c2_design_rates.csv")
     cam_rate = float(t2.loc[t2["method"] == "cambron_ewma", "design per uy"].iloc[0])
-    fig = plot_floor_vs_design(list(floor["per fleet"].values()), floor["min"], floor["max"], cam_rate)
+    fig = plot_floor_vs_design(
+        list(floor["per fleet"].values()), floor["min"], floor["max"], cam_rate, measured_rates(t2)
+    )
     fig.savefig(OUT / "f2_c2_floor_vs_design.pdf")
     plt.close(fig)
     print(f"wrote {OUT / 'f2_c2_floor_vs_design.pdf'}")
@@ -740,13 +798,14 @@ def main():
     # floor cells
     nfl = sum(1 for f in CORE for e in EPS if floors[f] > 1.2 * e)
     summary["floor"] = {"min": lo_f, "max": hi_f, "cells_above_1.2eps": nfl, "per fleet": floors}
-    fig = plot_floor_vs_design([floors[f] for f in CORE], lo_f, hi_f, cam_rate)
+    t2 = pd.read_csv(OUT / "t2_c2_design_rates.csv")
+    fig = plot_floor_vs_design([floors[f] for f in CORE], lo_f, hi_f, cam_rate, measured_rates(t2))
     save_fig(
         fig,
         "f2_c2_floor_vs_design",
         "C2",
         [RUNS["bench_fixfold"]],
-        "C2: design rates against the label-free floor; grey: floor range; red: design below the floor of every core fleet",
+        "C2: design rates against the label-free floor; grey band: floor range; grey line: design below every floor",
     )
 
     # ===== C4 =====

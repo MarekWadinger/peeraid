@@ -9,11 +9,11 @@ from pathlib import Path
 
 OUT = Path(__file__).parent / "tables"
 NAME = {
-    "ours": "Ours",
-    "ours_outage_type": "Outage alarm (ours)",
-    "rule_xy": "Duration rule",
-    "peers_leloux": r"Peer rule (Leloux), 2\,d",
-    "ali_peer_index": "Ali peer index",
+    "ours": "PeerAID",
+    "ours_outage_type": "PeerAID",
+    "rule_xy": "Duration rule (Severiano 2026)",
+    "peers_leloux": r"Peer rule (Leloux 2014), 2\,d",
+    "ali_peer_index": "Peer index (Ali 2026)",
     "v2021": "2021 method",
     "hot": "Hill of Towie",
     "penmanshiel": "Penmanshiel",
@@ -59,7 +59,7 @@ def esc(s):
 
 # Matched comparisons only (same false-alarm count): (ours/A column, theirs/B column, difference column).
 BOLD_PAIRS = (
-    ("Recall ours", "Recall theirs", r"Diff. [95\,\% CI]"),
+    ("Recall PeerAID", "Recall theirs", r"Diff. [95\,\% CI]"),
     ("Recall A", "Recall B", r"A $-$ B [95\,\% CI]"),
 )
 
@@ -110,7 +110,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     fa, rec, prec, dly = "FA/turbine-yr", "Recall", "Precision", "Delay med/P90 [d]"
 
-    case_name = dict(NAME, ours="Ours, final", ours_unfolded="Ours, final, folded alarms kept")
+    case_name = dict(NAME, ours="PeerAID", ours_unfolded="PeerAID, folded alarms kept")
     write(
         "case",
         [
@@ -141,7 +141,7 @@ def main():
         for r in rows("results/split_baselines/wind.csv", variant="D_split", mode="published")
         if r["method"] == "ours_outage_type" or r["method"] == r["vs"]
     ]
-    pub_label = dict(NAME, peers_leloux=r"Peer rule (Leloux), 2\,d variant")
+    pub_label = dict(NAME, peers_leloux=r"Peer rule (Leloux 2014), 2\,d variant")
     per_test = {r["scope"]: r for r in rows("results/review/M2_leloux_pub_published.csv")}  # round-5 analysis M2
     body = []
     for r in pub_rows:
@@ -150,7 +150,7 @@ def main():
             body.append(
                 [
                     NAME[r["scope"]],
-                    r"Peer rule (Leloux), 0\,d, published",
+                    r"Peer rule (Leloux 2014), 0\,d, published",
                     n(t["fa_per_unit_year"]),
                     n(t["recall"]),
                     n(t["precision"]),
@@ -202,12 +202,12 @@ def main():
 
     # on-delay ablation (review analyses B): pooled wind, each pair at the same false-alarm count
     trig = {
-        "ours_1d": ("Ours", r"0\,d"),
-        "ours_3d": ("Ours", r"2\,d"),
-        "rule_xy": ("Duration rule", r"2\,d"),
-        "rule_xy_1d": ("Duration rule", r"0\,d"),
-        "peers_leloux": ("Peer rule (Leloux)", r"2\,d"),
-        "leloux_pub": ("Peer rule (Leloux)", r"0\,d"),
+        "ours_1d": ("PeerAID", r"0\,d"),
+        "ours_3d": ("PeerAID", r"2\,d"),
+        "rule_xy": ("Duration rule (Severiano 2026)", r"2\,d"),
+        "rule_xy_1d": ("Duration rule (Severiano 2026)", r"0\,d"),
+        "peers_leloux": ("Peer rule (Leloux 2014)", r"2\,d"),
+        "leloux_pub": ("Peer rule (Leloux 2014)", r"0\,d"),
     }
     keep = [
         "ref ours_1d vs rule_xy published (as split_baselines)",
@@ -247,8 +247,8 @@ def main():
     for r in rows("results/review/M1_deficit_day_bins.csv", scope="pooled", bin_kind="deficit_days_c3"):
         body.append(
             [
-                r"Ours, 0\,d",
-                r"Ours, 2\,d",
+                r"PeerAID, 0\,d",
+                r"PeerAID, 2\,d",
                 body[-1][2],
                 n(r["recall_1d"]),
                 n(r["recall_3d"]),
@@ -275,7 +275,7 @@ def main():
 
     write(
         "withheld",
-        ["Competitor", "", "Matchable", "Recall ours", "Recall theirs", r"Diff. [95\,\% CI]", "Holm $p$"],
+        ["Competitor", "", "Matchable", "Recall PeerAID", "Recall theirs", r"Diff. [95\,\% CI]", "Holm $p$"],
         [
             [
                 NAME[r["competitor"]],
