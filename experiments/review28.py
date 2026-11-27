@@ -14,7 +14,7 @@ from scipy import stats
 from anomalydetection import competitors as cp
 from anomalydetection import datasets as ds
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
-from anomalydetection.peer import _condition, _hold
+from anomalydetection.peer import _condition, _hold, tickets_of_event_sets
 
 
 def _core():
@@ -167,10 +167,11 @@ class Native:
                 out[u] = (1.0 - self.q_m[u]).fillna(-np.inf) > limit
         return out
 
-    def duration(self, x: float) -> pd.DataFrame:
+    def duration(self, x: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Minor and major rule apart (published event sets), as ``peer.rule_xy_split``."""
         r = self.q_m - 1.0
         valid = r.notna()
-        return _hold(_condition(r.lt(-x), valid), 7) | _hold(_condition(r.lt(-2 * x), valid), 3)
+        return _hold(_condition(r.lt(-x), valid), 7), _hold(_condition(r.lt(-2 * x), valid), 3)
 
     def leloux(self, k: float) -> pd.DataFrame:
         return (self.s_m < self.s_centre - k * self.s_sigma).fillna(False)
@@ -193,13 +194,17 @@ def run(config: Config) -> Result:
         def wrap(frame):
             return c._alarm_out(c._units(b, frame.astype(bool)))
 
+        def wrap_events(minor, major):
+            fr = [c._units(b, f.astype(bool)) for f in (minor, major)]
+            return fr[0] | fr[1], tickets_of_event_sets(fr)
+
         make = {
             "ours_1d": lambda x: rc.out_of(c, b, sim.episodes(x, 1)),
             "papatheou_native": lambda x: wrap(nat.papatheou(x)),
             "papatheou_port": lambda x: wrap(
                 cp.papatheou_evs(b.ctx.hist, b.ctx.mon, alpha=10.0 ** (-x), groups="fleet")
             ),
-            "rule_xy_native": lambda x: wrap(nat.duration(x)),
+            "rule_xy_native": lambda x: wrap_events(*nat.duration(x)),
             "rule_xy": lambda x: methods["rule_xy"].knob(b, c.PRIMARY_EPS, x),
             "leloux_native": lambda x: wrap(nat.leloux(x)),
             "leloux_pub": lambda x: methods["leloux_pub"].knob(b, c.PRIMARY_EPS, x),
