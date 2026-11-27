@@ -6,11 +6,10 @@ on the right (the withheld Hill of Towie year is one farm). Rates at published s
 * ``results/split_baselines/wind.csv`` (variant ``D_split``, mode ``published``; methods ``ours_outage_type``,
   ``rule_xy``, ``peers_leloux``, ``v2021``),
 * ``results/withheld_hot2025/verdict.json`` (our false alarms per turbine-year with the exemption),
-* ``results/eswa2024_reference/wind_published.csv`` (method ``safeband``),
-* ``results/review/B_on_delay.csv`` (the published per-test peer rule, Leloux 1 d).
+* ``results/review/B_on_delay.csv`` (the published per-test peer rule, row "Peer rule, 1 d").
 
 Dashed lines mark the reference rates 0.5 / 3.3 / 8 per turbine-year of
-``research/literature/10b_workload_wind_standards.md`` (section 3, D8). A rate of exactly zero (Kelmarsh, Leloux 3 d)
+``research/literature/10b_workload_wind_standards.md`` (section 3, D8). A rate of exactly zero (Kelmarsh, peer rule 3 d)
 is drawn as a left-pointing marker at the axis edge. The published workload ladder (problem alarms, interventions)
 is cited in the caption, not drawn.
 
@@ -37,12 +36,11 @@ from matplotlib.lines import Line2D
 ROOT = Path(__file__).resolve().parents[1]
 WIND_CSV = ROOT / "results" / "split_baselines" / "wind.csv"
 WITHHELD_JSON = ROOT / "results" / "withheld_hot2025" / "verdict.json"
-ESWA_CSV = ROOT / "results" / "eswa2024_reference" / "wind_published.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
 MM_PER_INCH = figstyle.MM_PER_INCH
 WIDTH_MM = figstyle.COLUMN_MM
-HEIGHT_MM = 72.0
+HEIGHT_MM = 69.0  # 72 mm before; the 3 mm cut was blank space under the legend
 
 # Palette shared with scripts/graphical_abstract.py; type sizes from scripts/figstyle.py.
 ACCENT = "#d95926"
@@ -96,10 +94,9 @@ COLUMNS: tuple[str, ...] = (
     "Ours",
     "Ours,\nwithheld\nyear",
     "Duration\nrule",
-    "Leloux\n3 d",
-    "Leloux\n1 d",
+    "Leloux\n2 d",
+    "Leloux\n0 d",
     "2021\nmethod",
-    "ESWA\n2024",
 )
 COMPETITOR_COLUMN = {"rule_xy": 2, "peers_leloux": 3, "v2021": 5}
 PER_TEST_COLUMN = 4  # published per-test peer rule (leloux_pub), exempt rates from review analysis B
@@ -142,10 +139,6 @@ def read_points() -> tuple[list[Point], list[OursExtra]]:
         OursExtra(1, WITHHELD_SCOPE, float(held["open_rate"]), float(held["n_episodes"]) / float(held["unit_years"]))
     )
 
-    eswa = pd.read_csv(ESWA_CSV)
-    for scope in SCOPES:
-        row = eswa[(eswa["scope"] == scope) & (eswa["method"] == "safeband")]
-        points.append(Point(6, scope, float(row["fa_per_unit_year"].iloc[0]), ours=False))
     od = pd.read_csv(ONDELAY_CSV)
     od = od[(od["pair"] == "B1 ours_1d vs Leloux n=1 (leloux_pub)") & (od["bin"] == "all")].set_index("scope")
     for scope in SCOPES:
@@ -156,11 +149,10 @@ def read_points() -> tuple[list[Point], list[OursExtra]]:
 ROWS: tuple[tuple[int, str], ...] = (
     (0, "Ours"),
     (1, "Ours, withheld"),
-    (4, "Leloux 1 d"),
+    (4, "Peer rule, 0 d"),
     (2, "Duration rule"),
-    (3, "Leloux 3 d"),
+    (3, "Peer rule, 2 d"),
     (5, "2021 method"),
-    (6, "ESWA 2024"),
 )
 X_MIN, X_MAX = 5e-3, 40.0
 FARM_DY = {"hot": -0.22, "penmanshiel": 0.0, "kelmarsh": 0.22}
@@ -250,7 +242,8 @@ def main() -> None:
     points, _ = read_points()
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
     draw(ax, points)
-    fig.subplots_adjust(left=0.255, right=0.97, bottom=0.27, top=0.96)
+    # Plot area kept at its earlier size in mm (bottom 19.44 mm, height 49.68 mm of the 72 mm figure).
+    fig.subplots_adjust(left=0.255, right=0.97, bottom=16.44 / HEIGHT_MM, top=(16.44 + 49.68) / HEIGHT_MM)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "workload_ladder.pdf")
     fig.savefig(OUT_DIR / "workload_ladder.png", dpi=300)

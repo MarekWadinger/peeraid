@@ -17,6 +17,7 @@ import figstyle
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
+from matplotlib.lines import Line2D
 
 ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / "results" / "budget_forward" / "farm_years.csv"
@@ -24,10 +25,11 @@ OUT_DIR = ROOT / "paper" / "figures"
 INK_SOFT = "#52514e"
 BAND = "#ecebe7"
 FARMS = (("hot", "Hill of Towie"), ("penmanshiel", "Penmanshiel"), ("kelmarsh", "Kelmarsh"))
-# (kind, rate) -> (label, colour, marker, x offset)
+HEIGHT_MM = 68.5  # was 72 with a two-row legend; the one-row key frees one text line, the axes keep their height
+# (kind, rate) -> (label, colour, marker, x offset); the legend names the unit once, ahead of both targets
 TARGETS = {
-    ("open", 2.0): ("2.0 openings per turbine-year", "#d95926", "o", -0.17),
-    ("false_ex", 3.3): ("3.3 exempt false alarms per turbine-year", "#3b6ea8", "s", 0.17),
+    ("open", 2.0): ("2.0 alarms", "#d95926", "o", -0.17),
+    ("false_ex", 3.3): ("3.3 exempt false alarms", "#3b6ea8", "s", 0.17),
 }
 
 
@@ -37,7 +39,7 @@ def main() -> None:
     df = pd.read_csv(CSV)
     df = df[df["variant"] == "single"]
     fig, ax = plt.subplots(
-        figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 72 / figstyle.MM_PER_INCH), constrained_layout=True
+        figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, HEIGHT_MM / figstyle.MM_PER_INCH), constrained_layout=True
     )
     ax.axhspan(0.8, 1.25, color=BAND, zorder=0, lw=0)
     ax.axhline(1.0, color=INK_SOFT, lw=0.5, zorder=1)
@@ -73,10 +75,22 @@ def main() -> None:
     ax.set_ylim(0.2, 4.4)
     ax.set_xticks(ticks, labels)
     ax.set_xlim(-0.7, x0 - 1.3)
-    ax.set_xlabel("scored year (20xx), cut set on the year before")
+    ax.set_xlabel("scored year (20xx), threshold set on the year before")
     ax.set_ylabel("realised count / target")
     ax.spines[["top", "right"]].set_visible(False)
-    fig.legend(loc="outside upper center", ncol=1, frameon=False, fontsize=figstyle.FS_SMALL, handletextpad=0.2)
+    handles, labels = ax.get_legend_handles_labels()
+    lead = Line2D([], [], linestyle="none", marker="none")
+    fig.legend(
+        [lead, *handles],
+        ["target per turbine-year:", *labels],
+        loc="outside upper center",
+        ncol=3,
+        frameon=False,
+        fontsize=figstyle.FS_SMALL,
+        handletextpad=0.2,
+        handlelength=1.0,
+        columnspacing=0.8,
+    )
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "budget_forward.pdf")
     fig.savefig(OUT_DIR / "budget_forward.png", dpi=300)

@@ -33,7 +33,7 @@ def _bs():
 bs = _bs()
 EPS, CORE, PV, WIND, LABEL, ALL = bs.EPS, bs.CORE, bs.PV, bs.WIND, bs.LABEL, bs.ALL
 BAND = (0.5, 1.2)  # OURS
-UNRESOLVABLE_MU = 6.0  # expected false alarms below which a cell is unresolvable (theory_controller 12.2; ours)
+UNRESOLVABLE_MU = 6.0  # expected false alarms below which a cell is unresolvable (controller theory note sec. 12.2, commit 6d229be; ours)
 
 # ── static facts ─────────────────────────────────────────────────────────────────────────────────────────────
 PAPER = {
@@ -153,7 +153,7 @@ def f1_tables(R: pd.DataFrame, results: dict, tier: dict[str, str]) -> tuple[dic
         "so the one-sided forms are reported next to it: realised false rate (exempt) <= eps, and <= 1.2 eps. "
         "**Oracle ceiling (ours)**: for each fleet x eps the probability that a perfectly calibrated i.i.d. method (false openings ~ Poisson(eps x unit-years)) "
         "lands in the band, given the exposure; summed over the 28 cells it is the number of cells such an oracle would be expected to pass. "
-        "A cell with fewer than 6 expected false alarms (the information limit of `theory_controller.md` 12.2; ours) is marked **unresolvable**.\n"
+        "A cell with fewer than 6 expected false alarms (the information limit of section 12.2 of the closed-loop controller theory note, commit `6d229be`, since removed; ours) is marked **unresolvable**.\n"
     )
     o = orc.copy()
     o["fleet"] = [LABEL[f] for f in o["fleet"]]

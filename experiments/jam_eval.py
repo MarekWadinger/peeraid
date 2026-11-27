@@ -23,6 +23,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
 from anomalydetection.experiment import ExperimentConfig, ExperimentResult
+from anomalydetection.settings import Paths
 
 
 def _core():
@@ -102,7 +103,7 @@ def provenance() -> dict[str, str]:
     import subprocess
 
     out: dict[str, str] = {}
-    repo = "../adaptive-interpretable-ad"
+    repo = str(Paths().safeband_repo)
     try:
         out["safeband_commit"] = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True,
                                                 text=True, check=True).stdout.strip()  # fmt: skip

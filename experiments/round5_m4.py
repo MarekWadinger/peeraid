@@ -1,4 +1,3 @@
-# type: ignore
 # ruff: noqa: E501
 """Round-5 M4 (``research/results/review_round5.md``): stop-cause timers of the nine Hill of Towie 2025 faults starting 2025-10-03.
 

@@ -1,6 +1,6 @@
 """Render the paper's tables from result CSVs into paper/tables/*.tex (tabular only; captions live in the .tex).
 
-Run from the repo root: ``python paper/tables.py`` (``make paper`` and ``make journal`` do it). Stdlib only.
+Run from the repo root: ``python paper/tables.py`` (``make journal`` does it). Stdlib only.
 """
 
 import csv
@@ -9,35 +9,22 @@ from pathlib import Path
 
 OUT = Path(__file__).parent / "tables"
 NAME = {
-    "simple": "Ours, combined rule",
-    "simple (this run)": "Ours, combined rule",
     "ours": "Ours",
     "ours_outage_type": "Outage alarm (ours)",
     "rule_xy": "Duration rule",
-    "rule_xy (stored)": "Duration rule",
-    "peers_leloux": "Peer rule (Leloux), 3 d",
-    "leloux_pub (stored)": "Peer rule (Leloux), 1 d",
+    "peers_leloux": r"Peer rule (Leloux), 2\,d",
     "ali_peer_index": "Ali peer index",
     "v2021": "2021 method",
-    "v2021 (this run)": "2021 method",
-    "AE NBM, EnergyFaultDetector 43ee4a2 (stored, 5 seeds)": "CARE autoencoder",
     "hot": "Hill of Towie",
     "penmanshiel": "Penmanshiel",
     "kelmarsh": "Kelmarsh",
     "pooled": "Pooled",
-    "9069": "PVDAQ 9069",
-    "7333": "PVDAQ 7333",
-    "9069,7333": "both",
 }
 
 
 def rows(path, **match):
     with open(path, newline="") as f:
         return [r for r in csv.DictReader(f) if all(r[k] == v for k, v in match.items())]
-
-
-# final method: outage on the rolling, lasting loss on the protected baseline
-OPTION_A = {"variant": "D_split", "mode": "matched"}
 
 
 def n(v, d=2):
@@ -57,7 +44,13 @@ def end(v):
 
 
 def ci(diff, lo, hi):
-    return f"{sg(diff)} [{end(lo)}, {end(hi)}]" if lo not in ("", None) else sg(diff)
+    """Difference and interval in math mode (true minus signs), as in the tables typed in main.tex."""
+    return f"${sg(diff)}$ $[{end(lo)}, {end(hi)}]$" if lo not in ("", None) else f"${sg(diff)}$"
+
+
+def stack(top, bottom):
+    """Two-line header; the phantoms give every column the same line metrics, so the top lines align."""
+    return rf"\shortstack{{{top}\vphantom{{g}}\\{bottom}\vphantom{{(}}}}"
 
 
 def esc(s):
@@ -66,9 +59,8 @@ def esc(s):
 
 # Matched comparisons only (same false-alarm count): (ours/A column, theirs/B column, difference column).
 BOLD_PAIRS = (
-    ("Recall ours", "Recall theirs", "Diff. [95\\% CI]"),
-    ("Recall A", "Recall B", "A $-$ B [95\\% CI]"),
-    ("Ours, same count", "ESWA recall", "Diff. [95\\% CI]"),
+    ("Recall ours", "Recall theirs", r"Diff. [95\,\% CI]"),
+    ("Recall A", "Recall B", r"A $-$ B [95\,\% CI]"),
 )
 
 
@@ -79,7 +71,7 @@ def bold_winner(header, body):
             continue
         ia, ib, idx = header.index(a), header.index(b), header.index(d)
         for r in body:
-            m = re.fullmatch(r"\S+ \[(-?[\d.]+), (-?[\d.]+)\]", r[idx])
+            m = re.fullmatch(r"\$\S+\$ \$\[(-?[\d.]+), (-?[\d.]+)\]\$", r[idx])
             if not m:
                 continue
             lo, hi = float(m[1]), float(m[2])
@@ -89,8 +81,21 @@ def bold_winner(header, body):
     return body
 
 
-def write(name, header, body):
-    body = bold_winner(header, [list(r) for r in body])
+def ditto(body, k):
+    """Blank a label in the first k columns when it and every label left of it repeat the row above."""
+    prev = [None] * k
+    for r in body:
+        cur, same = r[:k], True
+        for j in range(k):
+            same = same and cur[j] == prev[j]
+            if same:
+                r[j] = ""
+        prev = cur
+    return body
+
+
+def write(name, header, body, repeat_cols=0):
+    body = ditto(bold_winner(header, [list(r) for r in body]), repeat_cols)
     left = 2
     if header[1] == "":  # one label column: drop the empty second column
         header, body, left = [header[0], *header[2:]], [[r[0], *r[2:]] for r in body], 1
@@ -103,149 +108,7 @@ def write(name, header, body):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    fa, rec, prec, dly = "FA/unit-yr", "Recall", "Precision", "Delay med/P90 [d]"
-
-    write(
-        "wind_published",
-        ["Fleet", "Method", fa, rec, prec, dly],
-        [
-            [
-                NAME[r["fleet"]],
-                NAME[r["method"]],
-                n(r["fa_per_unit_year"]),
-                n(r["recall"]),
-                n(r["precision"]),
-                f"{float(r['delay_median']):g}/{float(r['delay_p90']):g}",
-            ]
-            for r in rows("results/v6/wind_published.csv")
-        ],
-    )
-
-    write(
-        "wind_matched_combined",
-        ["Competitor", "Fleet", "Recall ours", "Recall theirs", "Diff. [95\\% CI]", "Holm $p$"],
-        [
-            [
-                NAME[r["competitor"]],
-                NAME[r["scope"]],
-                n(r["recall_ours"]),
-                n(r["recall_competitor"]),
-                ci(r["diff"], r["lo"], r["hi"]),
-                n(r["p_holm"], 3),
-            ]
-            for r in rows("results/v6/wind_matched.csv")
-        ],
-    )
-
-    ow = rows("results/split_baselines/wind.csv", **OPTION_A)
-    ours = {(r["scope"], r["vs"]): r for r in ow if r["method"] == "ours_outage_type"}
-    vs_label = {"peers_leloux": "Peer rule (Leloux), 3 d, our reading", "rule_xy": "Duration rule, 3 d"}
-    body = [
-        [
-            "Peer rule (Leloux), 1 d, published",
-            NAME[r["scope"]],
-            n(r["false_per_unit_year_a"]),
-            n(r["recall_a"]),
-            n(r["recall_b"]),
-            ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
-        ]
-        for r in rows("results/review/B_on_delay.csv", pair="B1 ours_1d vs Leloux n=1 (leloux_pub)", bin="all")
-    ]
-    body += [
-        [
-            vs_label.get(r["vs"], NAME[r["vs"]]),
-            NAME[r["scope"]],
-            n(r["fa_per_unit_year"]),
-            n(ours[r["scope"], r["vs"]]["recall"]),
-            n(r["recall"]),
-            ci(r["diff_recall_ours_minus_comp"], r["ci_lo"], r["ci_hi"]),
-        ]
-        for r in ow
-        if r["method"] != "ours_outage_type" and (r["scope"], r["vs"]) in ours
-    ]
-    for row in body:  # the stored pooled row of the three-day peer reading covers the two farms where it was matched
-        if row[0] == vs_label["peers_leloux"] and row[1] == NAME["pooled"]:
-            row[1] = "Penmanshiel + Kelmarsh"
-    body += [  # Hill of Towie matched after widening the bisection range (review9 F3), and all three farms pooled
-        [
-            vs_label["peers_leloux"] + "$^{*}$",
-            NAME[r["scope"]],
-            n(r["false_per_unit_year_a"]),
-            n(r["recall_a"]),
-            n(r["recall_b"]),
-            ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]),
-        ]
-        for r in rows("results/review9/F3_low_budget_pooled.csv", set="all three farms", bin="all")
-        if r["scope"] in ("hot", "pooled")
-    ]
-    write(
-        "wind_matched_outage",
-        ["Competitor (trigger)", "Fleet", fa, "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
-        body,
-    )
-
-    # PV at matched counts, wind credit rule (a new opening is required): review analyses F
-    write(
-        "pv_types_matched",
-        ["Fault", "Competitor", "Recall ours", "Recall theirs", "Diff. [95\\% CI]"],
-        [
-            [
-                r["kind"],
-                NAME[r["vs"]],
-                n(r["recall_ours_matched"]),
-                n(r["recall_competitor"]),
-                ci(r["diff"], r["diff_lo"], r["diff_hi"]),
-            ]
-            for r in rows("results/review/F_pv_credit.csv", credit_rule="new opening required (wind rule)")
-        ],
-    )
-
-    write(
-        "pv_matched_combined",
-        ["Competitor", "Fault", "Recall theirs", "Recall ours", "Diff. (sd)"],
-        [
-            [
-                NAME[r["competitor"]],
-                r["kind"],
-                n(r["recall_competitor"]),
-                n(r["recall_ours"]),
-                f"{float(r['diff']):+.2f} ({n(r['diff_sd'])})",
-            ]
-            for r in rows("results/v6/pv_matched.csv")
-        ],
-    )
-
-    keep = [
-        "optA_union (this run)",
-        "optA_outage (this run)",
-        "simple (this run)",
-        "v2021 (this run)",
-        "leloux_pub (stored)",
-        "rule_xy (stored)",
-        "AE NBM, EnergyFaultDetector 43ee4a2 (stored, 5 seeds)",
-    ]
-    care = {r["method"]: r for r in rows("results/review/J_care.csv") if r["subset"] == "all95"}
-    care_name = dict(
-        NAME,
-        **{
-            "optA_union (this run)": "Ours, final (outage or lasting loss)",
-            "optA_outage (this run)": "Ours, final, outage alarm only",
-        },
-    )
-    body = [
-        [
-            care_name[m],
-            "",
-            n(care[m]["score"], 3),
-            f"{n(care[m]['lo'], 3)}--{n(care[m]['hi'], 3)}",
-            f"{float(care[m]['detected_anomaly']):g}",
-            f"{float(care[m]['alarmed_normal']):g}",
-        ]
-        for m in keep
-    ]
-    # random baseline, EFD harness, 5 seeds: research/results/care_native.md (table of section 'native protocol')
-    body.append(["Random (5 seeds)", "", "0.513", "0.494--0.532", "11.4", "10"])
-    write("care", ["Method", "", "CARE score", "95\\% CI", "Anomalies found", "Normal alarmed"], body)
+    fa, rec, prec, dly = "FA/turbine-yr", "Recall", "Precision", "Delay med/P90 [d]"
 
     case_name = dict(NAME, ours="Ours, final", ours_unfolded="Ours, final, folded alarms kept")
     write(
@@ -253,10 +116,10 @@ def main():
         [
             "Method",
             "",
-            r"\shortstack{Notifications,\\count (/unit-yr)}",
-            r"\shortstack{Modules\\alarmed}",
-            r"\shortstack{1.6.7 first\\alarm}",
-            r"\shortstack{1.6.7 alarm\\days (rank)}",
+            stack("Notifications,", "count (/unit-yr)"),
+            stack("Modules", "notified"),
+            stack("1.6.7 first", "alarm or alert"),
+            stack("1.6.7 days", "with one (rank)"),
         ],
         [
             [
@@ -278,10 +141,22 @@ def main():
         for r in rows("results/split_baselines/wind.csv", variant="D_split", mode="published")
         if r["method"] == "ours_outage_type" or r["method"] == r["vs"]
     ]
-    pub_label = dict(NAME, peers_leloux="Peer rule (Leloux), 3 d, our reading")
+    pub_label = dict(NAME, peers_leloux=r"Peer rule (Leloux), 2\,d variant")
     per_test = {r["scope"]: r for r in rows("results/review/M2_leloux_pub_published.csv")}  # round-5 analysis M2
     body = []
     for r in pub_rows:
+        if r["method"] == "peers_leloux" and r["scope"] in per_test:  # published per-test rule, before its variant
+            t = per_test[r["scope"]]
+            body.append(
+                [
+                    NAME[r["scope"]],
+                    r"Peer rule (Leloux), 0\,d, published",
+                    n(t["fa_per_unit_year"]),
+                    n(t["recall"]),
+                    n(t["precision"]),
+                    f"{float(t['delay_median']):g}/{float(t['delay_p90']):g}",
+                ]
+            )
         body.append(
             [
                 NAME[r["scope"]],
@@ -292,19 +167,7 @@ def main():
                 f"{float(r['delay_median']):g}/{float(r['delay_p90']):g}",
             ]
         )
-        if r["method"] == "peers_leloux" and r["scope"] in per_test:  # published per-test rule after our reading
-            t = per_test[r["scope"]]
-            body.append(
-                [
-                    NAME[r["scope"]],
-                    "Peer rule (Leloux), 1 d, published",
-                    n(t["fa_per_unit_year"]),
-                    n(t["recall"]),
-                    n(t["precision"]),
-                    f"{float(t['delay_median']):g}/{float(t['delay_p90']):g}",
-                ]
-            )
-    write("wind_published_final", ["Fleet", "Method", fa, rec, prec, dly], body)
+    write("wind_published_final", ["Fleet", "Method", fa, rec, prec, dly], body, repeat_cols=1)
 
     # workload facts of the outage alarm at its stated cut, per farm (review analyses E)
     farm = dict(NAME, hot2025_withheld="Hill of Towie 2025 (withheld)")
@@ -313,13 +176,13 @@ def main():
         [
             "Fleet",
             "",
-            r"\shortstack{Openings\\(/turbine-yr)}",
-            r"\shortstack{False, raw\\(/turbine-yr)}",
-            r"\shortstack{False, exempt\\(/turbine-yr)}",
+            stack("Alarms", "(/turbine-yr)"),
+            stack("False, raw", "(/turbine-yr)"),
+            stack("False, exempt", "(/turbine-yr)"),
             "Precision",
-            r"\shortstack{Labelled faults\\(/turbine-yr)}",
-            r"\shortstack{Exempt share\\(of raw false)}",
-            r"\shortstack{Openings\\(/farm-week)}",
+            stack("Labelled faults", "(/turbine-yr)"),
+            stack("Exempt share", "(of raw false)"),
+            stack("Alarms", "(/farm-week)"),
         ],
         [
             [
@@ -337,87 +200,14 @@ def main():
         ],
     )
 
-    # load of every output of the final method at its stated settings, wind (round-4 analysis L9)
-    write(
-        "outputs",
-        [
-            "Fleet",
-            "",
-            r"\shortstack{Outage openings\\(/turbine-yr)}",
-            r"\shortstack{Lasting-loss openings\\(/turbine-yr)}",
-            r"\shortstack{Data alarms\\(/turbine-yr)}",
-            r"\shortstack{Report lines\\(/turbine-yr)}",
-            r"\shortstack{Fleet-wide events\\(/farm-yr)}",
-        ],
-        [
-            [
-                farm.get(r["fleet"], "Hill of Towie 2025 (withheld)"),
-                "",
-                n(r["outage_openings_per_ty"]),
-                n(r["persistent_openings_per_ty"]),
-                n(r["data_alarms_per_ty"]),
-                n(r["slow_loss_lines_per_ty"]),
-                n(r["events_per_farm_year"]),
-            ]
-            for r in rows("results/review/L9_workload.csv")
-        ],
-    )
-
-    # ESWA 2024 reference row (post-hoc, pre-stated): published two-sided flag, matched against our outage alarm
-    ew = "results/eswa2024_reference/"
-    pub = {r["scope"]: r for r in rows(ew + "wind_published.csv", method="safeband")}
-    write(
-        "eswa_wind",
-        ["Fleet", "", "ESWA FA/unit-yr", "ESWA recall", "Ours, same count", "Diff. [95\\% CI]"],
-        [
-            [
-                NAME[r["scope"]],
-                "",
-                n(pub[r["scope"]]["fa_per_unit_year"]),
-                n(r["recall"]),
-                n(r["recall"] and float(r["recall"]) + float(r["diff_recall_ours_minus_comp"])),
-                ci(r["diff_recall_ours_minus_comp"], r["ci_lo"], r["ci_hi"]),
-            ]
-            for r in rows(ew + "wind_matched.csv", vs="safeband", method="safeband")
-        ],
-    )
-    # PV: recall under the wind credit rule (new opening required; round-4 L5), alarm rates at published settings
-    pv = {(r["method"], r["type"]): r for r in rows(ew + "pv_published.csv", vs="safeband")}
-    l5 = {(r["method"], r["kind"]): r for r in rows("results/review/L5_eswa_pv_credit.csv", rule="strict_new_opening")}
-    our_type = {"outage": "outage", "step": "persistent", "ramp": "persistent"}  # ramp: our lasting-loss alarm
-    write(
-        "eswa_pv",
-        [
-            "Fault",
-            "",
-            r"\shortstack{ESWA\\recall}",
-            r"\shortstack{ESWA\\FA/unit-yr}",
-            r"\shortstack{Ours\\recall}",
-            r"\shortstack{Ours\\FA/unit-yr}",
-            "Diff. [95\\% CI]",
-        ],
-        [
-            [
-                k,
-                "",
-                n(l5["safeband", k]["mean"]),
-                n(pv["safeband", "outage"]["fa_per_unit_year"]),
-                n(l5["ours", k]["mean"]),
-                n(pv["ours", our_type[k]]["fa_per_unit_year"]),
-                ci(*(l5["ours minus safeband", k][c] for c in ("mean", "ci_lo", "ci_hi"))),
-            ]
-            for k in ("outage", "step", "ramp")
-        ],
-    )
-
     # on-delay ablation (review analyses B): pooled wind, each pair at the same false-alarm count
     trig = {
-        "ours_1d": ("Ours", "1 d"),
-        "ours_3d": ("Ours", "3 d"),
-        "rule_xy": ("Duration rule", "3 d"),
-        "rule_xy_1d": ("Duration rule", "1 d"),
-        "peers_leloux": ("Peer rule (Leloux)", "3 d"),
-        "leloux_pub": ("Peer rule (Leloux)", "1 d"),
+        "ours_1d": ("Ours", r"0\,d"),
+        "ours_3d": ("Ours", r"2\,d"),
+        "rule_xy": ("Duration rule", r"2\,d"),
+        "rule_xy_1d": ("Duration rule", r"0\,d"),
+        "peers_leloux": ("Peer rule (Leloux)", r"2\,d"),
+        "leloux_pub": ("Peer rule (Leloux)", r"0\,d"),
     }
     keep = [
         "ref ours_1d vs rule_xy published (as split_baselines)",
@@ -449,7 +239,7 @@ def main():
                 ci(*d),
                 "all (Pen., Kel.)"
                 if k == "ref ours_1d vs Leloux published"
-                else {"all": "all", "2": "2 cal. d", "3-6": "3--6 cal. d", ">=7": r"$\ge$7 cal. d"}[stops],
+                else {"all": "all", "2": r"2 cal.\ d", "3-6": r"3--6 cal.\ d", ">=7": r"$\ge$7 cal.\ d"}[stops],
                 r["n_faults"].split(".")[0],
             ]
         )
@@ -457,34 +247,35 @@ def main():
     for r in rows("results/review/M1_deficit_day_bins.csv", scope="pooled", bin_kind="deficit_days_c3"):
         body.append(
             [
-                "Ours, 1 d",
-                "Ours, 3 d",
+                r"Ours, 0\,d",
+                r"Ours, 2\,d",
                 body[-1][2],
                 n(r["recall_1d"]),
                 n(r["recall_3d"]),
                 ci(r["diff_1d_minus_3d"], r["diff_lo"], r["diff_hi"]),
-                {"0-1": "0--1 def. d", "2": "2 def. d", ">=3": r"$\ge$3 def. d"}[r["bin"]],
+                {"0-1": r"0--1 def.\ d", "2": r"2 def.\ d", ">=3": r"$\ge$3 def.\ d"}[r["bin"]],
                 r["n_faults"],
             ]
         )
     write(
         "ondelay",
         [
-            "A (trigger)",
-            "B (trigger)",
+            "A (on-delay)",
+            "B (on-delay)",
             "FA/turbine-yr",
             "Recall A",
             "Recall B",
-            "A $-$ B [95\\% CI]",
+            r"A $-$ B [95\,\% CI]",
             "Stops",
             "Faults",
         ],
         body,
+        repeat_cols=2,
     )
 
     write(
         "withheld",
-        ["Competitor", "", "Matchable", "Recall ours", "Recall theirs", "Diff. [95\\% CI]", "Holm $p$"],
+        ["Competitor", "", "Matchable", "Recall ours", "Recall theirs", r"Diff. [95\,\% CI]", "Holm $p$"],
         [
             [
                 NAME[r["competitor"]],
@@ -502,22 +293,6 @@ def main():
                 ),
             ]
             for r in rows("results/withheld_hot2025/summary.csv")
-        ],
-    )
-
-    write(
-        "diag",
-        ["Fleet", "", "Faults", "Recall combined", "Recall outage alarm", "Days under combined alarm"],
-        [
-            [
-                NAME[r["fleet"]],
-                "",
-                r["n_episodes"],
-                n(r["recall_combined"]),
-                n(r["recall_outage_type"]),
-                n(r["combined_state_share_of_unit_days"]),
-            ]
-            for r in rows("results/types/diag.csv")
         ],
     )
 

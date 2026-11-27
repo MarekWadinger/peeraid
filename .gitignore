@@ -122,6 +122,8 @@ celerybeat.pid
 # Environments
 .env
 .venv
+# Separate interpreters of external baselines (.venv-efd, .venv-reshift, .venv-safeband)
+.venv-*/
 env/
 venv/
 ENV/
@@ -201,5 +203,5 @@ safety-report.json
 # Experiment runs: commit config/meta/result JSON, keep bulky outputs out of git
 results/**/artifacts/
 
-# Public datasets downloaded by scripts/fetch_*.py (never committed)
-data/external/
+# Public datasets downloaded by scripts/fetch_*.py (never committed); a symlink to the main checkout's in worktrees
+data/external

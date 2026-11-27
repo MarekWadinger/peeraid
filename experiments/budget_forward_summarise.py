@@ -1,4 +1,3 @@
-# type: ignore
 # ruff: noqa: E501
 """Tables of ``budget_forward_prestatement.md`` into ``results/budget_forward/*.csv`` from the latest clean run.
 Run: ``uv run python experiments/budget_forward_summarise.py``."""

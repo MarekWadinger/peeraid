@@ -1,7 +1,7 @@
 # bench protocol: unified benchmark, every method on every labelled fleet (AI working note)
 
-AI working note (`research/AI_USE.md`, not edited here); not paper text. Committed BEFORE any bench run.
-Closes the gap "no cross-frame ranking" of `research/results/benchmark_table.md`: the jam and the jreal method sets ran
+AI working note ([`research/AI_USE.md`](../research/AI_USE.md), not edited here); not paper text. Committed BEFORE any bench run.
+Closes the gap "no cross-frame ranking" of the earlier benchmark table (superseded by [`research/results/bench.md`](../research/results/bench.md)): the jam and the jreal method sets ran
 on different fleets; here both run on the same fleets, same fold, same scorer.
 
 ## Status of the evidence (stated plainly)

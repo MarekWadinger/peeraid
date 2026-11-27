@@ -1,18 +1,23 @@
-# Anomaly Detection for PV Systems with Contamination Self-Tuning
+# Fleet peer monitoring at the operator's alarm budget
 
 [![CI](https://github.com/MarekWadinger/pv-contamination-tuning-ad/actions/workflows/ci.yml/badge.svg)](https://github.com/MarekWadinger/pv-contamination-tuning-ad/actions/workflows/ci.yml)
 
-Our framework provides robust anomaly detection capabilities tailored for photovoltaic (PV) systems, addressing both abrupt and gradual changes while dynamically adjusting for contamination.
+Code and manuscript for *Fleet peer monitoring at the operator's alarm budget: monitors compared at an equal
+false-alarm rate on recorded wind turbine stops* (M. Wadinger, M. Kvasnica; for Control Engineering Practice).
 
-An accurate estimation of contamination rates is crucial for effective anomaly detection, yet often challenging to obtain. To overcome this challenge, our framework adopts a two-tiered approach:
+A fleet of nominally identical units (wind turbines, PV strings, inverters or modules) is monitored on daily energy.
+Each valid day, a unit's **peer deficit** is its energy over the same-day median of its peer group, minus one; days of
+low fleet energy are skipped. The deficit is taken relative to a per-unit baseline (the median of the unit's own
+deficit over its last 90 valid days), and two separate alarms run on it:
 
-1. Global Modeling: We first establish a global model of the PV system's behavior, enabling the assessment of individual panel deviations from this overarching pattern.
-2. Local Estimation: Next, we delve into the specific behavior of individual PV panels, incorporating estimated contamination levels. This approach enhances detection accuracy while mitigating biases.
+- an undelayed **outage alarm**: opens on one valid day more than 0.5 below the baseline (rolling baseline);
+- a **lasting-loss alarm**: opens when the 7-day median is more than 0.05 below the baseline and closes at 0.025
+  (protected baseline that does not learn while the unit is in alarm).
 
-Our framework is versatile, suitable for various scenarios where uniform signal behavior and consistent measurement are expected.
-
-The paper's current method (separate outage and lasting-loss alarms on the peer deficit) lives in
-`src/anomalydetection/simple_rule.py` and `src/anomalydetection/alarm_types.py`; the library described below is the 2021 method.
+Beside them: a monthly slow-loss report, fleet-wide event folding and a data alarm. Because the two alarms are
+separate, a standing lasting-loss alarm cannot hide a new outage. The paper compares this monitor with published fleet
+monitors at an equal false-alarm rate per turbine-year on 293 recorded fault stops of three public wind farms, and
+tests whether a threshold set in advance holds the operator's alarm budget. All thresholds are ours.
 
 Having an issue? Report an [Issue](https://github.com/MarekWadinger/pv-contamination-tuning-ad/issues) or feel free to contribute.
 
@@ -26,13 +31,58 @@ cd pv-contamination-tuning-ad
 make install   # uv sync --all-groups + pre-commit hooks
 ```
 
-The case-study data (156 SolarEdge modules, daily yields, 2021-06-17 to 2022-02-16) ships in `data/se_daily.json`
+Reproduce the paper: `make journal` (tables, figures and `paper/journal/main.pdf` from the stored result runs). The
+figure PDFs are committed. Two figures (`baselines_t13`, `masking`) read the raw Hill of Towie data; `make data`
+downloads it (~0.6 GB and ~10 min per year, 2016-2024), and without it `make journal` keeps the committed PDFs.
+
+The case-study data (156 SolarEdge modules, daily yields, 2021-06-17 to 2022-02-16) ships in [`data/se_daily.json`](data/se_daily.json)
 and is the only copy: the SolarEdge data API it came from is dead, so
 `uv run python -m anomalydetection.se_api_download` (with `SE_API_URL` from `.env.example`) documents provenance only.
 
-Reproduce the paper: `make journal` (tables, figures and `paper/journal/main.pdf` from the stored result runs).
+## Usage: the fleet peer monitor
 
-## Usage
+The monitor lives in [`src/anomalydetection/simple_rule.py`](src/anomalydetection/simple_rule.py) (peer deficit and baselines) and
+[`src/anomalydetection/alarm_types.py`](src/anomalydetection/alarm_types.py) (the alarm types). Inputs are daily frames with columns `(feature, unit)`;
+`feature="Values"` is the daily energy. Pass `outage_baseline="rolling", persistent_baseline="frozen"` for the
+paper's final form (the code calls the lasting-loss alarm `"persistent"`).
+
+```python
+from anomalydetection.alarm_types import (
+    data_alarms,
+    fleet_wide_events,
+    slow_loss_reports,
+    unit_alarm_episodes,
+)
+from anomalydetection.anomaly_detection import json_to_df
+
+df = json_to_df("data/se_daily.json")  # days x (feature, module)
+history, monitor = (
+    df.iloc[:60],
+    df.iloc[60:],
+)  # warm-up history, then the monitored days
+
+# outage and lasting-loss alarm episodes: columns unit, open, close, type ("outage" or "persistent")
+episodes = unit_alarm_episodes(
+    history, monitor, outage_baseline="rolling", persistent_baseline="frozen"
+)
+events, folded = fleet_wide_events(
+    episodes, units=list(df["Values"].columns)
+)  # >= 30 % of a group on one day
+reports = slow_loss_reports(history, monitor)  # monthly slow-loss report lines
+missing = data_alarms(
+    monitor
+)  # unit missing >= 2 days while >= 50 % of its peers report
+```
+
+Peer groups default to the string (`groups="string"`, read from the unit name); pass `groups="fleet"` for one group
+(a wind farm) or a dict unit → group. The competitors are in [`competitors.py`](src/anomalydetection/competitors.py) and [`peer.py`](src/anomalydetection/peer.py); episode and ticket
+metrics in [`episodes.py`](src/anomalydetection/episodes.py).
+
+## The 2021 reference method
+
+The project began with the 2021 method (Wadinger, ŠVK 2021, see [`publications/svk_2021.pdf`](publications/svk_2021.pdf)): a global detector fitted on the pooled fleet, then a local
+detector per unit with a contamination estimated from the fleet. In the paper it is only a reference row. Its usage
+follows.
 
 ### 1. Preprocessing and feature engineering on input data
 
@@ -101,9 +151,9 @@ from anomalydetection.anomaly_detection import evaluate_model
 df_outliers, df_scores = evaluate_model(clf_models, df_test)
 ```
 
-## Output processing
+### Output processing
 
-### List significantly anomalous modules
+#### List significantly anomalous modules
 
 Optional parameters:
 
@@ -115,7 +165,7 @@ from anomalydetection.anomaly_detection import list_most_anomalous
 most_anomalous = list_most_anomalous(df_outliers, min_anomalies=10)
 ```
 
-### Plot time-series and SMA of significantly anomalous modules
+#### Plot time-series and SMA of significantly anomalous modules
 
 Optional parameters:
 
@@ -129,7 +179,7 @@ from anomalydetection.anomaly_detection import plot_anomaly
 plot_anomaly(df_outliers, df_scores, window=7, min_anomalies=10)
 ```
 
-### Report printout
+#### Report printout
 
 ```python
 from anomalydetection.anomaly_detection import report_anomaly
@@ -137,7 +187,7 @@ from anomalydetection.anomaly_detection import report_anomaly
 report_anomaly(df_outliers)
 ```
 
-## Keep the model ensemble
+### Keep the model ensemble
 
 ```python
 from anomalydetection.core.model import load_model, save_model
@@ -146,7 +196,7 @@ save_model(clf_models, "clf_models.joblib")
 clf_models = load_model("clf_models.joblib")
 ```
 
-## Tidy detection
+### Tidy detection
 
 Too much programming? We have you covered. Any optional args from before are legit.
 
@@ -163,7 +213,7 @@ make help       # list all targets
 make validate   # lint + typecheck + test + security
 make test-cov   # tests with coverage report
 make pre-commit # run every hook on all files
-make worktree NAME=feat/x  # new branch from origin/main in its own worktree (one per parallel session)
+make worktree NAME=feat/x  # new branch from the current HEAD (or BASE=<ref>) in its own worktree (one per parallel session)
 make experiment EXP=smoke  # run experiments/smoke.py with smoke.toml into results/smoke/<run_id>/
 ```
 

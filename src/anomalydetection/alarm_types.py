@@ -100,6 +100,9 @@ def unit_alarm_episodes(
     ``outage_baseline`` / ``persistent_baseline`` give each type its own baseline (variant D of
     ``experiments/split_baselines_prestatement.md``); None means ``baseline``. When they differ, the rule is simulated
     once per baseline kind and each type is read from its own run (each run's baseline is frozen by its own alarm).
+    The paper's method is ``outage_baseline="rolling", persistent_baseline="frozen"`` (option A); pass both. The
+    default (both frozen) is the earlier single-baseline variant, kept so that recorded runs that rely on it still
+    reproduce.
 
     Outage opens on a valid day with x < -d_big and closes on the first valid day with x >= -d_big. Persistent loss
     opens when the median of x over the last n valid days is < -d_small and closes when it is >= -d_small / 2. No

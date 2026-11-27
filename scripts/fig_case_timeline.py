@@ -1,11 +1,13 @@
 """Module 1.6.7 of the SolarEdge fleet over time, with the alarm openings of each method (double column, text width).
 
 Top panel: the module's yield over the median of its string (dots: daily; line: 7-day median; only days with a
-string median of at least 1.5 kWh), from ``results/journal_extras/case_ratio.csv``. From late October the string
-median stays below 1.5 kWh on almost every day (winter), so the ratio is not computed there; the gap is annotated.
+string median of at least 1.5 kWh), from ``results/journal_extras/case_ratio.csv``. After 25 Oct the string median
+is below 1.5 kWh on every day (winter), so the ratio is not computed there; the gap is annotated. No line at 1.0 (the
+tick marks it); the only reference line is 0.97, the level the 16 Aug marker refers to.
 A marker on the line shows 16 Aug 2021, the first day the 7-day ratio is below 0.97; the shaded span is the 60-day
 history that no method scores (it ends on 15 Aug). Dotted line (top panel): 5 Aug 2021 (the 2021 paper's
-in-sample date).
+in-sample date), labelled inside the panel so the figure needs no top margin; the history label sits in the empty
+top-left of the lower panel, clear of that line.
 
 Lower panel: one row per method with its alarm openings on this module (``results/journal_extras/case_story.csv``);
 ours split by alarm type in orange, the 2021 method and the competitors in grey. Each method's first alarm on 1.6.7
@@ -37,7 +39,7 @@ FINAL = ROOT / "results" / "journal_extras" / "case_final.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 
 WIDTH_MM = figstyle.TEXT_MM
-HEIGHT_MM = 92.0
+HEIGHT_MM = 84.0
 MM_PER_INCH = figstyle.MM_PER_INCH
 
 ACCENT = "#d95926"
@@ -60,7 +62,7 @@ ROWS: list[tuple[str, str | None, str, bool]] = [
     ("ours", "data", "Ours, data problem", False),
     ("v2021", None, "2021 method", True),
     ("rule_xy", None, "Duration rule", True),
-    ("peers_leloux", None, "Peer rule (Leloux),\n3-day on-delay", True),
+    ("peers_leloux", None, "Peer rule (Leloux),\n2-day on-delay", True),
     ("ali_peer_index", None, "Ali peer index", True),
 ]
 MARKER = {"outage": "v", "persistent": "s", "data": "D"}
@@ -79,7 +81,6 @@ def draw_ratio(ax: Axes, ratio: pd.DataFrame) -> None:
     """Top panel: daily and 7-day median ratio of module 1.6.7 to its string median, with the data gap annotated."""
     ax.plot(ratio["date"], ratio["ratio"], ls="none", marker="o", ms=1.4, color=GREY_EDGE, zorder=2)
     ax.plot(ratio["date"], ratio["ratio_7d"], color=INK, lw=1.1, zorder=3)
-    ax.axhline(1.0, color=GREY_EDGE, lw=0.5, zorder=1)
     ax.axhline(0.97, color=GREY_EDGE, lw=0.5, ls=(0, (2, 2)), zorder=1)
     ax.set_ylim(0.0, 1.15)
     ax.set_ylabel("Ratio to string median", fontsize=FS, color=INK)
@@ -87,20 +88,17 @@ def draw_ratio(ax: Axes, ratio: pd.DataFrame) -> None:
     if len(first):
         y = float(first.iloc[0])
         ax.plot([RATIO_FIRST], [y], marker="o", ms=3.2, mfc="white", mec=INK, mew=0.8, zorder=4)
-        ax.annotate("16 Aug: 7-day ratio\nfirst below 0.97", xy=(RATIO_FIRST, y), xytext=(RATIO_FIRST - pd.Timedelta(
+        ax.annotate("16 Aug:\n7-day ratio\nfirst below 0.97", xy=(RATIO_FIRST, y), xytext=(RATIO_FIRST - pd.Timedelta(
             days=55), 0.6), fontsize=FS, color=INK, ha="left", va="center",
             arrowprops={"arrowstyle": "-", "color": INK_SOFT, "lw": 0.5, "shrinkA": 1, "shrinkB": 2})  # fmt: skip
-    last = ratio.dropna(subset=["ratio_7d"])["date"].max()
+    last = ratio.dropna(subset=["ratio"])["date"].max()
     end = ratio["date"].max()
     ax.annotate("", xy=(end, 0.82), xytext=(last + pd.Timedelta(days=2), 0.82),
                 arrowprops={"arrowstyle": "|-|", "color": INK_SOFT, "lw": 0.6, "mutation_scale": 2.5,
                             "shrinkA": 0, "shrinkB": 0})  # fmt: skip
     mid = last + (end - last) / 2
-    ax.text(mid, 0.76, f"no ratio from {last + pd.Timedelta(days=1):%-d %b}: string median\nbelow 1.5 kWh "
-            "on almost every day\n(winter); module data continue", fontsize=FS, color=INK_SOFT, ha="center",
-            va="top")  # fmt: skip
-    ax.text(ratio["date"].iloc[1], 0.06, f"history (not scored), to {ratio['date'].iloc[HISTORY_ROWS - 1]:%-d %b}",
-            fontsize=FS, color=INK_SOFT)  # fmt: skip
+    ax.text(mid, 0.76, f"no ratio after {last:%-d %b}: string median\nbelow 1.5 kWh every day (winter);\n"
+            "module data continue", fontsize=FS, color=INK_SOFT, ha="center", va="top")  # fmt: skip
 
 
 def draw_events(ax: Axes, story: pd.DataFrame, first: dict[str, pd.Timestamp]) -> None:
@@ -126,7 +124,8 @@ def draw_events(ax: Axes, story: pd.DataFrame, first: dict[str, pd.Timestamp]) -
             ax.text(float(mdates.date2num(t)) - 3.5, y, f"first {t:%-d %b}", fontsize=FS, color=INK, ha="right",
                     va="center", zorder=5)  # fmt: skip
         n = len(d)
-        count = "no alarm" if n == 0 else f"{n} alarm{'s' if n != 1 else ''}"
+        noun = "alert" if kind == "persistent" else "alarm"  # the lasting-loss output is an operator alert
+        count = f"no {noun}" if n == 0 else f"{n} {noun}{'s' if n != 1 else ''}"
         ax.text(1.005, y, f"{label}: {count}", transform=ax.get_yaxis_transform(), fontsize=FS,
                 color=ACCENT_EDGE if ours else INK_SOFT, va="center", ha="left", linespacing=1.0)  # fmt: skip
     ax.set_ylim(-0.7, len(ROWS) - 0.3)
@@ -166,12 +165,15 @@ def main() -> None:
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     a1.axvline(PAPER_2021, color=GREY_DARK, lw=0.7, ls=(0, (1, 2)), zorder=2)
-    a1.text(PAPER_2021, 1.17, "5 Aug: in-sample date\nof the 2021 paper", ha="center", va="bottom", fontsize=FS,
-            color=INK_SOFT, clip_on=False)  # fmt: skip
+    a1.text(PAPER_2021 + pd.Timedelta(days=2), 0.2, "5 Aug: in-sample date\nof the 2021 paper", ha="left",
+            va="center", fontsize=FS, color=INK_SOFT)  # fmt: skip
+    hist_last = ratio["date"].iloc[HISTORY_ROWS - 1]
+    a2.text(ratio["date"].iloc[1], len(ROWS) - 1, f"history (not scored),\nto {hist_last:%-d %b}",
+            fontsize=FS, color=INK_SOFT, va="center")  # fmt: skip
     a2.set_xlim(ratio["date"].iloc[0], ratio["date"].iloc[-1])
     a2.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     a2.xaxis.set_major_locator(mdates.MonthLocator())
-    fig.subplots_adjust(left=0.07, right=0.765, top=0.89, bottom=0.08)
+    fig.subplots_adjust(left=0.07, right=0.765, top=0.985, bottom=0.088)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "case_timeline.pdf")
     fig.savefig(OUT_DIR / "case_timeline.png", dpi=300)

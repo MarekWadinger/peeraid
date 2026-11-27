@@ -6,7 +6,8 @@ baseline follows d and opens only a few outage alarms (``research/results/hot_fa
 the false alarms: openings outside labelled faults and outside logged non-fault stops.
 (b) Turbine T17, 2019-12-15 to 2020-08-10: a labelled fault stop of 106 days; the rolling baseline learns the stop
 within ~45 valid days and its outage alarm closes while the fault continues, the protected baseline keeps it open.
-Titles state each panel's takeaway with the numbers computed from the data.
+Numbers are computed from the data: (a) states its false alarms in the title and at the row ends, (b) its closing
+dates at the bar ends (its one-line title gives only the unit and the period).
 
 Everything comes from the library: the v6 Hill of Towie fold (``hill_of_towie_fault_labels``, history = the first
 year), the exempt stops of ``load_hill_of_towie`` (commanded, grid, environment, unavailable), the outage type of
@@ -45,7 +46,7 @@ OUT_DIR = ROOT / "paper" / "figures"
 STEM = "baselines_t13"
 
 WIDTH_MM = figstyle.TEXT_MM
-HEIGHT_MM = 78.0
+HEIGHT_MM = 74.0
 
 # Palette of scripts/graphical_abstract.py, sizes of scripts/figstyle.py. Both baselines are ours: orange family,
 # told apart by line style and ink (protected: dark, dashed; rolling: orange, solid). Labelled faults are neutral grey.
@@ -219,7 +220,7 @@ def _intervals(ax: Axes, f: Fleet, unit: str, lo: pd.Timestamp, hi: pd.Timestamp
                     solid_capstyle="butt", zorder=5)  # fmt: skip
             _marker(ax, [_x(a)], yy, protected)
             if pd.notna(z) and _x(lo) <= end <= _x(hi) and end - _x(a) >= LONG_DAYS:
-                ax.text(end + 3.0, yy, f"closes {_day(z).day} {_day(z):%b}", fontsize=FS_SMALL, color=INK_SOFT,
+                ax.text(end + 3.0, yy, f"clears {_day(z).day} {_day(z):%b}", fontsize=FS_SMALL, color=INK_SOFT,
                         va="center", zorder=7, bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6,
                                                      "alpha": 0.85})  # fmt: skip
 
@@ -239,7 +240,7 @@ def _months(ax: Axes, fmt: str) -> None:
 def _rows(ax: Axes, rows: tuple[float, float], named: bool) -> None:
     """y ticks of d plus the two alarm rows, labelled like ticks when ``named``."""
     ticks = [-1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0]
-    names = ["alarms, $b_{\\mathrm{prot}}$", "alarms, $b_{\\mathrm{roll}}$"] if named else ["", ""]
+    names = ["alarms, $b^{\\mathrm{prot}}$", "alarms, $b^{\\mathrm{roll}}$"] if named else ["", ""]
     ax.set_yticks([*ticks, *rows], [f"{t:.1f}".replace("-", "−") for t in ticks] + names)
     for lab in ax.get_yticklabels()[len(ticks) :]:
         lab.set_color(INK)
@@ -272,7 +273,7 @@ def main() -> None:
     figstyle.apply()
     f = load_fleet()
     fig = plt.figure(figsize=(WIDTH_MM / figstyle.MM_PER_INCH, HEIGHT_MM / figstyle.MM_PER_INCH))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], left=0.115, right=0.985, bottom=0.09, top=0.8, wspace=0.3)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], left=0.115, right=0.985, bottom=0.095, top=0.844, wspace=0.3)
     rows = (-1.38, -1.72)
     for k, (unit, lo, hi) in enumerate((PANEL_A, PANEL_B)):
         ax = fig.add_subplot(gs[0, k])
@@ -284,7 +285,7 @@ def main() -> None:
         name = unit.split(".")[-1]
         if k == 0:
             _openings(ax, f, unit, lo, hi, rows)
-            _months(ax, "%b %Y")
+            _months(ax, "%b")
             _gap(ax, f, unit, _day("2018-11-01"))
             n_p, f_p = _counts(f, f.outage_protected, unit, lo, hi)
             n_r, f_r = _counts(f, f.outage_rolling, unit, lo, hi)
@@ -299,8 +300,9 @@ def main() -> None:
             days = int((longest["end"] - longest["onset"]).days)
             c_r = _closing(f, f.outage_rolling, unit, lo, hi)
             c_p = _closing(f, f.outage_protected, unit, lo, hi)
-            closes = f"closes {c_r.day} {c_r:%b} (rolling), {c_p.day} {c_p:%b} (protected)"
-            title = f"(b) {name}, {days}-day fault:\n{closes}"
+            # One line like (a): the closing dates stand at the bar ends, the period gives the year.
+            title = f"(b) {name}, {lo:%b %Y}–{hi:%b %Y}: a long fault stop"
+            print(f"(b) {days}-day fault; outage alarm closes {c_r.date()} (rolling), {c_p.date()} (protected)")
         ax.text(0.0, 1.03, title, transform=ax.transAxes, fontsize=FS_MAIN, color=INK, ha="left", va="bottom",
                 linespacing=1.15)  # fmt: skip
         print(f"{unit} {lo.date()}..{hi.date()}: {n_fault} fault episodes, {n_ex} exempt stops")

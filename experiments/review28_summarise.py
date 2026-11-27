@@ -2,9 +2,10 @@
 # ruff: noqa: E501
 """Tables of ``review28_prestatement.md`` (N1) into ``results/review28/*.csv`` from the latest clean run of ``review28``.
 Intervals: paired unit x month bootstrap, 2000 draws (``review_summarise.compare``).
-Run: ``uv run python experiments/review28_summarise.py``. EXPLORATORY."""
+Run: ``uv run python experiments/review28_summarise.py [review28_limited]``. EXPLORATORY."""
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -26,7 +27,9 @@ NATIVE = (("papatheou_native", "papatheou_port"), ("rule_xy_native", "rule_xy"),
 PAIRS = tuple(("ours_1d", n) for n, _ in NATIVE) + NATIVE
 
 if __name__ == "__main__":
-    res = rs.wind_run("review28")
+    name = sys.argv[1] if len(sys.argv) > 1 else "review28"  # review28 or the post hoc review28_limited
+    tag = "N1" if name == "review28" else "N1_limited"
+    res = rs.wind_run(name)
     fl = {k: v for k, v in res.items() if not k.startswith("_")}
     modes = ["published"] + sorted(
         {r["mode"] for r in fl["hot"]["rows"] if r["mode"] != "published"},
@@ -36,18 +39,13 @@ if __name__ == "__main__":
     for mode in modes:
         for m in METHODS:
             t = rs.compare(fl, (m, mode), None, {"mode": mode, "method": m}, bins=("all",))
-            for x in t:
-                if x["scope"] == "pooled":
-                    x["false_exempt_per_uy"] = (
-                        x.get("false_a", float("nan")) / x["unit_years"] if "unit_years" in x else None
-                    )
-                    pooled.append(x)
+            pooled += [x for x in t if x["scope"] == "pooled"]
         if mode == "published":
             continue
         for a, b in PAIRS:
             t = rs.compare(fl, (a, mode), (b, mode), {"mode": mode, "a": a, "b": b}, bins=("all",))
             diffs += [x for x in t if x["scope"] in ("pooled", *fl)]
     OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(pooled).to_csv(OUT / "N1_pooled_recall.csv", index=False)
-    pd.DataFrame(diffs).to_csv(OUT / "N1_differences.csv", index=False)
+    pd.DataFrame(pooled).to_csv(OUT / f"{tag}_pooled_recall.csv", index=False)
+    pd.DataFrame(diffs).to_csv(OUT / f"{tag}_differences.csv", index=False)
     print(res["_run"], res["_commit"], {f: v.get("curve_units") for f, v in fl.items()})

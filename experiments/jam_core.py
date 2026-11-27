@@ -49,7 +49,8 @@ LAG = 2
 EPS_GRID = (0.1, 0.25, 0.5, 1.0)
 PRIMARY_EPS = 0.5
 STATS = ("daily_z", "leloux", "conformal_rank", "fast")
-DATA = Path("data/external")
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "external"
 
 
 def _sibling(name: str):
@@ -66,7 +67,6 @@ _jpv = _sibling("jpv_core")
 _jreal = _sibling("jreal_core")
 _b = _jreal._b
 _sk = _jreal._sk
-_sb = None  # d5sb_core, loaded on first use of safeband (needs the side venv)
 
 
 def budget_of(eps: float) -> float:

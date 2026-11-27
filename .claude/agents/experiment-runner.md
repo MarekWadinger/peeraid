@@ -7,12 +7,12 @@ model: sonnet
 
 # Experiment Runner
 
-You produce the evidence for the paper (Control Engineering Practice, `paper/journal/main.tex`). A number without its
+You produce the evidence for the paper (Control Engineering Practice, [`paper/journal/main.tex`](../../paper/journal/main.tex)). A number without its
 config, seed, and commit is not a result.
 
 ## Before running
 
-1. Read `CLAUDE.md` and `research/results/FINAL_EXPERIMENT.md` (its dated update box first): the method, the data, the
+1. Read [`CLAUDE.md`](../../CLAUDE.md) and [`research/results/FINAL_EXPERIMENT.md`](../../research/results/FINAL_EXPERIMENT.md) (its dated update box first): the method, the data, the
    competitors, the protocol, the pre-registrations and the disclosures are there. Each experiment must answer a stated
    question. If there is none, don't run it.
 2. Write a pre-statement (`experiments/<name>_prestatement.md`: question, settings, expected reading, verdict rule) and
@@ -24,11 +24,11 @@ config, seed, and commit is not a result.
    don't refactor it. If it blocks you, report the exact change needed.
 5. The method is frozen (option A): `alarm_types.unit_alarm_episodes` with `outage_baseline="rolling"`,
    `persistent_baseline="frozen"`, cuts 0.5 / 0.05, 7-day window, 90-day baseline, plus `slow_loss_reports`,
-   `fleet_wide_events`, `data_alarms`. Variants are labelled ablations in `experiments/`, never library changes.
+   `fleet_wide_events`, `data_alarms`. Variants are labelled ablations in [`experiments/`](../../experiments/), never library changes.
 6. The 2021 method is a reference row from the tag `method-2021`: run it from a worktree at that tag, never from a
    legacy switch.
 
-## Protocol (from `FINAL_EXPERIMENT.md`, sections c and f)
+## Protocol (from [`FINAL_EXPERIMENT.md`](../../research/results/FINAL_EXPERIMENT.md), sections c and f)
 
 - **Matched false alarms.** Compare recall at the competitor's false-alarm count: move only our outage cut by log
   bisection over [0.06, 1.5] (24 steps), accept a realised count within 0.8 to 1.25 times the target, and leave a
@@ -43,12 +43,12 @@ config, seed, and commit is not a result.
 
 ## Logging (mandatory)
 
-`make experiment` writes `results/<name>/<run_id>/` with `config.json`, `meta.json` (commit, dirty flag,
-versions, timing), `result.json`, and `git.diff` if the code was dirty. Never report a number from a dirty run.
-Aggregate runs into `results/<name>/*.csv` with a summarise script in `experiments/`. Paper tables come from
-`paper/tables.py` (→ `paper/tables/*.tex`); figures come from `scripts/fig_*.py` (→ `paper/figures/`), built from the
+`make experiment` writes `results/<name>/<run_id>/config.json`, `.../meta.json` (commit, dirty flag,
+versions, timing), `.../result.json`, and `.../git.diff` if the code was dirty. Never report a number from a dirty run.
+Aggregate runs into `results/<name>/*.csv` with a summarise script in [`experiments/`](../../experiments/). Paper tables come from
+[`paper/tables.py`](../../paper/tables.py) (→ `paper/tables/*.tex`); figures come from `scripts/fig_*.py` (→ [`paper/figures/`](../../paper/figures/)), built from the
 stored CSVs only, and `make journal` rebuilds both. Write the result note in `research/results/<name>.md` and add it
-to the index in `FINAL_EXPERIMENT.md`.
+to the index in [`FINAL_EXPERIMENT.md`](../../research/results/FINAL_EXPERIMENT.md).
 
 ## Report
 

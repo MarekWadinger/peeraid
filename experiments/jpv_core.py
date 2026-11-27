@@ -15,7 +15,7 @@ the rest; strictly causal forward pass (day t uses rows <= t).
 - ``syn``: E12 H1 (heterogeneity 0.5, noise ramp x20), groups = fleet, history = first 60 days.
 - ``ho``: held-out fresh PVDAQ 9069 inverters (2017-2020), strings with >= 50 % valid days, history 2017.
 
-Scenarios on a fold (E12 protocol, ``e12_heldout._pvdaq``): the fixed label-free rule ``_pvdaq_events`` finds the real
+Scenarios on a fold (E12 protocol, ``fleet_harness._pvdaq``): the fixed label-free rule ``_pvdaq_events`` finds the real
 events of the frame; those unit-days are set to NaN (SolarEdge / synthetic: nothing to mask); then
 (``std``) ``episodes.inject_pv_episodes`` (faulty share ``share``) or (``stress``) ``episodes.inject_stress_episodes``
 with counts scaled to the fleet (ramp = long = round(0.02 N), seasonal = round(0.03 N), at least 1 each). The seasonal
@@ -48,11 +48,11 @@ from anomalydetection.episodes import (
     ticket_metrics,
     tickets_from_alarms,
 )
-from anomalydetection.peer import PEER_METHODS, peer_residuals
+from anomalydetection.peer import PEER_METHODS, peer_residuals, rule_xy_tickets
 
 ROOT = Path(__file__).resolve().parents[1]
 SE_JSON = ROOT / "data" / "se_daily.json"
-DATA = Path("data/external")
+DATA = ROOT / "data" / "external"
 
 
 def _sibling(name: str):
@@ -65,10 +65,10 @@ def _sibling(name: str):
     return module
 
 
-_e12 = _sibling("e12_heldout")
-_b = _sibling("e15_baselines")
-_rr = _sibling("ratectl_robust")
-_sk = _sibling("skomedal_baseline")
+_e12 = _sibling("fleet_harness")
+_b = _sibling("daily_z_baselines")
+_rr = _sibling("rate_loop_variants")
+_sk = _sibling("skomedal_port")
 
 LAG = 2
 GRACE = 2
@@ -387,12 +387,12 @@ def build_methods(case: Case, stats: Stats) -> list[Method]:
     hist, mon = X.loc[X.index < ms], X.loc[X.index >= ms]
     N = X["Values"].shape[1]
     base = {"groups": groups, "feature": "Values"}
-    rx, pl, cp = PEER_METHODS["rule_xy"], PEER_METHODS["peers_leloux"], PEER_METHODS["conformal_peer"]
+    pl, cp = PEER_METHODS["peers_leloux"], PEER_METHODS["conformal_peer"]
     methods = [
         Method(
             "rule_xy",
-            lambda B: _tk(rx(hist, mon, threshold=None, **base)),
-            lambda B, x: _tk(rx(hist, mon, threshold=x, **base)),
+            lambda B: rule_xy_tickets(hist, mon, threshold=None, **base),
+            lambda B, x: rule_xy_tickets(hist, mon, threshold=x, **base),
             0.005,
             0.99,
             False,

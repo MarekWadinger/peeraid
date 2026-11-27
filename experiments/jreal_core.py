@@ -14,7 +14,7 @@ labels, to the largest realised load <= the load of ``fleet_monitor`` on the sam
 
 Baselines (same base problem: label-free, operator ticket budget B, same residual): ``rule_xy``, ``peers_leloux``,
 ``daily_z`` (E15), ``conformal_peer``, ``raw_basic`` (``ratecontrol.rate_control`` on the daily robust z),
-``v1_od7w`` (``ratectl_robust``), ``skomedal`` (replay variant of ``skomedal_baseline``) and ``fm_fast``
+``v1_od7w`` (``rate_loop_variants``), ``skomedal`` (replay variant of ``skomedal_port``) and ``fm_fast``
 (``fleet_monitor(channels=("fast",))``, the Direction 5 single layer).
 """
 
@@ -40,7 +40,7 @@ from anomalydetection.datasets import (
 )
 from anomalydetection.episodes import DAYS_PER_MONTH, TICKET_COLUMNS, ticket_metrics, tickets_from_alarms
 from anomalydetection.fleetmon import fleet_monitor
-from anomalydetection.peer import PEER_METHODS, _residuals
+from anomalydetection.peer import PEER_METHODS, _residuals, rule_xy_tickets
 
 
 def _sibling(name: str):
@@ -53,10 +53,10 @@ def _sibling(name: str):
     return module
 
 
-_b = _sibling("e15_baselines")
-_rc = _sibling("ratectl_robust")
-_core = _sibling("ratectl_core")
-_sk = _sibling("skomedal_baseline")
+_b = _sibling("daily_z_baselines")
+_rc = _sibling("rate_loop_variants")
+_core = _sibling("rate_loop")
+_sk = _sibling("skomedal_port")
 
 GRACE = 2
 LAG = 2
@@ -219,8 +219,15 @@ def peer_alarms(name: str, ctx: Context, thr: float | None, B: float) -> pd.Data
     return PEER_METHODS[name](ctx.hist, ctx.mon, threshold=thr, **base)
 
 
+def peer_tickets(name: str, ctx: Context, thr: float | None, B: float) -> pd.DataFrame:
+    """Tickets of ``peer_alarms``; the duration rule opens one per run of its minor and of its major rule."""
+    if name == "rule_xy":
+        return rule_xy_tickets(ctx.hist, ctx.mon, threshold=thr, groups=GROUPS, feature="Values")[TICKET_COLUMNS]
+    return alarms_tickets(peer_alarms(name, ctx, thr, B))
+
+
 def loop_alarms(name: str, ctx: Context, B: float) -> pd.DataFrame:
-    """raw_basic / v1_od7w: closed loops on the daily robust z / the centred residual (as e17_loop_wind)."""
+    """raw_basic / v1_od7w: closed loops on the daily robust z / the centred residual (as in the removed E17 runs)."""
     r_hist, r_mon = _centred(ctx)
     if name == "raw_basic":
         obs = ctx.mon["Values"].notna()

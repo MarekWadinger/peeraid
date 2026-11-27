@@ -27,13 +27,13 @@ INK_SOFT = "#52514e"
 GRID = "#d9d8d4"
 # method -> (label, colour, line style, marker, marker face)
 METHODS = {
-    "ours_1d": ("Ours, 1-day", "#d95926", "-", "o", "#d95926"),
-    "ours_3d": ("Ours, 3-day", "#d95926", "--", "o", "white"),
-    "leloux_pub": ("Peer rule (Leloux), 1-day", "#3b6ea8", "-", "^", "#3b6ea8"),
-    "rule_xy": ("Duration rule, 3-day", "#2f9e77", "-", "s", "#2f9e77"),
+    "ours_1d": ("Ours, no on-delay", "#d95926", "-", "o", "#d95926"),
+    "ours_3d": ("Ours, 2-day on-delay", "#d95926", "--", "o", "white"),
+    "leloux_pub": ("Peer rule (Leloux), no on-delay", "#3b6ea8", "-", "^", "#3b6ea8"),
+    "rule_xy": ("Duration rule, 2-day on-delay", "#2f9e77", "-", "s", "#2f9e77"),
 }
 FARMS = (("hot", "Hill of Towie"), ("penmanshiel", "Penmanshiel"), ("kelmarsh", "Kelmarsh"), ("pooled", "Pooled"))
-PAIRS = (("rule_xy", "vs duration rule", "#2f9e77", "s"), ("leloux_pub", "vs peer rule, 1-day", "#3b6ea8", "^"))
+PAIRS = (("rule_xy", "vs duration rule", "#2f9e77", "s"), ("leloux_pub", "vs peer rule", "#3b6ea8", "^"))
 DODGE = 0.06  # log-axis offset factor so the error bars of the four methods do not overlap
 
 
@@ -69,7 +69,7 @@ def _forest(ax: plt.Axes, diffs: pd.DataFrame) -> None:
     ax.axvline(0, color=INK_SOFT, lw=0.5)
     ax.set_yticks(range(len(FARMS)), [name for _, name in FARMS])
     ax.invert_yaxis()
-    ax.set_xlabel("ours 1-day minus the method, at 2.2")
+    ax.set_xlabel("recall, ours minus method")
     ax.grid(axis="x", color=GRID, lw=0.4)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(axis="y", length=0)
@@ -85,15 +85,15 @@ def main() -> None:
                              gridspec_kw={"width_ratios": [1.15, 1.0, 1.15]}, constrained_layout=True)  # fmt: skip
     _curves(axes[0], pooled, "false", "budget, exempt false alarms per turbine-year")
     axes[0].set_ylabel("recall of labelled stops")
-    _curves(axes[1], pooled, "open", "budget, openings per turbine-year")
+    _curves(axes[1], pooled, "open", "budget, alarms per turbine-year")
     axes[1].tick_params(labelleft=False)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(
         handles, labels, loc="outside upper center", ncol=4, frameon=False, fontsize=figstyle.FS_SMALL, handlelength=2.2
     )
     _forest(axes[2], diffs)
-    for ax, tag in zip(axes, "abc", strict=True):
-        ax.set_title(f"({tag})", loc="left", fontsize=figstyle.FS)
+    for ax, title in zip(axes, ("(a)", "(b)", "(c) budget 2.2"), strict=True):
+        ax.set_title(title, loc="left", fontsize=figstyle.FS)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "symmetric.pdf")
     fig.savefig(OUT_DIR / "symmetric.png", dpi=300)

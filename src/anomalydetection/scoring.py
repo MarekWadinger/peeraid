@@ -14,7 +14,7 @@ per-test alarm). One opening per renewal cycle, so with the expected waiting tim
 
 the openings per test are ``lambda = 1 / (T_n + W_m)``. For ``n = 1, m = 0`` this is ``alpha`` itself, so a per-test
 level of 0.01 on daily tests is 3.65 openings per unit-year. The i.i.d. assumption is the one limit: dependent scores
-open less often per exceedance and the formula says nothing about that (``research/theory_adaptive_rule.md``).
+open less often per exceedance and the formula says nothing about that.
 
 Oracle ceiling. A perfectly calibrated i.i.d. method opens false alarms as Poisson(eps x unit-years). The probability
 that it lands in the two-sided band [0.5, 1.2] x eps (the band is ours, not the field's criterion) or under the ceiling
@@ -35,7 +35,10 @@ DAYS_PER_YEAR = 365.25
 BAND = (0.5, 1.2)
 """Two-sided band around the target rate (ours)."""
 UNRESOLVABLE_EXPECTED = 6.0
-"""Expected false alarms below which a cell is called unresolvable (``research/theory_controller.md`` 12.2; ours)."""
+"""Expected false alarms below which a cell is called unresolvable (ours).
+
+Source: sec. 12.2 of the controller theory note, removed, see commit 6d229be.
+"""
 
 Level = Annotated[float, Field(gt=0, lt=1)]
 NonNegInt = Annotated[int, Field(ge=0)]

@@ -13,6 +13,7 @@ from anomalydetection.peer import (
     matched_threshold,
     peer_residuals,
     rule_xy,
+    rule_xy_tickets,
     ticket_rate,
     unit_ticket_rates,
 )
@@ -376,3 +377,26 @@ def test_robust_sigma_floors_a_degenerate_unit_at_the_fleet_scale():
     r["u0"] = 0.0  # the group median itself: MAD 0
     sigma = _robust_sigma(r)
     assert sigma["u0"] == pytest.approx(SCALE_FLOOR * sigma.drop("u0").median(), rel=0.2)
+
+
+def test_major_run_inside_a_minor_run_is_its_own_ticket(contract_split: tuple) -> None:
+    # Arrange: a 30 % loss from monitor day 10, deepened to 70 % from day 25 (minor run 10-, major run 25-)
+    history, monitor = contract_split
+    monitor = monitor.copy()
+    col = ("Values", "1.2.3")
+    monitor[col] = monitor["Values"]["1.2.3"].mean()  # flat level, the peers still vary around the median
+    level = monitor[col].iloc[0]
+    monitor.loc[monitor.index[10:25], col] = 0.7 * level
+    monitor.loc[monitor.index[25:], col] = 0.3 * level
+    # Act
+    tickets = rule_xy_tickets(history, monitor, groups="string")
+    union = rule_xy(history, monitor, groups="string")
+    # Assert: the union is one run, the two rules are two tickets of that unit, and they overlap
+    own = tickets[tickets["unit"] == "1.2.3"].sort_values("open")
+    assert len(own) == 2
+    assert own["open"].iloc[1] > own["open"].iloc[0] and own["close"].iloc[0] >= own["open"].iloc[1]
+    assert union["1.2.3"].iloc[-1] and _runs(union["1.2.3"]) == 1
+
+
+def _runs(s: pd.Series) -> int:
+    return int((s.astype(int).diff().fillna(s.astype(int)) == 1).sum())

@@ -37,6 +37,7 @@ from anomalydetection._validation import Fraction, NonNegative, validated
 from anomalydetection.baselines import _pyod_layout
 from anomalydetection.core.model import MAD_TO_SIGMA, MAX_CONTAMINATION, MIN_CONTAMINATION, estimate_outliers_rate
 from anomalydetection.core.model import fit_model as _fit_model
+from anomalydetection.episodes import tickets_from_alarms
 
 DAYS_PER_MONTH = 365.25 / 12
 """Length of the month in "tickets per 100 unit-months"."""
@@ -459,7 +460,7 @@ def peers_leloux(
 
 
 @validated
-def rule_xy(
+def rule_xy_split(
     X_history: pd.DataFrame,
     X_monitor: pd.DataFrame | None = None,
     threshold: Threshold | None = None,
@@ -468,14 +469,14 @@ def rule_xy(
     groups: Groups = "string",
     feature: str = "Values",
     low_energy_gate: bool = True,
-) -> pd.DataFrame:
-    """Duration rules of Severiano2026RuleBasedPV against the peer median; our reading.
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Alarm days of the minor and of the major duration rule of Severiano2026RuleBasedPV, apart; our reading.
 
     Minor rule: q = y / peer median < 1 - x for ``y`` consecutive valid days (paper: 0.80 for 7 days). Major rule:
-    q < 1 - 2x for ``y_major`` days (paper: 0.60 for 3 days). Alarm = minor or major. The single knob x =
-    ``threshold`` (default 0.2) moves both cuts, so x = 0.2 gives the paper's pair. The paper's reference is a
-    per-system physical expectation and it skips cloudy days; here the reference is the peer median (SPEC3) and
-    the low-energy gate plays the role of the cloudy-day filter. The history is unused (rules need no training).
+    q < 1 - 2x for ``y_major`` days (paper: 0.60 for 3 days). The single knob x = ``threshold`` (default 0.2) moves
+    both cuts, so x = 0.2 gives the paper's pair. The paper's reference is a per-system physical expectation and it
+    skips cloudy days; here the reference is the peer median (SPEC3) and the low-energy gate plays the role of the
+    cloudy-day filter. The history is unused (rules need no training).
 
     Parameters
         ----------
@@ -490,14 +491,90 @@ def rule_xy(
 
     Returns
         -------
-        pd.DataFrame, time x unit, bool.
+        (minor, major): two time x unit bool frames; each rule's events are its own runs.
     """
     _, r_mon = _residuals(X_history, X_monitor, feature, groups, low_energy_gate)
     x = _unit_thresholds(0.2 if threshold is None else threshold, r_mon.columns)
     valid = r_mon.notna()
     minor = _hold(_condition(r_mon.lt(-x), valid), y)
     major = _hold(_condition(r_mon.lt(-2 * x), valid), y_major)
+    return minor, major
+
+
+@validated
+def rule_xy(
+    X_history: pd.DataFrame,
+    X_monitor: pd.DataFrame | None = None,
+    threshold: Threshold | None = None,
+    y: PositiveInt = 7,
+    y_major: PositiveInt = 3,
+    groups: Groups = "string",
+    feature: str = "Values",
+    low_energy_gate: bool = True,
+) -> pd.DataFrame:
+    """Days under a duration-rule alarm (minor or major), Severiano2026RuleBasedPV; see ``rule_xy_split``.
+
+    Use this frame for days under alarm. Tickets come from ``rule_xy_tickets``: a major run that starts inside a
+    minor run is its own event, which a ticket built from this union would swallow.
+
+    Parameters
+        ----------
+        X_history, X_monitor, threshold, y, y_major, groups, feature, low_energy_gate:
+            as ``rule_xy_split``.
+
+    Returns
+        -------
+        pd.DataFrame, time x unit, bool.
+    """
+    minor, major = rule_xy_split(X_history, X_monitor, threshold, y, y_major, groups, feature, low_energy_gate)
     return minor | major
+
+
+@validated
+def rule_xy_tickets(
+    X_history: pd.DataFrame,
+    X_monitor: pd.DataFrame | None = None,
+    threshold: Threshold | None = None,
+    y: PositiveInt = 7,
+    y_major: PositiveInt = 3,
+    groups: Groups = "string",
+    feature: str = "Values",
+    low_energy_gate: bool = True,
+) -> pd.DataFrame:
+    """Tickets of the duration rule: one per run of the minor rule plus one per run of the major rule.
+
+    The two event sets are separate, so tickets may overlap in time (a major run inside a minor run opens its own).
+
+    Parameters
+        ----------
+        X_history, X_monitor, threshold, y, y_major, groups, feature, low_energy_gate:
+            as ``rule_xy_split``.
+
+    Returns
+        -------
+        DataFrame with ``TICKET_COLUMNS`` ordered by unit (as in the frames) and open.
+    """
+    minor, major = rule_xy_split(X_history, X_monitor, threshold, y, y_major, groups, feature, low_energy_gate)
+    return tickets_of_event_sets([minor, major])
+
+
+@validated
+def tickets_of_event_sets(event_sets: list[pd.DataFrame]) -> pd.DataFrame:
+    """Union of the ticket tables of several alarm-day frames of one fleet (same columns), ordered by unit and open.
+
+    Parameters
+        ----------
+        event_sets:
+            bool frames, time x unit; each frame's runs are separate tickets even where frames overlap.
+
+    Returns
+        -------
+        DataFrame with ``TICKET_COLUMNS``.
+    """
+    order = {u: i for i, u in enumerate(event_sets[0].columns)}
+    tickets = pd.concat([tickets_from_alarms(a.astype(bool)) for a in event_sets], ignore_index=True)
+    key = tickets["unit"].map(order)
+    return tickets.assign(_u=key).sort_values(["_u", "open"], kind="stable").drop(columns="_u").reset_index(drop=True)
 
 
 @validated
@@ -603,10 +680,11 @@ def conformal_peer(
        p_t,i = #{v in pool : v <= T_t,i} / |pool|; ``restandardise`` first scales each day's cross-section by its
        median and 1.4826 MAD (removes drift inside the window).
     4. Alarm when p_t,i <= alpha with alpha = budget / (100 * DAYS_PER_MONTH); tickets open only on alarm days.
-       Guarantees (``research/proposition_conformal.md``): with ``window=1`` and day-t statistics exchangeable across
-       units, P(p <= alpha) <= alpha, so a null unit's expected false tickets per 100 unit-months are <= ``budget``,
-       and any increasing transform shared by the fleet that day (seasonal scale) leaves p unchanged. With
-       ``window > 1`` the bound holds up to a factor lambda (serial dependence, drift in the window; measured, P1(d)).
+       Guarantees (conformal guarantee note, removed, see commit 4c23c26): with ``window=1`` and day-t statistics
+       exchangeable across units, P(p <= alpha) <= alpha, so a null unit's expected false tickets per 100 unit-months
+       are <= ``budget``, and any increasing transform shared by the fleet that day (seasonal scale) leaves p
+       unchanged. With ``window > 1`` the bound holds up to a factor lambda (serial dependence, drift in the window;
+       measured, P1(d)).
        Deficit faults in the pool make a healthy unit's p-value larger (conservative); faults of either sign raise
        the level by at most 1 / (1 - faulty share). No threshold is fitted, unlike thresholds transferred from a
        burn-in (E11). The smallest attainable p is 1 / |pool|, so tiny budgets on small fleets give no alarms.

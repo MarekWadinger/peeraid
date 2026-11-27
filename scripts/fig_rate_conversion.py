@@ -104,7 +104,7 @@ def draw_curves(ax: Axes) -> None:
 
 
 def draw_points(ax: Axes) -> None:
-    """The Peer rule (Leloux) as published (n = 1) and as we ported it (n = 3)."""
+    """The Peer rule (Leloux) as published (n = 1) and with the three-day delay of our port (n = 3)."""
     lel = per_unit_year(LELOUX_ALPHA, LELOUX_N)
     ax.plot(LELOUX_ALPHA, lel, "o", ms=5.0, mfc="white", mec=INK, mew=0.9, zorder=6)
     ax.annotate(
@@ -115,7 +115,7 @@ def draw_points(ax: Axes) -> None:
     )  # fmt: skip
     ported = per_unit_year(LELOUX_ALPHA, PORTED_N)
     text = (
-        f"Peer rule (Leloux), as ported\n{LELOUX_ALPHA * 100:g} % per test, n = {PORTED_N}\n"
+        f"Peer rule (Leloux), 2-day on-delay\n{LELOUX_ALPHA * 100:g} % per test, n = {PORTED_N}\n"
         f"= {_sci(ported)} per unit-year"
     )
     if ported >= Y_MIN:
@@ -124,11 +124,9 @@ def draw_points(ax: Axes) -> None:
         # Off scale: a downward marker on the axis floor, at the same alpha as the published point.
         ax.plot(LELOUX_ALPHA, Y_MIN, "v", ms=5.0, mfc="white", mec=GREY_DARK, mew=0.9, zorder=6, clip_on=False)
         text += "\n(below the axis)"
-    ax.annotate(
-        text, xy=(LELOUX_ALPHA, max(ported, Y_MIN)), xytext=(1.25e-4, 1.15e-4), fontsize=FS_SMALL, color=INK,
-        ha="left", va="bottom", linespacing=1.05, arrowprops={"arrowstyle": "-", "color": GREY_DARK, "linewidth": 0.6,
-        "shrinkA": 0, "shrinkB": 4}, zorder=6,
-    )  # fmt: skip
+    # No leader: the text ends just left of the marker on the same baseline, and a leader that short printed as a speck.
+    ax.text(1.25e-4, 1.15e-4, text, fontsize=FS_SMALL, color=INK, ha="left", va="bottom", linespacing=1.05,
+            zorder=6)  # fmt: skip
 
 
 def draw(ax: Axes) -> None:
@@ -140,7 +138,7 @@ def draw(ax: Axes) -> None:
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3})  # fmt: skip
     draw_curves(ax)
     draw_points(ax)
-    ax.text(0.99, 0.985, "n = consecutive days required (on-delay)", transform=ax.transAxes, ha="right", va="top",
+    ax.text(0.99, 0.985, "n = consecutive days required, on-delay n − 1", transform=ax.transAxes, ha="right", va="top",
             fontsize=FS_SMALL, color=INK_SOFT)  # fmt: skip
     ax.set_xscale("log")
     ax.set_yscale("log")

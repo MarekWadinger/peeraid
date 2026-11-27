@@ -3,10 +3,11 @@
 Left to right: a unit's daily energy and its peer group give the peer median and the peer deficit
 ``d = E_i / m - 1``; a low-energy gate on the peer median marks invalid days. The deficit feeds three alarm types
 (outage, lasting loss, slow loss); the data-problem type is fed by whether the unit and its peers report. Outage and
-lasting-loss alarms pass fleet-wide folding; each output ends in an operator action. Boxes carry one rule line each;
-the full opening and closing rules are in the paper's alarm-type table. Slow loss, data problem and folding are drawn
-muted (grey, dashed). Rules follow ``src/anomalydetection/simple_rule.py``, ``src/anomalydetection/alarm_types.py``
-and ``research/results/FINAL_EXPERIMENT.md``.
+lasting-loss alarms pass fleet-wide folding; each output ends in an operator action. The peer-deficit block gives the
+two baselined deficits of the paper's Eq. (2); the outage and lasting-loss boxes give their opening and closing rule,
+the slow-loss and data boxes their opening rule. Slow loss, data problem and folding are drawn muted (grey, dashed).
+Rules follow ``src/anomalydetection/simple_rule.py``, ``src/anomalydetection/alarm_types.py`` and
+``research/results/FINAL_EXPERIMENT.md``.
 
 Drawn entirely with matplotlib patches; palette and font sizes from ``scripts/graphical_abstract.py``.
 
@@ -54,7 +55,7 @@ LW = 0.7
 # Columns (mm): inputs, peer median, peer deficit, alarm types, fleet-wide folding, operator actions.
 X_IN = (1.5, 23.5)
 X_MED = (28.0, 56.0)
-X_DEF = (60.0, 81.0)
+X_DEF = (60.0, 82.0)
 X_TYPE = (88.5, 130.5)
 X_FOLD = (135.5, 156.5)
 X_ACT = (161.5, 188.5)
@@ -160,7 +161,12 @@ def draw(ax: Axes) -> None:
         (def_y0 + def_y1) / 2,
         def_y1 - def_y0,
         "peer deficit",
-        [r"$d = E_i / m - 1$", r"$x = d - b$"],
+        [
+            r"$d = E_i / m - 1$",
+            r"$x^{\mathrm{roll}} = d - b^{\mathrm{roll}}$",
+            r"$x^{\mathrm{prot}} = d - b^{\mathrm{prot}}$",
+            r"$b$: 90-day median",
+        ],
         ours=True,
         align="center",
     )
@@ -205,10 +211,20 @@ def draw(ax: Axes) -> None:
     link(ax, (X_MED[1] + 4.0, Y_DATA), (X_TYPE[0], Y_DATA))
 
     types = (
-        (Y_OUT, "(a) Outage", [r"one valid day with $x < -0.5$", r"$b$: rolling 90-day median"], False),
-        (Y_LAST, "(b) Lasting loss", [r"7-day median of $x < -0.05$", r"$b$: protected (frozen while open)"], False),
-        (Y_SLOW, "(c) Slow loss", ["monthly report line"], True),
-        (Y_DATA, "(d) Data problem", [r"missing $\geq 2$ days, peers report"], True),
+        (
+            Y_OUT,
+            "(a) Outage",
+            [r"one valid day with $x^{\mathrm{roll}} < -0.5$", "clears on the first valid day above"],
+            False,
+        ),
+        (
+            Y_LAST,
+            "(b) Lasting loss",
+            [r"7-day median of $x^{\mathrm{prot}} < -0.05$", "closes when it rises to \u22120.025"],
+            False,
+        ),
+        (Y_SLOW, "(c) Slow loss", ["monthly: > 3\u2009% below its history"], True),
+        (Y_DATA, "(d) Data problem", ["missing 2 or more days while", "at least half of its peers report"], True),
     )
     for y, title, body, muted in types:
         block(ax, X_TYPE, y, H_TYPE, title, body, ours=True, muted=muted)
@@ -221,7 +237,7 @@ def draw(ax: Axes) -> None:
         (fold_y0 + fold_y1) / 2,
         fold_y1 - fold_y0,
         "fleet-wide",
-        [r"$\geq 30\,\%$ of group", "same day:", "one site event"],
+        [r"$\geq 30\,\%$ of group", "same day:", "one group event"],
         ours=True,
         muted=True,
         align="center",

@@ -26,7 +26,7 @@ from anomalydetection.baselines import v2021 as v2021_method
 from anomalydetection.controller import open_loop
 from anomalydetection.core.model import MAD_TO_SIGMA, evaluate_model, fit_model, fleet_score, train_model
 from anomalydetection.episodes import TICKET_COLUMNS, tickets_from_alarms
-from anomalydetection.peer import PEER_METHODS
+from anomalydetection.peer import PEER_METHODS, rule_xy_tickets
 
 
 def _sibling(name: str):
@@ -216,7 +216,9 @@ def run_methods(fold: Any, yframe: pd.DataFrame, p: dict[str, Any], eps_list: li
                                f"(history {H} rows)", info={"monitored_units": 0}))  # fmt: skip
     rx = PEER_METHODS["rule_xy"](ctx.hist, ctx.mon, threshold=None, groups=fold.groups, feature="Values")
     rx = rx.reindex(columns=units).fillna(False).astype(bool)
-    outs.append(Out("rule_xy", "native", None, rx, _tickets_of(rx), info={"x": 0.2}))
+    xy_tk = rule_xy_tickets(ctx.hist, ctx.mon, threshold=None, groups=fold.groups, feature="Values")
+    xy_tk = xy_tk[xy_tk["unit"].isin(units)].reset_index(drop=True)[TICKET_COLUMNS]
+    outs.append(Out("rule_xy", "native", None, rx, xy_tk, info={"x": 0.2}))
     # published competitors of research/baselines.md that run on <= 30 history days (opponent fix M2); the history
     # here is 60 rows. Same functions and settings as the benchmark rows (``bench_core``), groups = the whole fleet.
     for name, make, need in (

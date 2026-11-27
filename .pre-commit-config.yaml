@@ -5,6 +5,10 @@ default_install_hook_types:
   - pre-push
 # Hooks without explicit `stages` run on pre-commit only (not again on commit-msg/pre-push)
 default_stages: [pre-commit]
+# Node hooks (markdownlint) get a pinned LTS, not the newest release: nodeenv cannot parse alpha versions
+# (v27.0.0-alpha.0.0.0 broke hook setup on 2026-11-03), and a pin does not depend on node being on PATH.
+default_language_version:
+  node: 26.13.0
 repos:
   # ---------------------------------------------------------------------------
   # General file hygiene
@@ -112,7 +116,7 @@ repos:
   # Docs: self-healing checks (markdown drift vs. reality)
   # ---------------------------------------------------------------------------
   - repo: https://github.com/MarekWadinger/doc-checks
-    rev: v0.5.2
+    rev: v0.6.0
     hooks:
       # doc-checks requires Python >=3.13; pin so pre-commit builds the isolated
       # env with a compatible interpreter regardless of the project's own floor.
@@ -128,6 +132,8 @@ repos:
         language_version: python3.13
       - id: doc-check-mermaid # broken mermaid syntax (needs mmdc, else skipped)
         language_version: python3.13
+      - id: doc-check-links # every file reference in markdown is a link that resolves (all docs, every commit)
+        language_version: python3.13
   # ---------------------------------------------------------------------------
   # Research bibliography: one entry per paper, references.bib in sync, keys resolve
   # ---------------------------------------------------------------------------
@@ -140,7 +146,7 @@ repos:
         files: ^research/.*\.(bib|md)$
         pass_filenames: false
       - id: research-links # after research-bib: key links follow the regenerated references.bib
-        name: research note links (files, bib keys)
+        name: research note links (bib keys)
         entry: uv run python scripts/link_research_notes.py
         language: system
         files: ^research/.*\.(bib|md)$

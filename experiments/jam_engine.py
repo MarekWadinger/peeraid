@@ -19,7 +19,7 @@ lambda(alpha; n, m) = 1 / (T_n + W_m). ``alpha_of`` inverts lambda(alpha) = epsi
 Models.
 - ``sb``: the author's safeband (``safeband.anomaly.GaussianScorer`` over ``river`` Rolling(Gaussian, t_e), q = 0.99735,
   grace 20, protection gate and change-point re-basing with t_a = round(t_e / 4)), vectorised over units. Verified
-  against the package itself (``tests/test_jam_core.py``; ``d5sb_core.innovations`` is the reference). e =
+  against the package itself (``tests/test_jam_core.py``). e =
   (x - mu) / max(sd, floor), floor = 0.1 x the fleet median history robust sigma.
 - ``fast``: ``fleetmon._innovations``: rolling median over the last ``t_e`` learned samples + clipped AR(1)
   (half-life 30 d), innovation scaled by the unit's rolling MAD (floored), verified against ``fleetmon._innovations``.
