@@ -35,6 +35,9 @@ B_LOW = -0.4
 
 class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
+    # None: cuts matched to the duration rule's count, from round4_dev. A number: the cuts R1 (review26_r1) matched to that
+    # many exempt false alarms per turbine-year.
+    budget_false: float | None = None
 
 
 class Fault(r4._S):
@@ -80,29 +83,34 @@ def run(config: Config) -> Result:
     sc = _sb._core()
     c = sc.bench_core()
     stored = {f["fleet"]: f for f in rs.latest("round4_dev")["fleets"]}
+    B = config.budget_false
+    cut_src = stored if B is None else {f["fleet"]: f for f in rs.latest("review26_r1")["fleets"]}
+    src_mode = "matched_exempt:rule_xy" if B is None else f"false{B}"
+    mode = "matched_exempt:rule_xy" if B is None else f"matched_exempt:{B:g}"
     out_f = []
     for name in config.fleets:
         b = c.Bench("hot", fold=_w6.hot_fold(c)) if name == "hot" else c.Bench(name)
         units = b.ctx.units
         sim = rc.Sim(b)
         srows = {(r["method"], r["mode"]): r for r in stored[name]["rows"]}
-        k1 = srows[("ours_1d", "matched_exempt:rule_xy")]
-        k3 = srows[("ours_3d", "matched_exempt:rule_xy")]
+        crows = {(r["method"], r["mode"]): r for r in cut_src[name]["rows"]}
+        k1 = crows[("ours_1d", src_mode)]
+        k3 = crows[("ours_3d", src_mode)]
         c1, c3 = float(k1["knob"]), float(k3["knob"])
         rows: list = []
         o1 = rc.out_of(c, b, sim.episodes(c1, 1, True))
-        rc.add(rows, c, sc, b, "ours_1d", "matched_exempt:rule_xy", o1, knob=c1, ok=k1["ok"], under=False)
+        rc.add(rows, c, sc, b, "ours_1d", mode, o1, knob=c1, ok=k1["ok"], under=False)
         o3 = rc.out_of(c, b, sim.episodes(c3, 3, True))
-        rc.add(rows, c, sc, b, "ours_3d", "matched_exempt:rule_xy", o3, knob=c3, ok=k3["ok"], under=False)
+        rc.add(rows, c, sc, b, "ours_3d", mode, o3, knob=c3, ok=k3["ok"], under=False)
         methods = {m.name: m for m in c.methods()}
         rc.add(rows, c, sc, b, "leloux_pub", "published", methods["leloux_pub"].nominal(b, c.PRIMARY_EPS), under=False)
         for r in rows[:2]:  # reproduction of the stored matched rows
-            s = srows[(r.method, r.mode)]
+            s = crows[(r.method, src_mode)]
             if (
                 r.metrics["n_detected"] != s["metrics"]["n_detected"]
                 or r.metrics["n_false_exempt"] != s["metrics"]["n_false_exempt"]
             ):
-                raise RuntimeError(f"{name} {r.method}: matched row differs from the stored round4_dev run")
+                raise RuntimeError(f"{name} {r.method}: matched row differs from the stored run it takes its cut from")
         sp = srows[("leloux_pub", "published")]
         if abs(rows[2].metrics["recall"] - sp["metrics"]["recall"]) > 1e-12:
             raise RuntimeError("leloux_pub differs from stored")

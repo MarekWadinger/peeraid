@@ -35,7 +35,7 @@ def item(f):
     return it
 
 
-def m1(d):
+def m1(d, out: str = "M1_deficit_day_bins.csv"):
     fl = {f["fleet"]: f for f in d["fleets"]}
     for f in fl.values():
         f["units_n"] = list(range(f["n_units"]))
@@ -71,7 +71,7 @@ def m1(d):
                 rows.append({"scope": scope, "bin_kind": f"cross:calendar={cb}", "bin": f"deficit={bn}", "n_faults": r["n"], "recall_1d": r["recall_a"], "recall_3d": r["recall_b"],
                              "diff_1d_minus_3d": r["diff"], "diff_lo": r["lo"], "diff_hi": r["hi"]})  # fmt: skip
     df = pd.DataFrame(rows)
-    df.to_csv(OUT / "M1_deficit_day_bins.csv", index=False)
+    df.to_csv(OUT / out, index=False)
     return df
 
 
@@ -168,6 +168,9 @@ def main():
     o, df = m3(d)
     print(o.round(3).to_string())
     print(m4(r).round(3).to_string())
+    d22 = rs.latest("round5_dev_b22")  # the same bins at R1's 2.2 exempt false alarms per turbine-year (post hoc)
+    print(d22["_run"], d22["_commit"])
+    print(m1(d22, "M1_deficit_day_bins_b22.csv").round(3).to_string())
 
 
 if __name__ == "__main__":

@@ -61,11 +61,11 @@ def r1() -> None:
     print(res["_run"], res["_commit"])
 
 
-def r2() -> None:
-    res = rs.wind_run("review26_r2")
+def r2(exp: str = "review26_r2", matched: str = "matched:rule_xy", tag: str = "R2") -> None:
+    res = rs.wind_run(exp)
     fl = {k: v for k, v in res.items() if not k.startswith("_")}
     rows = []
-    for mode in ("cut0.5", "matched:rule_xy"):
+    for mode in ("cut0.5", matched):
         t = rs.compare(fl, ("fix", mode), ("stated", mode), {"mode": mode, "a": "fix", "b": "stated"}, bins=("all",))
         rows += t
         for v in ("fix", "stated"):
@@ -74,12 +74,12 @@ def r2() -> None:
                 rows.append({"mode": mode, "a": v, "scope": f"{f}:{v}", "bin": "single", "n_faults": r["metrics"]["n_episodes"], "recall_a": r["metrics"]["recall"],
                              "false_exempt_a": r["metrics"]["n_false_exempt"], "false_per_unit_year_a": r["metrics"]["false_rate_exempt"],
                              "false_raw_per_unit_year": r["metrics"]["false_rate_raw"], "knob": r["knob"]})  # fmt: skip
-    pd.DataFrame(rows).to_csv(OUT / "R2_recall_false.csv", index=False)
-    pd.DataFrame([s for v in fl.values() for s in v["long_stops"]]).to_csv(OUT / "R2_long_stops.csv", index=False)
-    pd.DataFrame([s for v in fl.values() for s in v["after_long"]]).to_csv(OUT / "R2_after_long.csv", index=False)
+    pd.DataFrame(rows).to_csv(OUT / f"{tag}_recall_false.csv", index=False)
+    pd.DataFrame([s for v in fl.values() for s in v["long_stops"]]).to_csv(OUT / f"{tag}_long_stops.csv", index=False)
+    pd.DataFrame([s for v in fl.values() for s in v["after_long"]]).to_csv(OUT / f"{tag}_after_long.csv", index=False)
     risk = pd.DataFrame([s for v in fl.values() for s in v["risk"]])
-    risk.to_csv(OUT / "R2_risk.csv", index=False)
-    pd.DataFrame([{"fleet": f, **v["checks"]} for f, v in fl.items()]).to_csv(OUT / "R2_checks.csv", index=False)
+    risk.to_csv(OUT / f"{tag}_risk.csv", index=False)
+    pd.DataFrame([{"fleet": f, **v["checks"]} for f, v in fl.items()]).to_csv(OUT / f"{tag}_checks.csv", index=False)
     print(res["_run"], res["_commit"])
 
 
@@ -87,3 +87,4 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     r1()
     r2()
+    r2("review26_r2_b22", "matched:2.2", "R2_b22")
