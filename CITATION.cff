@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "PeerAID: peer alarms for wind and PV fleets at the operator's alarm budget"
+authors:
+  - family-names: Wadinger
+    given-names: Marek
+    affiliation: Slovak University of Technology in Bratislava
+license: MIT
+repository-code: "https://github.com/MarekWadinger/peeraid"

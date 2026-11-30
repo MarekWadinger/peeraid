@@ -208,3 +208,6 @@ data/external
 
 # latexdiff output shown to the author, never committed
 paper/journal/diff.*
+
+# separate environments for the competitors (README)
+.venv-*/
