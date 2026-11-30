@@ -1,7 +1,7 @@
 [project]
 name = "anomalydetection"
 version = "0.12.0"
-description = "Fleet-calibrated contamination tuning for unsupervised anomaly detection in PV modules"
+description = "PeerAID: peer alarms for wind and PV fleets at the operator's alarm budget"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [
@@ -61,10 +61,10 @@ format = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/MarekWadinger/pv-contamination-tuning-ad"
-Repository = "https://github.com/MarekWadinger/pv-contamination-tuning-ad"
-Documentation = "https://github.com/MarekWadinger/pv-contamination-tuning-ad#readme"
-"Bug Tracker" = "https://github.com/MarekWadinger/pv-contamination-tuning-ad/issues"
+Homepage = "https://github.com/MarekWadinger/peeraid"
+Repository = "https://github.com/MarekWadinger/peeraid"
+Documentation = "https://github.com/MarekWadinger/peeraid#readme"
+"Bug Tracker" = "https://github.com/MarekWadinger/peeraid/issues"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
@@ -73,7 +73,7 @@ tag_format = "v$version"
 changelog_file = "CHANGELOG.md"
 version_files = ["src/anomalydetection/__init__.py:__version__"]
 update_changelog_on_bump = true
-major_version_zero = true
+major_version_zero = false
 
 [tool.ruff]
 line-length = 120
