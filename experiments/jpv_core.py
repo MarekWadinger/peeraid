@@ -146,7 +146,7 @@ class Case:
     lost: pd.DataFrame
     episodes: pd.DataFrame
     ms: pd.Timestamp
-    groups: str
+    groups: Literal["string", "fleet"]
     seasonal: set[str] = field(default_factory=set)
     n_masked: int = 0
 
@@ -312,9 +312,9 @@ def grid() -> list[Cfg]:
 class Stats:
     """Channel statistics of a case at its history end, reused across configurations (same as fleet_monitor)."""
 
-    def __init__(self, X: pd.DataFrame, ms: pd.Timestamp, groups: str) -> None:
+    def __init__(self, X: pd.DataFrame, ms: pd.Timestamp, groups: Literal["string", "fleet"]) -> None:
         self.H = int((X.index < ms).sum())
-        r = peer_residuals(X, "Values", groups, True)  # ty: ignore[invalid-argument-type]
+        r = peer_residuals(X, "Values", groups, True)
         c = r - r.iloc[: self.H].median()
         self.stats = fm._channel_stats(c, self.H, fm.CHANNELS, 30, 30)
         self.mon = X.index[self.H :]
@@ -353,7 +353,7 @@ def monitor_kwargs(cfg: Cfg) -> dict[str, Any]:
 
 
 def run_fleet_monitor(case: Case, B: float, **kw: Any) -> pd.DataFrame:
-    res = fm.fleet_monitor(case.X, case.ms, B, groups=case.groups, **kw)  # ty: ignore[invalid-argument-type]
+    res = fm.fleet_monitor(case.X, case.ms, B, groups=case.groups, **kw)
     return res.tickets
 
 
@@ -391,8 +391,8 @@ def build_methods(case: Case, stats: Stats) -> list[Method]:
     methods = [
         Method(
             "rule_xy",
-            lambda B: rule_xy_tickets(hist, mon, threshold=None, **base),
-            lambda B, x: rule_xy_tickets(hist, mon, threshold=x, **base),
+            lambda B: rule_xy_tickets(hist, mon, threshold=None, groups=groups, feature="Values"),
+            lambda B, x: rule_xy_tickets(hist, mon, threshold=x, groups=groups, feature="Values"),
             0.005,
             0.99,
             False,
@@ -548,7 +548,7 @@ def heldout_task(
         rows.append({"method": method, "mode": mode, "B": B, **score(tickets, case, ex), **extra})
 
     for B in budgets:
-        res = fm.fleet_monitor(case.X, case.ms, B, groups=case.groups, **frozen)  # ty: ignore[invalid-argument-type]
+        res = fm.fleet_monitor(case.X, case.ms, B, groups=case.groups, **frozen)
         ours = res.tickets
         diag = {k: [r.excess, r.bound, r.n_open, r.exposure, r.n_deep] for k, r in res.loops.items()}
         record("fleet_monitor", "default", B, ours, knob=None, diag=diag, target=None)

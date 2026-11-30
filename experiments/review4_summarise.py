@@ -6,12 +6,16 @@ B2: unit x calendar-month paired bootstrap (2000 draws) as ``review3_summarise.r
 """
 
 import importlib.util
+import os
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review4"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review4" + SUF)
 
 
 def _load(name: str):
@@ -51,7 +55,7 @@ def b1() -> None:
 
 
 def b2() -> None:
-    res = rs.latest("review4_wind") if hasattr(rs, "latest") else ds.latest("review4_wind")
+    res = rs.latest("review4_wind" + SUF) if hasattr(rs, "latest") else ds.latest("review4_wind" + SUF)
     fl = {f["fleet"]: f for f in res["fleets"]}
     lags = sorted(int(k[1:]) for k in next(iter(fl.values()))["lost_after"])
     used = [

@@ -7,6 +7,7 @@ two-way block bootstrap, 2000 draws, seeds 0 / 1 as ``review_summarise``. Run: `
 EXPLORATORY (F2 post hoc)."""
 
 import importlib.util
+import os
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,10 @@ import pandas as pd
 from anomalydetection.blockboot import percentile_interval, stratified_counts
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review9"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review9" + SUF)
 OUT.mkdir(parents=True, exist_ok=True)
 WIND = ("hot", "penmanshiel", "kelmarsh")
 N_BOOT = 2000
@@ -64,7 +68,7 @@ def boot_notice(items):
 
 
 def f1() -> None:
-    r3 = latest("review3_wind")
+    r3 = latest("review3_wind" + SUF)
     fl = {f["fleet"]: f for f in r3["fleets"] if f["floor"] == 24}
     sc = _load("review_core")._sb._core()
     c = sc.bench_core()

@@ -23,13 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / "results" / "budget_forward" / "farm_years.csv"
 OUT_DIR = ROOT / "paper" / "figures"
 INK_SOFT = "#52514e"
-BAND = "#ecebe7"
 FARMS = (("hot", "Hill of Towie"), ("penmanshiel", "Penmanshiel"), ("kelmarsh", "Kelmarsh"))
 HEIGHT_MM = 68.5  # was 72 with a two-row legend; the one-row key frees one text line, the axes keep their height
 # (kind, rate) -> (label, colour, marker, x offset); the legend names the unit once, ahead of both targets
 TARGETS = {
-    ("open", 2.0): ("2.0 alarms", figstyle.OKABE["vermillion"], "o", -0.17),
-    ("false_ex", 3.3): ("3.3 exempt false alarms", figstyle.OKABE["blue"], "s", 0.17),
+    ("open", 2.0): ("2.0 alarms", figstyle.OKABE["black"], "o", -0.17),
+    ("false_ex", 3.3): ("3.3 exempt false alarms", figstyle.OKABE["black"], "s", 0.17),
 }
 
 
@@ -41,7 +40,8 @@ def main() -> None:
     fig, ax = plt.subplots(
         figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, HEIGHT_MM / figstyle.MM_PER_INCH), constrained_layout=True
     )
-    ax.axhspan(0.8, 1.25, color=BAND, zorder=0, lw=0)
+    for edge in (0.8, 1.25):  # dashed, not shaded: the grey band means the alarm budget in the other figures
+        ax.axhline(edge, color=INK_SOFT, lw=0.6, ls="--", zorder=1)
     ax.axhline(1.0, color=INK_SOFT, lw=0.5, zorder=1)
     ticks, labels, x0 = [], [], 0
     for farm, name in FARMS:
@@ -60,7 +60,7 @@ def main() -> None:
                 c["ratio"],
                 s=14,
                 marker=mk,
-                color=col,
+                color=col if kind == "open" else "white",
                 edgecolor=col,
                 lw=0.5,
                 zorder=3,

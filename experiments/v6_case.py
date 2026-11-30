@@ -68,7 +68,11 @@ def run(config: Config) -> Result:
     ep = simple_rule_episodes(ctx.hist, ctx.mon, groups=fold.groups, **sc.DEFAULTS)
     add("simple", simple_rule(ctx.hist, ctx.mon, groups=fold.groups, **sc.DEFAULTS), ep)
     xy = {"threshold": None, "groups": fold.groups, "feature": "Values"}
-    add("rule_xy", PEER_METHODS["rule_xy"](ctx.hist, ctx.mon, **xy), tickets=rule_xy_tickets(ctx.hist, ctx.mon, **xy))
+    add(
+        "rule_xy",
+        PEER_METHODS["rule_xy"](ctx.hist, ctx.mon, **xy),
+        tickets=rule_xy_tickets(ctx.hist, ctx.mon, threshold=None, groups=fold.groups, feature="Values"),
+    )
     add("peers_leloux", PEER_METHODS["peers_leloux"](ctx.hist, ctx.mon, threshold=None, groups=fold.groups,
                                                      feature="Values"))  # fmt: skip
     add("ali_peer_index", case._ali_alarms(fold, ctx, H))

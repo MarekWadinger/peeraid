@@ -5,9 +5,9 @@ which monitor finds most at it) entirely with matplotlib shapes; no external or 
 operator can check only so many alarms); panel 2: how ours works (the turbine over its peers' median, a held and a
 learning baseline, a lasting-loss and an outage alarm, each bell under its event; below, the others' one alarm, open
 since the loss, so the outage bell is hollow, as the missed alarm of panel 1); panel 3: what it finds. Panel 3
-reads ``results/review28/N1_pooled_recall.csv`` (every method on daily energy, tuned per farm to 2.2 exempt false
-alarms per turbine-year, pooled wind, 293 stops; Table 7, "Daily"): our one-day alarm and the three rules built for
-this problem (peer rule, prediction rule of Papatheou, duration rule), one bar each.
+reads ``results/review28/N1_pooled_recall.csv`` (every method on daily energy, tuned per farm to 2 alarms per
+turbine-year, all notifications counted, pooled wind, 293 stops; Table 7, "Daily"): our one-day alarm and the three
+rules built for this problem (peer rule, prediction rule of Papatheou, duration rule), one bar each.
 
 Run from the repository root::
 
@@ -33,7 +33,7 @@ from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 RECALL_CSV = ROOT / "results" / "review28" / "N1_pooled_recall.csv"
-BUDGET = "false2.2"
+BUDGET = "open2.0"
 OUT_DIR = ROOT / "paper" / "figures"
 
 WIDTH_MM = 130.0
@@ -266,18 +266,19 @@ def monitors_block(ax: Axes, d: Data) -> None:
         ax.text(name_right, yc, name, fontsize=FS_SMALL, color=INK if i == 0 else INK_SOFT, ha="right",
                 va="center")  # fmt: skip
         y_bar -= bar_h + 3.0
-    # One bracket joins all bars to one shared pile of false-alarm bells on the ground line.
+    # One bracket joins all bars to one shared pile of bells on the ground line: the alarm budget.
     kw: dict[str, Any] = {"color": GREY_DARK, "linewidth": 0.7, "solid_capstyle": "round"}
     bracket_x = bx - 1.5
     for yc in centres:
         ax.plot([bracket_x, bx - 0.3], [yc, yc], **kw)
     ax.plot([bracket_x, bracket_x], [centres[0], GROUND + 6.4], **kw)
-    # Nine bells, the nine false alarms of panel 1, piled in rows of 4, 3 and 2.
-    for row, n in enumerate((4, 3, 2)):
+    # Ten bells, the alarms of panel 1 (nine false, one true), piled in rows of 4, 3 and 3: the budget counts both.
+    for row, n in enumerate((4, 3, 3)):
         for k in range(n):
-            bell(ax, bracket_x + 1.15 * row + 2.3 * k, GROUND + 1.9 * row, 2.0, GREY)
-    ax.text(bracket_x + 8.9, GROUND + 2.6, "equal false-alarm rate", fontsize=FS_SMALL, color=INK_SOFT, va="center")
-    panel_label(ax, 67.0, "At an equal false-alarm\nrate, ours finds the\nmost fault stops")
+            true = row == 2 and k == n - 1
+            bell(ax, bracket_x + 1.15 * row + 2.3 * k, GROUND + 1.9 * row, 2.0, ACCENT if true else GREY)
+    ax.text(bracket_x + 8.9, GROUND + 2.6, "same alarm budget", fontsize=FS_SMALL, color=INK_SOFT, va="center")
+    panel_label(ax, 67.0, "Within the same alarm\nbudget, ours finds the\nmost fault stops")
 
 
 def how_block(ax: Axes) -> None:

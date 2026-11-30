@@ -53,6 +53,7 @@ HEIGHT_MM = 74.0
 # they read without colour too. Labelled faults are neutral grey.
 PROT = (figstyle.BASELINE_COLOR["protected"], (0, (4.0, 1.6)))
 ROLL = (figstyle.BASELINE_COLOR["rolling"], "-")
+ROLL_LINE = figstyle.OKABE["black"]
 FAULT_FILL = "#e3e2dd"
 GREY = "#c4c3bd"
 GREY_EDGE = "#8f8e88"
@@ -182,7 +183,8 @@ def _style(ax: Axes) -> None:
 def _traces(ax: Axes, f: Fleet, unit: str, lo: pd.Timestamp, hi: pd.Timestamp) -> None:
     d = f.d[unit].loc[lo:hi]
     ax.plot(d.index, d.to_numpy(), color=GREY_EDGE, linewidth=0.5, zorder=2)
-    for b, (color, ls), z in ((f.b_protected, PROT, 3), (f.b_rolling, ROLL, 4)):
+    # The rolling baseline line is black: blue marks PeerAID itself, which keeps its outage-alarm markers.
+    for b, (color, ls), z in ((f.b_protected, PROT, 3), (f.b_rolling, (ROLL_LINE, ROLL[1]), 4)):
         s = b[unit].loc[lo:hi].ffill()
         ax.plot(s.index, s.to_numpy(), color=color, linewidth=1.4, linestyle=ls, zorder=z, dash_capstyle="butt")
     ax.axhline(0.0, color=GREY_EDGE, linewidth=0.5, zorder=1)
@@ -308,7 +310,7 @@ def main() -> None:
     handles = [
         Line2D([], [], color=GREY_EDGE, linewidth=0.5),
         Line2D([], [], color=PROT[0], linewidth=1.4, linestyle=PROT[1]),
-        Line2D([], [], color=ROLL[0], linewidth=1.4, linestyle=ROLL[1]),
+        Line2D([], [], color=ROLL_LINE, linewidth=1.4, linestyle=ROLL[1]),
         Patch(facecolor=FAULT_FILL, linewidth=0),
         Patch(facecolor="none", edgecolor=GREY, hatch="//////", linewidth=0),
     ]

@@ -3,6 +3,33 @@
 This changelog is maintained automatically by [commitizen](https://commitizen-tools.github.io/commitizen/) on version bumps.
 Entries above `v0.1.0` are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## v0.12.0 (2026-11-30)
+
+### Feat
+
+- on-delay table rows and deficit-day figure at 2.2 exempt false alarms per turbine-year
+- summarise the runs at 2.2 into their own folders
+- run the on-delay robustness analyses with the duration rule tuned to a budget
+- deficit-day bins at R1's 2.2 budget
+- summarise R2 at a fixed budget beside the planned count
+- run R2's long-stop fix at a fixed false-alarm budget
+
+### Fix
+
+- guard the module spec in the 2.2-budget experiment wrappers so the pre-push type check passes
+
+## v0.11.0 (2026-11-30)
+
+### Feat
+
+- PeerAID's outage alarm as a row of the earlier benchmark
+
+### Fix
+
+- pass rule_xy_tickets arguments by name so the pre-push type check passes
+- count the native-input duration rule's minor and major rules as separate events
+- count the duration rule's minor and major alarms as separate events
+
 ## v0.10.3 (2026-11-03)
 
 ### Refactor

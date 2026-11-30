@@ -7,13 +7,17 @@ Run: ``uv run python experiments/review11_summarise.py``.
 """
 
 import importlib.util
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review11"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review11" + SUF)
 WIND = ("hot", "penmanshiel", "kelmarsh")
 A, T = ("ours_1d", "matched:rule_xy"), ("ours_3d", "matched:rule_xy")
 
@@ -30,7 +34,7 @@ r9 = _load("review9_summarise")
 
 
 def main() -> None:
-    res = rs.latest("review11")
+    res = rs.latest("review11" + SUF)
     fl = {f["fleet"]: f for f in res["fleets"]}
     prov = {"run": res["_run"], "commit": res["_commit"]}
     h1(fl, prov)

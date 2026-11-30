@@ -27,7 +27,6 @@ import numpy as np
 import pandas as pd
 
 from anomalydetection import competitors as _cp
-from anomalydetection.alarm_types import unit_alarm_episodes
 from anomalydetection.controller import ticket_controller  # noqa: F401  (documented dependency)
 from anomalydetection.datasets import EXTERNAL_DIR
 from anomalydetection.episodes import TICKET_COLUMNS
@@ -49,7 +48,6 @@ from scipy.stats import norm as _norm  # noqa: E402
 _norm_ppf = _norm.ppf
 _jam = _sibling("jam_core")
 _jreal = _sibling("jreal_core")
-_types = _sibling("types_core")
 
 # Frozen configurations (jam_preregistration.md, jreal_preregistration.md); never changed here.
 AMR_SB = "sb|W60|fz1|xs1|n5|m7"
@@ -399,16 +397,6 @@ def methods() -> list[Method]:
             return -pd.DataFrame(e, index=r.index, columns=r.columns).iloc[H:]
 
         return _units(b, _cached(b, "amr_fast_score", make))
-
-    def peeraid(b: Bench) -> Out:
-        # The paper's outage alarm (option A, published setting), scored as in review_core.out_of.
-        ep = unit_alarm_episodes(b.ctx.hist, b.ctx.mon, groups=b.fold.groups, outage_baseline="rolling",
-                                 persistent_baseline="frozen")  # fmt: skip
-        ep = ep[(ep["type"] == "outage") & ep["unit"].isin(b.ctx.units)]
-        return _alarm_out(_units(b, _types.alarm_frame(ep, b.ctx.mon.index, b.ctx.units)))
-
-    out.append(Method("peeraid", "ours", "jreal", lambda b, e: peeraid(b), False, None, None, (0.0, 1.0, True, False),
-                      False))  # fmt: skip
 
     tiers = {"skomedal_pub": "A", "skomedal_eps": "A", "leloux_pub": "A", "leloux_gauss": "A", "cosmo": "A",
              "cosmo_std": "A", "farouq_730": "A", "farouq_exp": "A", "rule_xy": "A", "safeband_pub": "B",

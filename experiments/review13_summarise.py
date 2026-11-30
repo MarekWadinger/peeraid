@@ -4,13 +4,17 @@
 Bootstrap as ``review11_summarise`` (``review_summarise.compare`` / ``boot``, 2000 draws). Run: ``uv run python experiments/review13_summarise.py``."""
 
 import importlib.util
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review13"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review13" + SUF)
 WIND = ("hot", "penmanshiel", "kelmarsh")
 M = "matched:rule_xy"
 D = ("rule_xy", "published")
@@ -29,7 +33,7 @@ b4 = lambda n: "0" if n == 0 else ("1" if n == 1 else ("2" if n == 2 else ">=3")
 
 
 def main() -> None:
-    res = rs.latest("review13")
+    res = rs.latest("review13" + SUF)
     fl = {(f["fleet"], f["variant"]): f for f in res["fleets"]}
     prov = {"run": res["_run"], "commit": res["_commit"]}
     h5(fl, prov)

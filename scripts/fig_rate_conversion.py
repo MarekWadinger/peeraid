@@ -52,8 +52,8 @@ ALPHA_MIN, ALPHA_MAX = 1e-4, 1e-1
 Y_MIN, Y_MAX = 1e-6, 100.0
 ON_DELAYS: tuple[int, ...] = (1, 3, 7)
 OK = figstyle.OKABE
-# Colour-blind safe: each on-delay has its own colour and line style; the caption draws the same swatches.
-DELAY_COLOR = {1: OK["blue"], 3: OK["vermillion"], 7: OK["green"]}
+# Generic rules, not methods: black, told apart by line style, so no method colour gets a second meaning.
+DELAY_COLOR = {1: OK["black"], 3: OK["black"], 7: OK["black"]}
 DELAY_STYLE = {1: "-", 3: "--", 7: "-."}
 LABEL_ALPHA = {1: 1.7e-4, 3: 2.5e-2, 7: 8e-2}  # where each curve gets its direct label
 

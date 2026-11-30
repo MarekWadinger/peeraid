@@ -205,3 +205,6 @@ results/**/artifacts/
 
 # Public datasets downloaded by scripts/fetch_*.py (never committed); a symlink to the main checkout's in worktrees
 data/external
+
+# latexdiff output shown to the author, never committed
+paper/journal/diff.*

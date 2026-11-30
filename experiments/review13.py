@@ -40,6 +40,9 @@ VARIANTS = ("ref", "a", "b")
 class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
     open_budget: float = 2.0
+    # None: the duration rule at its published setting (the plan). A number: the duration rule tuned to that many exempt
+    # false alarms per turbine-year (``review_core.rule_xy_out``), so every count matched to it sits at that budget.
+    budget_false: float | None = None
 
 
 class _S(BaseModel):
@@ -83,15 +86,14 @@ class VSim(rc.Sim):
         self.en = (np.cumsum(valid, axis=0) > window) | (np.arange(len(r))[:, None] >= self.n_hist)
 
 
-def one(c, sc, name: str, open_budget: float) -> list[Fleet]:
+def one(c, sc, name: str, open_budget: float, budget: float | None = None) -> list[Fleet]:
     fold = w3.hot_fold(c, 24, {}) if name == "hot" else w3.cubico_fold(c, name, 24)
     b = c.Bench(name, fold=fold)
-    methods = {m.name: m for m in c.methods()}
     sc_ep = b.ctx.scored
     uy = float(b.ctx.unit_years)
     dur = [int((e - o).days) + 1 for o, e in sc_ep[["onset", "end"]].itertuples(index=False)]
     base: list = []
-    m_rxy = rc.add(base, c, sc, b, "rule_xy", "published", methods["rule_xy"].nominal(b, c.PRIMARY_EPS), under=False)
+    m_rxy = rc.add(base, c, sc, b, "rule_xy", "published", rc.rule_xy_out(c, sc, b, budget), under=False)
     t_rxy = int(m_rxy["n_false_exempt"])
     out_f = []
     for variant in VARIANTS:
@@ -136,5 +138,5 @@ def run(config: Config) -> Result:
     t0 = time.time()
     sc = r11._sb._core()
     c = sc.bench_core()
-    fleets = [f for name in config.fleets for f in one(c, sc, name, config.open_budget)]
+    fleets = [f for name in config.fleets for f in one(c, sc, name, config.open_budget, config.budget_false)]
     return Result(fleets=fleets, seconds=time.time() - t0)
