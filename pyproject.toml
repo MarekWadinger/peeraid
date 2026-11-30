@@ -1,6 +1,6 @@
 [project]
 name = "anomalydetection"
-version = "0.12.0"
+version = "1.0.0"
 description = "PeerAID: peer alarms for wind and PV fleets at the operator's alarm budget"
 readme = "README.md"
 requires-python = ">=3.12"
