@@ -287,7 +287,7 @@ def plot_ceiling_vs_band(sel: pd.DataFrame, ceil: dict):
     ax.axvline(ceil["p_le_eps"], color=ok["orange"], ls="-.", lw=0.8)
     ax.set_yticks(y, [m + (" *" if r < 0.05 else "") for m, r in zip(names, sel["mean recall eps 0.5"], strict=True)])
     ax.set_ylim(-0.7, len(sel) - 0.3)
-    ax.set_xlabel("cells (of 28) by false alarms")
+    ax.set_xlabel("checks (of 28)")
     ax.tick_params(axis="y", length=0)
     ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1), ncol=2, handletextpad=0.2, borderaxespad=0.1,
               columnspacing=0.8)  # fmt: skip
@@ -329,14 +329,14 @@ def plot_floor_vs_design(
     plt.rcParams.update({"pdf.fonttype": 42, "axes.linewidth": 0.5, "lines.linewidth": 0.8})
     figstyle.apply()
     fig, ax = plt.subplots(figsize=(figstyle.COLUMN_MM / figstyle.MM_PER_INCH, 2.1), layout="constrained")
-    ax.axvspan(lo_f, hi_f, color="0.85", lw=0)
-    # Stack dots that would touch (closer than 0.06 decades) so all seven fleets show; x stays exact.
+    # The measured floors are the figure's reference, so large filled dots and a full-size label. Stack dots that
+    # would touch (closer than 0.08 decades) so all seven fleets show; x stays exact.
     xs, ys = sorted(floors), []
     for i, x in enumerate(xs):
-        near = [ys[j] for j in range(i) if np.log10(x / xs[j]) < 0.06]
-        ys.append(max(near) + 0.3 if near else 0.0)
-    ax.scatter(xs, ys, s=8, color="k", zorder=3)
-    ax.text(lo_f / 1.3, 0, "floor of each fleet", ha="right", va="center", fontsize=figstyle.FS_SMALL)
+        near = [ys[j] for j in range(i) if np.log10(x / xs[j]) < 0.08]
+        ys.append(max(near) + 0.4 if near else 0.0)
+    ax.scatter(xs, ys, s=30, color="k", zorder=3)
+    ax.text(lo_f / 1.4, 0, "floor of each fleet", ha="right", va="center", fontsize=figstyle.FS)
     # Blue solid: a design some fleet's floor lies below, so labels can check it; vermillion dashed: below every
     # floor, uncheckable. Colour and line style both differ, so the two read without colour.
     for name, v, yy in (

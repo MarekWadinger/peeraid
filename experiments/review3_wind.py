@@ -42,6 +42,9 @@ FLOORS = (24, 48, 72)
 class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
     floors: list[int] = [24, 48, 72]
+    # None: the duration rule at its published setting (the plan). A number: the duration rule tuned to that many exempt
+    # false alarms per turbine-year (``review_core.rule_xy_out``), so every count matched to it sits at that budget.
+    budget_false: float | None = None
 
 
 class _S(BaseModel):
@@ -126,11 +129,10 @@ def run(config: Config) -> Result:
             units = b.ctx.units
             sim = rc.Sim(b)
             rows: list = []
-            methods = {m.name: m for m in c.methods()}
             ours = lambda thr, k=1: rc.out_of(c, b, sim.episodes(thr, k))
             t_rxy = int(
                 rc.add(
-                    rows, c, sc, b, "rule_xy", "published", methods["rule_xy"].nominal(b, c.PRIMARY_EPS), under=False
+                    rows, c, sc, b, "rule_xy", "published", rc.rule_xy_out(c, sc, b, config.budget_false), under=False
                 )["n_false_exempt"]
             )
             knobs = {}

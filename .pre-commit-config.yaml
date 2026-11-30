@@ -116,7 +116,7 @@ repos:
   # Docs: self-healing checks (markdown drift vs. reality)
   # ---------------------------------------------------------------------------
   - repo: https://github.com/MarekWadinger/doc-checks
-    rev: v0.6.0
+    rev: v0.8.0
     hooks:
       # doc-checks requires Python >=3.13; pin so pre-commit builds the isolated
       # env with a compatible interpreter regardless of the project's own floor.
@@ -134,6 +134,40 @@ repos:
         language_version: python3.13
       - id: doc-check-links # every file reference in markdown is a link that resolves (all docs, every commit)
         language_version: python3.13
+      # LaTeX manuscript. natbib author-year:
+      # only \citep needs a ~ (latex_cites.tilde_commands in .doc-checks.yaml).
+      - id: doc-check-latex-cites
+        language_version: python3.13
+        files: ^paper/journal/[^/]+\.tex$
+      - id: doc-check-chktex # with .chktexrc; skipped where chktex is missing (CI)
+        language_version: python3.13
+        files: ^paper/journal/[^/]+\.tex$
+      - id: doc-check-latex-log # pre-push: undefined references or citations in the last build
+        language_version: python3.13
+        args: [paper/journal/main.log]
+  # ---------------------------------------------------------------------------
+  # LaTeX manuscript: the rest of the block (doc-checks hooks above)
+  # ---------------------------------------------------------------------------
+  - repo: https://github.com/jonasbb/pre-commit-latex-hooks
+    rev: v1.5.0
+    hooks:
+      - id: american-eg-ie
+        files: ^paper/journal/[^/]+\.tex$
+      - id: unique-labels
+        files: ^paper/journal/[^/]+\.tex$
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.2
+    hooks:
+      - id: codespell
+        files: ^paper/journal/[^/]+\.tex$
+  - repo: local
+    hooks:
+      - id: no-unresolved-todos
+        name: no unresolved TODOs in the manuscript
+        entry: '\bTODO:'
+        language: pygrep
+        files: ^paper/journal/[^/]+\.tex$
+        stages: [pre-push]
   # ---------------------------------------------------------------------------
   # Research bibliography: one entry per paper, references.bib in sync, keys resolve
   # ---------------------------------------------------------------------------

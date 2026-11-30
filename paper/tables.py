@@ -14,6 +14,7 @@ NAME = {
     "rule_xy": "Duration rule (Severiano 2026)",
     "peers_leloux": r"Peer rule (Leloux 2014), 2\,d",
     "ali_peer_index": "Peer index (Ali 2026)",
+    "papatheou_evs": r"Prediction rule (Papatheou 2015), 0\,d",
     "v2021": "2021 method",
     "hot": "Hill of Towie",
     "penmanshiel": "Penmanshiel",
@@ -94,14 +95,37 @@ def ditto(body, k):
     return body
 
 
-def write(name, header, body, repeat_cols=0):
+def bold_best_per_fleet(body):
+    """Bold the best value per fleet in each metric column, ties included, in place.
+
+    Columns 2-5 are FA (lowest), recall and precision (highest) and delay "median/P90" (lowest median, then P90).
+    """
+    key = {
+        2: lambda v: float(v),
+        3: lambda v: -float(v),
+        4: lambda v: -float(v),
+        5: lambda v: tuple(float(x) for x in v.split("/")),
+    }
+    for fleet in dict.fromkeys(r[0] for r in body):
+        group = [r for r in body if r[0] == fleet]
+        for col, k in key.items():
+            best = min(k(r[col]) for r in group)
+            for r in group:
+                if k(r[col]) == best:
+                    r[col] = rf"\textbf{{{r[col]}}}"
+
+
+def write(name, header, body, repeat_cols=0, cols=None, group_rules=False):
     body = ditto(bold_winner(header, [list(r) for r in body]), repeat_cols)
     left = 2
     if header[1] == "":  # one label column: drop the empty second column
         header, body, left = [header[0], *header[2:]], [[r[0], *r[2:]] for r in body], 1
-    cols = "l" * left + "r" * (len(header) - left)
+    cols = cols or "l" * left + "r" * (len(header) - left)
     lines = [rf"\begin{{tabular}}{{{cols}}}", r"\toprule", " & ".join(header) + r" \\", r"\midrule"]
-    lines += [" & ".join(esc(c) for c in r) + r" \\" for r in body]
+    for i, r in enumerate(body):
+        if group_rules and i and r[0]:  # a new first label opens a group, with a rule thinner than the header's
+            lines.append(rf"\cmidrule{{1-{len(header)}}}")
+        lines.append(" & ".join(esc(c) for c in r) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", ""]
     (OUT / f"{name}.tex").write_text("\n".join(lines))
 
@@ -109,31 +133,6 @@ def write(name, header, body, repeat_cols=0):
 def main():
     OUT.mkdir(exist_ok=True)
     fa, rec, prec, dly = "FA/turbine-yr", "Recall", "Precision", "Delay med/P90 [d]"
-
-    case_name = dict(NAME, ours="PeerAID", ours_unfolded="PeerAID, folded alarms kept")
-    write(
-        "case",
-        [
-            "Method",
-            "",
-            stack("Notifications,", "count (/unit-yr)"),
-            stack("Modules", "notified"),
-            stack("1.6.7 first", "alarm or alert"),
-            stack("1.6.7 days", "with one (rank)"),
-        ],
-        [
-            [
-                case_name[r["method"]],
-                "",
-                f"{r['openings']} ({n(r['openings_per_unit_year'])})",
-                r["modules_alarmed"],
-                r["m167_first_alarm"],
-                f"{r['m167_alarm_days']} ({r['m167_rank_alarm_days']}"
-                + (f", {r['m167_ties']} tied)" if r["m167_ties"] != "1" else ")"),
-            ]
-            for r in rows("results/journal_extras/case_final.csv")
-        ],
-    )
 
     # final method (option A) and competitors, each at its published setting, wind
     pub_rows = [
@@ -167,7 +166,18 @@ def main():
                 f"{float(r['delay_median']):g}/{float(r['delay_p90']):g}",
             ]
         )
-    write("wind_published_final", ["Fleet", "Method", fa, rec, prec, dly], body, repeat_cols=1)
+    # the prediction rule at its published setting (review_wind_k), before the 2021 method of each farm
+    pred = {r["scope"]: r for r in rows("results/review/K_prediction_published.csv")}
+    for i in [i for i, b in enumerate(body) if b[1] == NAME["v2021"]][::-1]:
+        t = pred[[k for k, v in NAME.items() if v == body[i][0]][0]]
+        body.insert(
+            i,
+            [body[i][0], NAME["papatheou_evs"], n(t["fa_per_unit_year"]), n(t["recall"]), n(t["precision"]),
+             f"{float(t['delay_median']):g}/{float(t['delay_p90']):g}"],
+        )  # fmt: skip
+    body = [b for b in body if b[1] != NAME["v2021"]]  # the 2021 method is not reported
+    bold_best_per_fleet(body)
+    write("wind_published_final", ["Fleet", "Method", fa, rec, prec, dly], body, repeat_cols=1, group_rules=True)
 
     # workload facts of the outage alarm at its stated cut, per farm (review analyses E)
     farm = dict(NAME, hot2025_withheld="Hill of Towie 2025 (withheld)")
@@ -243,6 +253,16 @@ def main():
                 r["n_faults"].split(".")[0],
             ]
         )
+    # same pair at every symmetric budget (review 26 R1), right after its row at the duration rule's count
+    budget = {"false0.5": "0.5", "false1.0": "1.0", "false2.2": "2.2", "false3.3": "3.3",
+              "open1.0": "1 alarm", "open2.0": "2 alarms", "open4.0": "4 alarms"}  # fmt: skip
+    sym = {r["mode"]: r for r in rows("results/review26/R1_differences.csv", scope="pooled", a="ours_1d", b="ours_3d")}
+    body[7:7] = [
+        [r"PeerAID, 0\,d", r"PeerAID, 2\,d", label, n(r["recall_a"]), n(r["recall_b"]),
+         ci(r["diff_a_minus_b"], r["diff_lo"], r["diff_hi"]), "all", r["n_faults"].split(".")[0]]
+        for mode, label in budget.items()
+        for r in [sym[mode]]
+    ]  # fmt: skip
     # same pair by deficit days, valid stop days below the 3-day variant's matched cut (round-5 analysis M1)
     for r in rows("results/review/M1_deficit_day_bins.csv", scope="pooled", bin_kind="deficit_days_c3"):
         body.append(
@@ -257,20 +277,24 @@ def main():
                 r["n_faults"],
             ]
         )
+    # Keys left of the rule (what is compared, on which stops, at which count), results right of it.
+    order = [0, 1, 6, 7, 2, 3, 4, 5]
     write(
         "ondelay",
         [
             "A (on-delay)",
             "B (on-delay)",
-            "FA/turbine-yr",
+            "Stops",
+            "Number",
+            "Matched at",
             "Recall A",
             "Recall B",
             r"A $-$ B [95\,\% CI]",
-            "Stops",
-            "Faults",
         ],
-        body,
+        [[r[i] for i in order] for r in body],
         repeat_cols=2,
+        cols="lllrr|rrr",
+        group_rules=True,
     )
 
     write(
@@ -293,6 +317,7 @@ def main():
                 ),
             ]
             for r in rows("results/withheld_hot2025/summary.csv")
+            if r["competitor"] != "v2021"
         ],
     )
 

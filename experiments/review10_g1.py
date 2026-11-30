@@ -43,6 +43,9 @@ class Config(ExperimentConfig):
     merge_hours: list[int] = [1, 6, 24]
     dominance: list[str] = ["plurality", "majority"]
     cubico: list[str] = ["penmanshiel", "kelmarsh"]
+    # None: the duration rule at its published setting (the plan). A number: the duration rule tuned to that many exempt
+    # false alarms per turbine-year (``review_core.rule_xy_out``), so every count matched to it sits at that budget.
+    budget_false: float | None = None
 
 
 class _S(BaseModel):
@@ -115,17 +118,14 @@ def cubico_fold(c, farm):
     return jam._slice(farm, "published", X, ep, rl.lost_energy, hist_end, last, "string", ex, "heldout")
 
 
-def one(c, sc, name, fold, variant, merge_hours, dominance):
+def one(c, sc, name, fold, variant, merge_hours, dominance, budget=None):
     b = c.Bench(name, fold=fold)
     units = b.ctx.units
     sim = rc.Sim(b)
     rows: list = []
-    methods = {m.name: m for m in c.methods()}
     ours = lambda thr, k=1: rc.out_of(c, b, sim.episodes(thr, k))
     t_rxy = int(
-        rc.add(rows, c, sc, b, "rule_xy", "published", methods["rule_xy"].nominal(b, c.PRIMARY_EPS), under=False)[
-            "n_false_exempt"
-        ]
+        rc.add(rows, c, sc, b, "rule_xy", "published", rc.rule_xy_out(c, sc, b, budget), under=False)["n_false_exempt"]
     )
     knobs = {}
     for nm, k in (("ours_1d", 1), ("ours_3d", 3)):
@@ -154,11 +154,11 @@ def run(config: Config) -> Result:
     c = sc.bench_core()
     fleets, counts = [], []
     for farm in config.cubico:
-        fleets.append(one(c, sc, farm, cubico_fold(c, farm), "published", 0, "published"))
+        fleets.append(one(c, sc, farm, cubico_fold(c, farm), "published", 0, "published", config.budget_false))
     for m in config.merge_hours:
         for d in config.dominance:
             fold, n_all = hot_fold(c, m, d)
-            f = one(c, sc, "hot", fold, f"m{m}_{d}", m, d)
+            f = one(c, sc, "hot", fold, f"m{m}_{d}", m, d, config.budget_false)
             counts.append({"variant": f.variant, "n_fault_episodes_all_years": n_all, "n_scored": f.n_episodes})
             fleets.append(f)
     return Result(fleets=fleets, label_counts=counts, seconds=time.time() - t0)

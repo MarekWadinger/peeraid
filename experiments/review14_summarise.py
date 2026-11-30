@@ -5,12 +5,16 @@ Per farm and pooled, per arm: exempt false openings, class counts and shares, pa
 protected baseline of the original diagnosis (``cls_protected_b``). Run: ``uv run python experiments/review14_summarise.py``."""
 
 import importlib.util
+import os
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review14"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review14" + SUF)
 WIND = ("hot", "penmanshiel", "kelmarsh")
 PARTIAL = ("c_derating_or_curtailment", "g_unexplained")
 
@@ -25,7 +29,7 @@ def _load(name):
 def main() -> None:
     rs = _load("review_summarise")
     classes = _load("hot_false_outages").CLASSES
-    res = rs.latest("review14")
+    res = rs.latest("review14" + SUF)
     ops = pd.DataFrame([{**o, "fleet": f["fleet"]} for f in res["fleets"] for o in f["openings"]])
     rows = []
     for scope in (*WIND, "pooled"):

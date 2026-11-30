@@ -1,0 +1,22 @@
+# chktex configuration for the LaTeX manuscript (paper/journal/), read by the chktex pre-commit hook.
+# A real warning is fixed; a single false positive is silenced on its line with `% chktex N`.
+# Numbers below are silenced repo-wide because every hit in this paper is a false positive.
+
+# 1:  Command terminated with space: the custom macros below.
+# 3:  Enclose previous parenthesis with `{}': fires in math.
+# 8:  Wrong length of dash: stylistic.
+# 12: Interword spacing: fires on a sentence-ending full stop followed by a macro ("scale). \swcircle").
+# 13: Intersentence spacing: fires on a capital before a colon or semicolon ("PV:", "PeerAID:").
+# 22: Comment displayed: informational.
+# 24: Delete this space to maintain correct pagereferences.
+# 35: You should perhaps use \cmd instead: fires on words inside \text.
+# 36: Space around parenthesis: fires on TikZ coordinates in the swatch macros.
+# 44: User regexp: none configured.
+CmdLine {
+    -n1 -n3 -n8 -n12 -n13 -n22 -n24 -n35 -n36 -n44
+}
+
+Silent {
+    \fittab \tabfont
+    \swline \swvline \swcircle \swsquare \swtriangle \swtridown \swdiamond \swbox \swbar \swband
+}

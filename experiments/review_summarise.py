@@ -10,6 +10,7 @@ loaded). Intervals: unit x month paired two-way block bootstrap (``anomalydetect
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -324,6 +325,34 @@ def analysis_k() -> pd.DataFrame:
         for m in ("papatheou_evs", "cambron_ewma", "skomedal_pub")
     ]
     return pairs_table(w, P, "K")
+
+
+def analysis_k_published() -> pd.DataFrame:
+    """The prediction rule (``papatheou_evs``) at its published setting, per farm and pooled, in the columns of
+    ``split_baselines/wind.csv``: exempt false alarms per turbine-year, recall, precision, detection delay in valid days
+    (median and 90th percentile over detected stops)."""
+    w = wind_run("review_wind_k")
+    out, dd_all, tot = [], [], dict.fromkeys(("uy", "fe", "det", "ep", "open", "false"), 0.0)
+    for f, x in w.items():
+        if f.startswith("_"):
+            continue
+        r = next(r for r in x["rows"] if r["method"] == "papatheou_evs" and r["mode"] == "published")
+        m, ttd = r["metrics"], np.asarray(r["episodes"]["ttd"], dtype=float)
+        dd = ttd[ttd >= 0]
+        dd_all.append(dd)
+        uy = float(x["unit_years"])
+        for k, v in (("uy", uy), ("fe", m["n_false_exempt"]), ("det", m["n_detected"]), ("ep", len(ttd)),
+                     ("open", m["n_open"]), ("false", m["n_false"])):  # fmt: skip
+            tot[k] += float(v)
+        out.append({"scope": f, "method": "papatheou_evs", "fa_per_unit_year": m["false_rate_exempt"], "recall": m["recall"],
+                    "precision": m["precision"], "delay_median": float(np.median(dd)), "delay_p90": float(np.percentile(dd, 90)),
+                    "n_false_exempt": m["n_false_exempt"], "unit_years": uy, "run": w["_run"]})  # fmt: skip
+    dd = np.concatenate(dd_all)
+    out.append({"scope": "pooled", "method": "papatheou_evs", "fa_per_unit_year": tot["fe"] / tot["uy"],
+                "recall": tot["det"] / tot["ep"], "precision": (tot["open"] - tot["false"]) / tot["open"],
+                "delay_median": float(np.median(dd)), "delay_p90": float(np.percentile(dd, 90)),
+                "n_false_exempt": tot["fe"], "unit_years": tot["uy"], "run": w["_run"]})  # fmt: skip
+    return pd.DataFrame(out)
 
 
 # --- E, G, H, I --------------------------------------------------------------------------------------------------------------
@@ -663,4 +692,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["k_published"]:  # only the prediction rule's published point, for Table 3 and Fig. 4
+        analysis_k_published().to_csv(OUT / "K_prediction_published.csv", index=False)
+    else:
+        main()

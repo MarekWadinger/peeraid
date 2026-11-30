@@ -5,13 +5,17 @@ count, deficit days with the three-day cut, H1 classes; ``review9`` F1 table for
 No new simulation. Bootstrap as ``review_summarise.boot`` (unit x month, 2000 draws). Run: ``uv run python experiments/review20_summarise.py``."""
 
 import importlib.util
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review20"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review20" + SUF)
 WIND = ("hot", "penmanshiel", "kelmarsh")
 M = "matched:rule_xy"
 A, T = ("ours_1d", M), ("ours_3d", M)
@@ -29,7 +33,7 @@ r9 = _load("review9_summarise")
 
 
 def main() -> None:
-    res = rs.latest("review11")
+    res = rs.latest("review11" + SUF)
     fl = {f["fleet"]: f for f in res["fleets"]}
     prov = {"run": res["_run"], "commit": res["_commit"]}
     OUT.mkdir(parents=True, exist_ok=True)

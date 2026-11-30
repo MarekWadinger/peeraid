@@ -1,0 +1,5 @@
+fleet,variant,mode,unit,onset,gap_days,detected
+hot,stated,cut0.5,hot.T15,2022-03-04,1,False
+hot,stated,matched:2.2,hot.T15,2022-03-04,1,False
+hot,fix,cut0.5,hot.T15,2022-03-04,1,False
+hot,fix,matched:2.2,hot.T15,2022-03-04,1,False

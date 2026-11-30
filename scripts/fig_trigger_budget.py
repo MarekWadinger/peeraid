@@ -27,6 +27,8 @@ EDGE = "#2b2a27"
 MC = figstyle.METHOD_COLOR
 WIDTH_MM, HEIGHT_MM = figstyle.COLUMN_MM, 86.0
 MM_PER_INCH = figstyle.MM_PER_INCH
+# The operator's alarm budget in the band of Fig. workload_ladder (0.5 to 8), and a darker band above it: beyond any budget.
+BAND, BEYOND = "#f1f0ec", "#dedcd5"
 
 # method -> (label, (dx, dy) in points, horizontal alignment, colour, marker); each method in its colour across the
 # paper and with its own marker, so the points read without colour too.
@@ -34,7 +36,6 @@ POINTS = {
     "rule_xy": ("Duration rule\n(Severiano 2026), 2 d", (6, 2), "left", MC["duration"], "D"),
     "peers_leloux": ("Peer rule\n(Leloux 2014), 2 d", (-14, 17), "center", MC["peer_2d"], "s"),
     "leloux_pub": ("Peer rule\n(Leloux 2014), 0 d", (5, -7), "left", MC["peer"], "o"),
-    "v2021": ("2021 method", (-5, 0), "right", MC["v2021"], "^"),
     "papatheou_evs": ("Prediction rule\n(Papatheou 2015), 0 d", (5, 2), "left", MC["prediction"], "v"),
 }
 # our curves, labelled on the line: method -> (label, colour, line style, (x, y) of the label in data units, alignment)
@@ -59,6 +60,8 @@ def main() -> None:
     df = pd.read_csv(CSV)
     df = df[df.scope == "pooled"]
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH), constrained_layout=True)
+    ax.axvspan(REFS[0][0], REFS[-1][0], color=BAND, zorder=0, linewidth=0)
+    ax.axvspan(REFS[-1][0], 60, color=BEYOND, zorder=0, linewidth=0)
     for x, label, ha in REFS:
         ax.axvline(x, color=figstyle.REFERENCE_GREY, lw=1.2, ls=(0, (1, 1.5)), zorder=0)
         xt = x * 1.04 if ha == "left" else x / 1.04

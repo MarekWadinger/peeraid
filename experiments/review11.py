@@ -47,6 +47,9 @@ HOUR = 3600e9
 class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
     budgets: list[float] = [0.5, 1.0]
+    # None: the duration rule at its published setting (the plan). A number: the duration rule tuned to that many exempt
+    # false alarms per turbine-year (``review_core.rule_xy_out``), so every count matched to it sits at that budget.
+    budget_false: float | None = None
 
 
 class _S(BaseModel):
@@ -199,15 +202,14 @@ def match_open(c, b, make_out, target: int):
     return x, n, ok, outs[x]
 
 
-def one(c, sc, name: str, budgets: list[float]) -> Fleet:
+def one(c, sc, name: str, budgets: list[float], budget: float | None = None) -> Fleet:
     fold = w3.hot_fold(c, 24, {}) if name == "hot" else w3.cubico_fold(c, name, 24)
     b = c.Bench(name, fold=fold)
     units = b.ctx.units
     sim = rc.Sim(b)
     rows: list = []
-    methods = {m.name: m for m in c.methods()}
     ours = lambda thr, k=1: rc.out_of(c, b, sim.episodes(thr, k))
-    m_rxy = rc.add(rows, c, sc, b, "rule_xy", "published", methods["rule_xy"].nominal(b, c.PRIMARY_EPS), under=False)
+    m_rxy = rc.add(rows, c, sc, b, "rule_xy", "published", rc.rule_xy_out(c, sc, b, budget), under=False)
     t_rxy = int(m_rxy["n_false_exempt"])
     knobs, outs = {}, {}
     for nm, k in (("ours_1d", 1), ("ours_3d", 3)):
@@ -262,5 +264,5 @@ def run(config: Config) -> Result:
     t0 = time.time()
     sc = _sb._core()
     c = sc.bench_core()
-    fleets = [one(c, sc, name, config.budgets) for name in config.fleets]
+    fleets = [one(c, sc, name, config.budgets, config.budget_false) for name in config.fleets]
     return Result(fleets=fleets, seconds=time.time() - t0)

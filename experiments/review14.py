@@ -33,6 +33,9 @@ rc, w3, tc = r11.rc, r11.w3, r11.tc
 
 class Config(ExperimentConfig):
     fleets: list[str] = ["hot", "penmanshiel", "kelmarsh"]
+    # None: the duration rule at its published setting (the plan). A number: the duration rule tuned to that many exempt
+    # false alarms per turbine-year (``review_core.rule_xy_out``), so every count matched to it sits at that budget.
+    budget_false: float | None = None
 
 
 class _S(BaseModel):
@@ -79,13 +82,12 @@ def tickets_of(c, sc, b, out) -> pd.DataFrame:
     return mon
 
 
-def one(c, sc, name: str, cfg: hf.Config) -> Fleet:
+def one(c, sc, name: str, cfg: hf.Config, budget: float | None = None) -> Fleet:
     fold = w3.hot_fold(c, 24, {}) if name == "hot" else w3.cubico_fold(c, name, 24)
     b = c.Bench(name, fold=fold)
     sim = rc.Sim(b)
-    methods = {m.name: m for m in c.methods()}
     ours = lambda thr, k=1: rc.out_of(c, b, sim.episodes(thr, k))
-    t_rxy = int(c.score(b, methods["rule_xy"].nominal(b, c.PRIMARY_EPS), c.PRIMARY_EPS, None)[0]["n_false_exempt"])
+    t_rxy = int(c.score(b, rc.rule_xy_out(c, sc, b, budget), c.PRIMARY_EPS, None)[0]["n_false_exempt"])
     cuts, outs = {}, {}
     for arm, k in (("ours_1d", 1), ("ours_3d", 3)):
         x, n, ok, out = rc.match(c, sc, b, lambda x, k=k: ours(x, k), t_rxy, rc.BRACKET)
@@ -128,4 +130,4 @@ def run(config: Config) -> Result:
     sc = r11._sb._core()
     c = sc.bench_core()
     cfg = hf.Config()
-    return Result(fleets=[one(c, sc, f, cfg) for f in config.fleets], seconds=time.time() - t0)
+    return Result(fleets=[one(c, sc, f, cfg, config.budget_false) for f in config.fleets], seconds=time.time() - t0)

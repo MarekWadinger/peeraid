@@ -19,3 +19,6 @@ links:
     - "research/papers/**"
     - "paper/journal/main.pdf"
     - "paper/tables/*"
+latex_cites:
+  # natbib author-year: \cite is textual, so only \citep needs a ~.
+  tilde_commands: [citep]

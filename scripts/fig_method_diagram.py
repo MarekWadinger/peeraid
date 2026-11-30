@@ -2,10 +2,11 @@
 
 Left to right: a unit's daily energy and its peer group give the peer median and the peer deficit
 ``d = E_i / m - 1``; a low-energy gate on the peer median marks invalid days. The deficit feeds three alarm types
-(outage, lasting loss, slow loss); the data-problem type is fed by whether the unit and its peers report. Outage and
-lasting-loss alarms pass fleet-wide folding; each output ends in an operator action. The peer-deficit block gives the
-two baselined deficits of the paper's Eq. (2); the outage and lasting-loss boxes give their opening and closing rule,
-the slow-loss and data boxes their opening rule. Slow loss, data problem and folding are drawn muted (grey, dashed).
+(outage, lasting loss, slow loss); the instrument diagnostic alarm is fed by whether the unit and its peers report.
+Outage and lasting-loss alarms pass fleet-wide folding; each output ends in an operator action. The peer-deficit block
+gives the two baselined deficits of the paper's Eq. (2); the outage-alarm and lasting-loss-alert boxes give when each
+becomes active and returns to normal, the monthly-report and diagnostic-alarm boxes when they fire. Monthly report,
+diagnostic alarm and folding are drawn muted (grey, dashed).
 Rules follow ``src/anomalydetection/simple_rule.py``, ``src/anomalydetection/alarm_types.py`` and
 ``research/results/FINAL_EXPERIMENT.md``.
 
@@ -153,9 +154,9 @@ def draw(ax: Axes) -> None:
     header(ax, X_ACT, "operator action")
 
     # Inputs -> peer median -> peer deficit; the low-energy gate marks invalid days.
-    block(ax, X_IN, Y_OUT, 9.0, None, [r"unit energy $E_i(t)$"], ours=False, align="center")
-    block(ax, X_IN, Y_LAST, 9.0, None, [r"peer group $G(i)$"], ours=False, align="center")
-    block(ax, X_MED, Y_LAST, 9.0, "peer median", [r"$m(t)$ of $G(i)$"], ours=True, align="center")
+    block(ax, X_IN, Y_OUT, 9.0, None, [r"unit energy $E_i(k)$"], ours=False, align="center")
+    block(ax, X_IN, Y_LAST, 9.0, None, [r"peer group $G_i$"], ours=False, align="center")
+    block(ax, X_MED, Y_LAST, 9.0, "peer median", [r"$m(k)$ of $G_i$"], ours=True, align="center")
     def_y0, def_y1 = Y_LAST - 4.5, Y_OUT + 4.5
     block(
         ax,
@@ -200,33 +201,30 @@ def draw(ax: Axes) -> None:
         color=INK_SOFT,
     )
 
-    # Data problem: fed by whether the unit and its peers report, not by d.
-    ax.text(
-        X_IN[0],
-        Y_DATA,
-        "reporting status of the unit and its peers",
-        ha="left",
-        va="center",
-        fontsize=FS_SMALL,
-        color=INK_SOFT,
-    )
-    link(ax, (X_MED[1] + 4.0, Y_DATA), (X_TYPE[0], Y_DATA))
+    # Instrument diagnostic alarm: fed by whether the unit's and its peers' data arrived, not by d.
+    block(ax, X_IN, Y_DATA, 9.0, None, ["data arrival of", "unit and peers"], ours=False, align="center")
+    link(ax, (X_IN[1], Y_DATA), (X_TYPE[0], Y_DATA))
 
     types = (
         (
             Y_OUT,
-            "(a) Outage",
-            [r"one valid day with $x^{\mathrm{roll}} < -0.5$", "clears on the first valid day above"],
+            "(a) Outage alarm",
+            [r"one valid day with $x^{\mathrm{roll}} < -0.5$", "returns to normal when above again"],
             False,
         ),
         (
             Y_LAST,
-            "(b) Lasting loss",
-            [r"7-day median of $x^{\mathrm{prot}} < -0.05$", "closes when it rises to \u22120.025"],
+            "(b) Lasting-loss alert",
+            [r"7-day median of $x^{\mathrm{prot}} < -0.05$", "returns to normal at \u22120.025"],
             False,
         ),
-        (Y_SLOW, "(c) Slow loss", ["monthly: > 3\u2009% below its history"], True),
-        (Y_DATA, "(d) Data problem", ["missing 2 or more days while", "at least half of its peers report"], True),
+        (Y_SLOW, "(c) Monthly report", ["monthly: > 3\u2009% below its history"], True),
+        (
+            Y_DATA,
+            "(d) Instrument diagnostic alarm",
+            ["missing 2 or more days while", "at least half of its peers report"],
+            True,
+        ),
     )
     for y, title, body, muted in types:
         block(ax, X_TYPE, y, H_TYPE, title, body, ours=True, muted=muted)

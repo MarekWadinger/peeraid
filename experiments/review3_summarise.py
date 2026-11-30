@@ -6,6 +6,7 @@ PV: t intervals over the fleet-seed runs. Run: ``uv run python experiments/revie
 """
 
 import importlib.util
+import os
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,10 @@ import pandas as pd
 from anomalydetection.blockboot import percentile_interval, stratified_counts, two_way_ratio
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "review3"
+# RUN_SUFFIX="_b22" reads the runs at 2.2 exempt false alarms per turbine-year (``*_b22``) and writes beside the
+# planned tables, never over them.
+SUF = os.environ.get("RUN_SUFFIX", "")
+OUT = ROOT / "results" / ("review3" + SUF)
 N_BOOT = 2000
 
 
@@ -74,7 +78,7 @@ def ratio_pair(fl: dict, scopes: list[str], a: tuple, b: tuple, key: str):
 
 
 def wind() -> None:
-    res = rs.latest("review3_wind")
+    res = rs.latest("review3_wind" + SUF)
     by_floor: dict[int, dict] = {}
     for f in res["fleets"]:
         by_floor.setdefault(f["floor"], {})[f["fleet"]] = f
@@ -238,7 +242,7 @@ def a5() -> None:
 
 
 def a4() -> None:
-    rows = rs.latest("review3_wind")["a4"] + rs.latest("review3_pv")["a4"]
+    rows = rs.latest("review3_wind" + SUF)["a4"] + rs.latest("review3_pv")["a4"]
     d = pd.DataFrame(rows)
     d.to_csv(OUT / "A4_standing_indicators.csv", index=False)
 

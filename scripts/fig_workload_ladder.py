@@ -4,7 +4,7 @@ Single column, one row per method: each farm as a small marker, the pooled rate 
 on the right (the withheld Hill of Towie year is one farm). Rates at published settings are read from
 
 * ``results/split_baselines/wind.csv`` (variant ``D_split``, mode ``published``; methods ``ours_outage_type``,
-  ``rule_xy``, ``peers_leloux``, ``v2021``),
+  ``rule_xy``, ``peers_leloux``),
 * ``results/withheld_hot2025/verdict.json`` (our false alarms per turbine-year with the exemption),
 * ``results/review/B_on_delay.csv`` (the published per-test peer rule, row "Peer rule, 1 d").
 
@@ -40,7 +40,7 @@ OUT_DIR = ROOT / "paper" / "figures"
 
 MM_PER_INCH = figstyle.MM_PER_INCH
 WIDTH_MM = figstyle.COLUMN_MM
-HEIGHT_MM = 69.0  # 72 mm before; the 3 mm cut was blank space under the legend
+HEIGHT_MM = 61.9  # 7.1 mm per method row above the 16.44 mm bottom margin and legend
 
 # Neutrals shared with scripts/graphical_abstract.py; method colours and type sizes from scripts/figstyle.py.
 GREY_DARK = "#6f6e69"
@@ -92,9 +92,8 @@ COLUMNS: tuple[str, ...] = (
     "Duration\nrule",
     "Leloux\n2 d",
     "Leloux\n0 d",
-    "2021\nmethod",
 )
-COMPETITOR_COLUMN = {"rule_xy": 2, "peers_leloux": 3, "v2021": 5}
+COMPETITOR_COLUMN = {"rule_xy": 2, "peers_leloux": 3}
 # Each row in its method's colour across the paper; the farm is told by the marker shape.
 COLUMN_COLOR = {
     0: figstyle.METHOD_COLOR["peeraid"],
@@ -102,8 +101,10 @@ COLUMN_COLOR = {
     2: figstyle.METHOD_COLOR["duration"],
     3: figstyle.METHOD_COLOR["peer_2d"],
     4: figstyle.METHOD_COLOR["peer"],
-    5: figstyle.METHOD_COLOR["v2021"],
+    6: figstyle.METHOD_COLOR["prediction"],
 }
+PREDICTION_COLUMN = 6  # the prediction rule at its published setting (review_wind_k, review_summarise k_published)
+PREDICTION_CSV = ROOT / "results" / "review" / "K_prediction_published.csv"
 PER_TEST_COLUMN = 4  # published per-test peer rule (leloux_pub), exempt rates from review analysis B
 ONDELAY_CSV = ROOT / "results" / "review" / "B_on_delay.csv"
 WITHHELD_SCOPE = "hot"
@@ -148,6 +149,9 @@ def read_points() -> tuple[list[Point], list[OursExtra]]:
     od = od[(od["pair"] == "B1 ours_1d vs Leloux n=1 (leloux_pub)") & (od["bin"] == "all")].set_index("scope")
     for scope in SCOPES:
         points.append(Point(PER_TEST_COLUMN, scope, float(od.loc[scope, "false_per_unit_year_a"]), ours=False))
+    pred = pd.read_csv(PREDICTION_CSV).set_index("scope")
+    for scope in SCOPES:
+        points.append(Point(PREDICTION_COLUMN, scope, float(pred.loc[scope, "fa_per_unit_year"]), ours=False))
     return points, extras
 
 
@@ -157,7 +161,7 @@ ROWS: tuple[tuple[int, str], ...] = (
     (4, "Peer rule\n(Leloux 2014), 0 d"),
     (2, "Duration rule\n(Severiano 2026)"),
     (3, "Peer rule\n(Leloux 2014), 2 d"),
-    (5, "2021 method"),
+    (6, "Prediction rule\n(Papatheou 2015)"),
 )
 X_MIN, X_MAX = 5e-3, 40.0
 FARM_DY = {"hot": -0.22, "penmanshiel": 0.0, "kelmarsh": 0.22}
@@ -248,7 +252,7 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(WIDTH_MM / MM_PER_INCH, HEIGHT_MM / MM_PER_INCH))
     draw(ax, points)
     # Plot area kept at its earlier size in mm (bottom 19.44 mm, height 49.68 mm of the 72 mm figure).
-    fig.subplots_adjust(left=0.36, right=0.97, bottom=16.44 / HEIGHT_MM, top=(16.44 + 49.68) / HEIGHT_MM)
+    fig.subplots_adjust(left=0.36, right=0.97, bottom=16.44 / HEIGHT_MM, top=(16.44 + 42.58) / HEIGHT_MM)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "workload_ladder.pdf")
     fig.savefig(OUT_DIR / "workload_ladder.png", dpi=300)

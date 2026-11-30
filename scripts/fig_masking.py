@@ -43,7 +43,7 @@ WIDTH_MM = figstyle.TEXT_MM
 HEIGHT_MM = 61.0
 
 # Sizes of scripts/figstyle.py: PeerAID's blue for its outage alarm only, neutral greys for the labelled fault and
-# dark ink for the combined alarm of our first design; each sits in its own labelled row.
+# dark ink for the combined alarm; each sits in its own labelled row.
 OURS = figstyle.METHOD_COLOR["peeraid"]
 FAULT_FILL = "#e3e2dd"
 GREY = "#c4c3bd"
@@ -197,7 +197,7 @@ def main() -> None:
     _style(ax_d)
     ax_d.tick_params(labelbottom=False)
 
-    rows = {"labelled fault": 2.0, "combined alarm\n(our first design)": 1.0, "separate\noutage alarm": 0.0}
+    rows = {"labelled fault": 2.0, "combined alarm": 1.0, "separate\noutage alarm": 0.0}
     y_fault, y_comb, y_out = rows.values()
     f = ex.faults[(ex.faults["end"] >= lo) & (ex.faults["onset"] <= hi)].sort_values("onset")
     spans: list[list[pd.Timestamp]] = []
@@ -228,10 +228,10 @@ def main() -> None:
     ax_t.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     ax_t.set_xlim(_x(lo), _x(hi))
     ax_d.text(0.005, 0.97, f"Hill of Towie {ex.unit.split('.')[-1]}, {hi:%Y}: the combined alarm gives "
-              "this fault no notification,\nthe separate outage alarm becomes active on its first day",
+              "this fault no new alarm,\nthe separate outage alarm becomes active on its first day",
               transform=ax_d.transAxes,
               fontsize=FS_MAIN, color=INK, ha="left", va="top")  # fmt: skip
-    ax_t.text(_x(lo) + 0.5, y_fault + 0.05, "our first design: one alarm per unit\nfor outage and "
+    ax_t.text(_x(lo) + 0.5, y_fault + 0.05, "one alarm per unit\nfor outage and "
               "lasting loss together", fontsize=FS_SMALL, color=INK_SOFT, va="center", ha="left",
               linespacing=1.0)  # fmt: skip
     note = 0.75
@@ -242,7 +242,7 @@ def main() -> None:
 
     # The bars and the shading are labelled by their rows and the curve by its axis; only the triangle needs a key.
     ax_t.legend(handles=[Line2D([], [], linestyle="none", marker="v", markersize=4.2, color=INK_SOFT,
-                                markeredgecolor=INK, markeredgewidth=0.6, label="new alarm (notification)")],
+                                markeredgecolor=INK, markeredgewidth=0.6, label="new alarm")],
                 loc="upper right", frameon=False, fontsize=FS_SMALL, handletextpad=0.3, borderaxespad=0.1,
                 labelcolor=INK)  # fmt: skip
     OUT_DIR.mkdir(parents=True, exist_ok=True)

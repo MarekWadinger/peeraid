@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 .DEFAULT_GOAL := help
 
-.PHONY: help journal submission data install lint format typecheck test test-cov security validate \
+.PHONY: help journal submission data install lint lint-tex format typecheck test test-cov security validate \
         bump pre-commit build clean worktree experiment
 
 # Main checkout, also when make runs inside a linked worktree
@@ -37,6 +37,11 @@ worktree: ## New branch from the current HEAD (or BASE=<ref>) in its own worktre
 lint: ## Run ruff linter (check only)
 	uv run --group format ruff check .
 
+LATEX_HOOKS := american-eg-ie unique-labels codespell doc-check-latex-cites doc-check-chktex
+
+lint-tex: ## Run the LaTeX hooks (chktex, citation spacing, labels, spelling) on the manuscript
+	@for id in $(LATEX_HOOKS); do uv run --group dev pre-commit run $$id --all-files || exit 1; done
+
 format: ## Auto-fix formatting with ruff
 	uv run --group format ruff format .
 	uv run --group format ruff check --fix .
@@ -62,7 +67,7 @@ security: ## Run security scans (bandit + pip-audit)
 
 # ─── Validation ───────────────────────────────────────────
 
-validate: lint typecheck test security ## Run all checks (lint + typecheck + test + security)
+validate: lint lint-tex typecheck test security ## Run all checks (lint + LaTeX + typecheck + test + security)
 	@echo "All checks passed."
 
 pre-commit: ## Run pre-commit hooks on all files
@@ -97,7 +102,6 @@ journal: ## Build the manuscript (the two raw-data figures are remade only if `m
 		echo "Hill of Towie data missing: keeping the committed baselines_t13 and masking figures (run make data)"; \
 	fi
 	uv run python scripts/fig_method_diagram.py
-	uv run python scripts/fig_case_timeline.py
 	uv run python scripts/fig_trigger_budget.py
 	uv run python scripts/fig_symmetric.py
 	uv run python scripts/fig_budget_forward.py

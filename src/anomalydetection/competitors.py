@@ -206,8 +206,8 @@ def papatheou_evs(
     Deviations: the paper fits the extreme-value distribution by differential evolution on SCADA power-curve
     residuals; here scipy's GEV maximum likelihood on daily block maxima (Gumbel when fewer than 8 blocks or the fit
     fails); the regression uses the mean of the others, not a power-curve model; one-sided; the relative residual
-    replaces the absolute one (the daily scale changes with the season); no moving-window averaging of the residual;
-    units with fewer than 30 valid history days never alarm.
+    replaces the absolute one (the daily scale changes with the season); units with fewer than 30 valid history days
+    never alarm.
 
     Parameters
         ----------

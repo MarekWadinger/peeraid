@@ -95,6 +95,20 @@ def match(c, sc, b, make_out, target: int, bracket: tuple[float, float]):
     return x, n, ok, outs[x]
 
 
+RULE_XY_BRACKET = (0.03, 1.0)  # the duration rule's factor bracket of review26_r1
+
+
+def rule_xy_out(c, sc, b, budget: float | None):
+    """The duration rule's output at its published setting, or (``budget`` given) with its one factor on both deficits
+    tuned, as in review26_r1, to round(budget x unit-years) exempt false alarms. Callers that match ours to the duration
+    rule's count then sit at that budget; their mode labels still read ``matched:rule_xy``."""
+    rx = next(m for m in c.methods() if m.name == "rule_xy")
+    if budget is None:
+        return rx.nominal(b, c.PRIMARY_EPS)
+    target = round(budget * float(b.ctx.unit_years))
+    return match(c, sc, b, lambda x: rx.knob(b, c.PRIMARY_EPS, x), target, RULE_XY_BRACKET)[3]
+
+
 def start_under_open(b, out, det) -> dict[str, float]:
     """Faults whose unit's alarm is already on the day before the onset (alarm frame ``out[0]``): count, share, and how many
     of the undetected faults are among them."""
