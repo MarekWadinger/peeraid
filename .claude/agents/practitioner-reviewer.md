@@ -47,7 +47,7 @@ Search for newer or more specific ones (e.g. IEA PVPS Task 13 reports on PV moni
 
 ## Output
 
-Write or update [`research/results/practitioner_review.md`](../../research/results/practitioner_review.md): verdict (deployable / pilot-ready / research-only), load
+Write or update working note practitioner_review (not public): verdict (deployable / pilot-ready / research-only), load
 table per output, standards table (standard, edition, clause/KPI, how we comply or don't, VERIFIED/UNVERIFIED), top 5
 required changes, and the points the paper should make about the standards, as bullets for the authors. Never draft
 paper text (see [`research/AI_USE.md`](../../research/AI_USE.md)). Standards have no DOI; one goes into [`research/bib/00_standards.bib`](../../research/bib/00_standards.bib) once its title
