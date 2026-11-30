@@ -1,3 +1,3 @@
 """Welcome to AnomalyDetection"""
 
-__version__ = "0.12.0"
+__version__ = "1.0.0"
