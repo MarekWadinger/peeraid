@@ -3,6 +3,86 @@
 This changelog is maintained automatically by [commitizen](https://commitizen-tools.github.io/commitizen/) on version bumps.
 Entries above `v0.1.0` are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## v1.0.0 (2026-11-30)
+
+### Feat
+
+- deficit-day bins at the 2.2 false-alarm budget
+- long-stop analysis at a fixed false-alarm budget
+- power-limit filter variant and summary for the native-input runs
+- competitors on native inputs and forward budget dispersion
+- prospective matching and re-tuning experiment
+- symmetric matching and long-stop experiments
+- forward budget calibration experiments
+- attribution of the exempt false alarms
+- low-energy gate variants and two-day trigger
+- per-farm one-day versus three-day trigger comparison
+- how-stops-ended and label-free analyses
+- Hill of Towie label-rule sensitivity
+- tables and summary for the masking-cost runs
+- deficit days of the 2025 stops
+- masking cost across budgets for PV and wind
+- withheld re-matched bootstrap inputs
+- PV one-day versus three-day trigger sweep
+- wind masking analysis at the separate monitor's cost
+- finite-length step analyses on PV and wind
+- withheld 2025 post hoc analysis
+- whole-monitor match and PV analyses
+- wind analyses, decoupling runs and manuscript update
+- decoupling run on the withheld 2025 year with event folding
+- decoupling experiments for PV and wind
+- second-stage analyses on development data
+- development and withheld analyses with table updates
+- trigger-budget experiment and PV and wind analysis runs
+- combined-rule scan and summary script
+- PV credit rules and CARE analyses on PVDAQ 7333 and 9069
+- figure scripts, journal tables and wind analyses
+- journal manuscript skeleton, case and operating-curve runs
+- withheld Hill of Towie 2025 run and reference-row harness
+- analysis plan and dry run for the withheld 2025 year
+- withheld Hill of Towie 2025 harness
+- option B comparison runs and tuning grid
+- clipping gate and off-delay options on the outage alarm
+- per-type baselines for outage and lasting-loss alarms
+- alarm-duration experiment and baseline-fix summary
+- frozen versus rolling baseline for the alarm types
+- Hill of Towie false-outage diagnosis
+- summary script for the wind workload run
+- wind workload experiment for the lasting-loss alarm
+- diagnosis of the v6 recall discrepancy
+- alarm-type runs at each competitor's false-alarm count
+- separate alarm types with PV and wind experiments
+- v6 summary script with 2021 method reference row
+- pipeline v6 runs on CARE, PV and the three wind farms
+- scoring tools, block bootstrap and unit-by-month competitor cells
+- simple peer rule with benchmark runs on seven fleets
+- script to re-create the 2021 readout of module 1.6.7
+- CARE native runs, benchmark fixes and case-study competitors
+- CARE native protocol and baseline reproduction
+- chance null for event-floor clusters in benchmark fixes
+- jam masking re-run with renewal-level adjustment
+- unified benchmark runs on 10 fleets and fixed-fold experiment
+- Skomedal ADT benchmark and summary script
+- aligned competitors for the unified benchmark
+- unified benchmark harness and SolarEdge case-study runs
+- SolarEdge case-study experiments and jam theory runs
+- adaptive-model masking runs
+- jam design runs with rolling-quantile baseline and masking
+- adaptive-model design experiments and baselines
+
+### Fix
+
+- count the native-input duration rule's minor and major rules as separate events
+- count the duration rule's minor and major alarms as separate events
+- closed-while-down uses the first clear day
+
+## v0.2.1 (2026-10-20)
+
+### Fix
+
+- keep scale_df minmax working with duplicate column names
+- **plot**: accept pandas Series in make_linspace
+
 ## v0.12.0 (2026-11-30)
 
 ### Feat
