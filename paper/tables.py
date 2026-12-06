@@ -321,6 +321,37 @@ def main():
         ],
     )
 
+    # Post hoc: the symmetric design on the withheld year, at the paper's two fixed points.
+    res = "results/withheld_symmetric/"
+    sym = {
+        "ours_1d": r"PeerAID, 0\,d",
+        "ours_3d": r"PeerAID, 2\,d",
+        "leloux_pub": r"Peer rule (Leloux 2014), 0\,d",
+        "papatheou_port": r"Prediction rule (Papatheou 2015), 0\,d",
+        "rule_xy": "Duration rule (Severiano 2026)",
+    }
+
+    def sym_cells(mode, method):
+        (r,) = rows(res + "W1_pooled_recall.csv", mode=mode, method=method)
+        recall = f"{n(r['recall_a'])} $[{n(r['recall_a_lo'])}, {n(r['recall_a_hi'])}]$"
+        if method == "ours_1d":
+            return [recall, "--"]
+        (d,) = rows(res + "W1_differences.csv", mode=mode, a="ours_1d", b=method)
+        return [recall, ci(d["diff_a_minus_b"], d["diff_lo"], d["diff_hi"])]
+
+    write(
+        "withheld_symmetric",
+        [
+            "Method",
+            "",
+            stack("2 alarms", r"Recall [95\,\% CI]"),
+            stack("2 alarms", r"PeerAID, 0\,d $-$ method"),
+            stack("2.2 false alarms", r"Recall [95\,\% CI]"),
+            stack("2.2 false alarms", r"PeerAID, 0\,d $-$ method"),
+        ],
+        [[label, "", *sym_cells("open2.0", m), *sym_cells("false2.2", m)] for m, label in sym.items()],
+    )
+
 
 if __name__ == "__main__":
     main()

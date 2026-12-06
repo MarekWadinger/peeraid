@@ -1,0 +1,51 @@
+% PeerAID's outputs at a glance. Sources: research/ALARM_TYPES.md, src/anomalydetection/simple_rule.py,
+% src/anomalydetection/alarm_types.py (unit_alarm_episodes, slow_loss_reports, fleet_wide_events, data_alarms), and the
+% method section of main.tex, whose terms and IEC 62682 classes this table follows. All days are valid days.
+% 522 pt wide (the 5p text width): 7 columns, 6 x 6 pt column gaps, 486 pt of p-columns.
+% No automatic hyphenation; breaks only at explicit hyphens.
+\hyphenpenalty=10000
+\begin{tabular}{@{}p{63pt}p{102pt}p{82pt}p{69pt}p{71pt}p{50pt}p{49pt}@{}}
+\toprule
+\raggedright Output & \raggedright Becomes active when & \raggedright Baseline & \raggedright Returns to normal when & \raggedright Class; response & \raggedright Values & \raggedright Source \tabularnewline
+\midrule
+\raggedright Outage alarm
+ & \raggedright $x^{\mathrm{roll}} = d - b^{\mathrm{roll}} < -0.5$ on one valid day
+ & \raggedright $b^{\mathrm{roll}}$: median of $d$ over the last 90 valid days
+ & \raggedright First valid day with $x^{\mathrm{roll}} \ge -0.5$
+ & \raggedright Deviation alarm; timely response
+ & \raggedright $-0.5$; \mbox{90 days}
+ & \raggedright Ours \tabularnewline
+\addlinespace
+\raggedright Lasting-loss alert
+ & \raggedright Median of $x^{\mathrm{prot}} = d - b^{\mathrm{prot}}$ over the last 7 valid days $< -0.05$
+ & \raggedright $b^{\mathrm{prot}}$: median of $d$ over the last 90 valid days on which the unit was not in alarm
+ & \raggedright That median $\ge -0.025$
+ & \raggedright Operator alert; evaluation when time allows
+ & \raggedright $7$ days; $-0.05$; $-0.025$; \mbox{90 days}
+ & \raggedright 7 days: \citet{Walker2018OMBestPractices}; deadband: \citet{Tao2026DeadbandStochasticDetectors}; values: ours \tabularnewline
+\addlinespace
+\raggedright Monthly report
+ & \raggedright At a month's end, the 30-day median of $d$ lies more than 0.03 below its median over the history year (at least 7 valid days in the 30)
+ & \raggedright Median of $d$ over the history year
+ & \raggedright No state; checked again next month
+ & \raggedright A line in a report, not an alarm
+ & \raggedright $-0.03$; \mbox{30 days}; \mbox{7 days}
+ & \raggedright Ours \tabularnewline
+\addlinespace
+\raggedright \mbox{Fleet-wide} folding (optional)
+ & \raggedright Outage alarms or lasting-loss alerts become active on the same day for at least 30\,\% of a group
+ & \raggedright None (counts the unit alarms)
+ & \raggedright After the last of the consecutive event days
+ & \raggedright One group notification in place of its unit alarms; check site-level causes
+ & \raggedright 30\,\%
+ & \raggedright Ours \tabularnewline
+\addlinespace
+\raggedright Instrument diagnostic alarm
+ & \raggedright The unit is missing on at least 2 consecutive days while at least 50\,\% of its peers report
+ & \raggedright None (counts the reporting peers)
+ & \raggedright First day the unit reports, or fewer than half its peers do
+ & \raggedright Instrument diagnostic alarm; check the data link
+ & \raggedright \mbox{2 days}; 50\,\%
+ & \raggedright Ours \tabularnewline
+\bottomrule
+\end{tabular}

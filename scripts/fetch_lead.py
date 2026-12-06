@@ -65,7 +65,9 @@ def main() -> None:
         dest = dest_dir / name
         if not dest.is_file() or _sha256(dest) != expected:
             print(f"downloading {url}")
-            urllib.request.urlretrieve(url, dest)  # noqa: S310 (fixed https URLs above)
+            part = dest.with_suffix(".part")  # renamed when complete, so a cut-off download never looks finished
+            urllib.request.urlretrieve(url, part)  # noqa: S310 (fixed https URLs above)
+            part.rename(dest)
         if (actual := _sha256(dest)) != expected:
             raise SystemExit(f"sha256 mismatch for {dest}: {actual} != {expected}; delete it and rerun")
         meta["files"][name] = {"url": url, "sha256": expected, "size": dest.stat().st_size}

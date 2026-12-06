@@ -1,0 +1,5 @@
+# energy_value_prestatement.md: energy value of the recall lead at open2.0 and false2.2 (development wind farms)
+seeds = [0]
+fleets = ["hot", "penmanshiel", "kelmarsh"]
+budgets_false = [2.2]
+budgets_open = [2.0]

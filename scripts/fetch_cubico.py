@@ -193,6 +193,7 @@ def main() -> None:
                 "note": "parts/*.scada.csv.gz: column subsets of the Turbine_Data members (UTC, Greenbyte export); "
                 "parts/*.status.csv.gz: the Status members unchanged plus a turbine column; scripts/fetch_cubico.py",
                 "metadata_files": {},
+                "complete": False,  # set after the last zip, so an interrupted run is resumed on first use
             }
         )
         files = {f["key"]: f for f in record["files"]}
@@ -214,6 +215,7 @@ def main() -> None:
             meta["zips"][key] = {"md5": files[key]["checksum"], "size": files[key]["size"], **entry}
             meta["retrieved"] = dt.date.today().isoformat()
             source_path.write_text(json.dumps(meta, indent=2) + "\n")
+        meta["complete"] = True
         source_path.write_text(json.dumps(meta, indent=2) + "\n")
         print(f"ok: {dest}")
 
