@@ -245,8 +245,8 @@ def fetch_9069(root: Path, combiners: list[str], years: list[int], workers: int)
         daily.append(daily_energy(current, freq="15min", stuck_samples=STUCK_SAMPLES))
         files += json.loads(record.read_text())
         print(f"combiner {combiner}: {len(group)} channels ({k}/{len(combiners)})", flush=True)
-    if not daily:
-        raise SystemExit("no combiner downloaded")
+    if failed:  # a daily table without them would pass for the complete fleet; cached combiners make a rerun cheap
+        raise SystemExit(f"combiners {failed} failed; rerun to resume")
     table = pd.concat(daily, axis=1).reindex(pd.date_range(start, stop - pd.Timedelta("1D"), name="date"))
     table.to_csv(dest / PVDAQ_DAILY, float_format="%.4f")
     included = [c for c in combiners if c not in failed]

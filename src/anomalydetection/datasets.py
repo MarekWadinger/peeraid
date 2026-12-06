@@ -3,10 +3,14 @@
 Every loader returns plain DataFrames: ``X`` with a sorted DatetimeIndex and (feature, unit) MultiIndex
 columns, ``y`` (bool, True = anomalous sample) with the unit as columns. Files come from
 ``scripts/fetch_<name>.py`` and live in ``data/external/<name>/`` of the main checkout (gitignored),
-so all worktrees share one copy; pass ``root`` to read them elsewhere. ``care_peer_fleet`` instead returns a daily
+so all worktrees share one copy; pass ``root`` to read them elsewhere. A loader whose files are missing runs the
+fetch script once and keeps the download for later runs. ``care_peer_fleet`` instead returns a daily
 fleet and an episodes table for the peer-residual detectors (``peer``, ``episodes``).
 """
 
+import json
+import subprocess  # nosec B404 - the repo's own fetch scripts only
+import sys
 import zipfile
 from pathlib import Path
 from typing import Annotated, Literal, NamedTuple
@@ -30,6 +34,40 @@ def _main_checkout(repo: Path) -> Path:
 EXTERNAL_DIR = _main_checkout(Path(__file__).resolve().parents[2]) / "data" / "external"
 """Downloaded public datasets (gitignored), shared by all worktrees of the repo."""
 
+_SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+
+
+def _run_fetch(script: str, root: Path, *args: str, exact: bool = False) -> None:
+    """Run a fetch script into ``root``; ``exact``: ``args`` name the data in full (any root under EXTERNAL_DIR)."""
+    hint = f"uv run python scripts/{script} --root {root} {' '.join(args)}".rstrip()
+    resolved, main = Path(root).resolve(), EXTERNAL_DIR.resolve()
+    # default arguments fetch what the main data directory holds; its held-out sub-roots need explicit arguments
+    if resolved != main and not (exact and main in resolved.parents):
+        raise FileNotFoundError(f"data missing under {root}; fetch it with: {hint}")
+    if not (_SCRIPTS / script).is_file():  # an install without the repo's scripts/
+        raise FileNotFoundError(f"data missing under {root} and scripts/{script} not found; clone the repository")
+    print(f"data missing under {root}: running {hint}", file=sys.stderr, flush=True)
+    try:
+        command = [sys.executable, str(_SCRIPTS / script), "--root", str(root), *args]
+        subprocess.run(command, check=True)  # noqa: S603  # nosec B603
+    except subprocess.CalledProcessError as error:
+        raise FileNotFoundError(f"scripts/{script} failed (exit {error.returncode}); rerun: {hint}") from error
+
+
+def _fetch(path: Path, root: Path, script: str, *args: str) -> Path:
+    """Return ``path``; when it is missing, first run ``scripts/<script> --root <root> <args>`` (fetch on first use).
+
+    ``path`` is written only once the data is complete, so a download cut off halfway is fetched again (the scripts
+    resume).
+    """
+    # ponytail: shells out to the repo's fetch scripts; move them into the package if it ships without the repo
+    if not path.exists():
+        _run_fetch(script, root, *args)
+    if not path.exists():
+        raise FileNotFoundError(f"scripts/{script} ran but {path} is still missing")
+    return path
+
+
 SMD_MACHINES = tuple(f"machine-{g}-{i}" for g, n in ((1, 8), (2, 9), (3, 11)) for i in range(1, n + 1))
 """The 28 SMD servers; the middle number is the group (1: 8, 2: 9, 3: 11 machines)."""
 
@@ -37,7 +75,10 @@ _SMD_START = pd.Timestamp("1970-01-01")  # SMD has no timestamps; synthetic 1-mi
 
 
 def _read_smd(root: Path, split: str, machines: list[str]) -> dict[str, pd.DataFrame]:
-    return {m: pd.read_csv(root / "smd" / split / f"{m}.txt", header=None, dtype=float) for m in machines}
+    return {
+        m: pd.read_csv(_fetch(root / "smd" / split / f"{m}.txt", root, "fetch_smd.py"), header=None, dtype=float)
+        for m in machines
+    }
 
 
 def _stack(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
@@ -49,7 +90,7 @@ def _stack(frames: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 @validated
 def load_smd(
-    group: Literal[1, 2, 3] | None = None, root: DirectoryPath = EXTERNAL_DIR
+    group: Literal[1, 2, 3] | None = None, root: Path = EXTERNAL_DIR
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Load SMD (Su et al. 2019, OmniAnomaly) as one fleet of sibling servers.
 
@@ -113,6 +154,13 @@ _CARE_OFF_CLOCK: dict[str, set[int]] = {
 }
 
 
+def _care_zip(root: Path) -> Path:
+    path = root / CARE_ZIP
+    if path.with_suffix(".chunks").exists():  # fetch_care.py's log of an unfinished download: let it resume
+        _run_fetch("fetch_care.py", root)
+    return _fetch(path, root, "fetch_care.py")
+
+
 def _care_keep(features: Literal["avg", "all"] | list[str]):
     if features == "all":
         return lambda c: True
@@ -126,7 +174,7 @@ def load_care(
     farm: Literal["A", "B", "C"],
     label: Literal["event", "status"] = "event",
     features: Literal["avg", "all"] | list[str] = "avg",
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Load one CARE to Compare wind farm (Gück et al. 2024) as a fleet of turbines on one clock.
 
@@ -164,7 +212,7 @@ def load_care(
     prefix = f"CARE_To_Compare/Wind Farm {farm}/"
     keep = _care_keep(features)
     shift = {e: pd.Timedelta(d) for e, d in _CARE_SHIFT[farm].items()}
-    with zipfile.ZipFile(root / CARE_ZIP) as archive:
+    with zipfile.ZipFile(_care_zip(root)) as archive:
         events = pd.read_csv(archive.open(prefix + "event_info.csv"), sep=";", parse_dates=["event_start", "event_end"])
         events = events.rename(columns={"asset": "asset_id"})  # farm A names the column "asset"
         events = events[~events["event_id"].isin(_CARE_OFF_CLOCK[farm])].copy()
@@ -218,7 +266,7 @@ def care_peer_fleet(
     wind: tuple[NonNegative, NonNegative] = (4.0, 12.0),
     min_valid: Fraction = 0.5,
     min_steps: PositiveInt = 6,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Daily per-turbine production proxy of one CARE farm and its anomaly events as an episodes table.
 
@@ -277,7 +325,7 @@ def care_peer_fleet(
     y = y.reindex(pd.date_range(y.index.min(), y.index.max(), freq="D"))
 
     shift = {e: pd.Timedelta(d) for e, d in _CARE_SHIFT[farm].items()}
-    with zipfile.ZipFile(root / CARE_ZIP) as archive:
+    with zipfile.ZipFile(_care_zip(root)) as archive:
         events = pd.read_csv(
             archive.open(f"CARE_To_Compare/Wind Farm {farm}/event_info.csv"),
             sep=";",
@@ -436,7 +484,7 @@ def _pvdaq_2107_power_cols(name: str) -> bool:
 
 
 @validated
-def load_pvdaq_2107(root: DirectoryPath = EXTERNAL_DIR) -> pd.DataFrame:
+def load_pvdaq_2107(root: Path = EXTERNAL_DIR) -> pd.DataFrame:
     """Load PVDAQ system 2107 ("Farm Solar Array", Arbuckle CA) as a fleet of 24 identical inverters.
 
     24 ABB TRIO-27.6-TL-OUTD-S1B string inverters on one fixed array (tilt 25 deg, azimuth 180 deg, Hyundai
@@ -460,11 +508,12 @@ def load_pvdaq_2107(root: DirectoryPath = EXTERNAL_DIR) -> pd.DataFrame:
         date x ("Values", unit "2107.invNN"), daily AC energy in kWh; NaN = data in fewer than 80 % of the
         fleet's lit 15-min slots that day (``daily_energy``). One peer group ("2107") for ``groups="string"``.
     """
-    return _read_pvdaq_daily(root / PVDAQ_DIR / "2107" / PVDAQ_DAILY)
+    path = root / PVDAQ_DIR / "2107" / PVDAQ_DAILY
+    return _read_pvdaq_daily(_fetch(path, root, "fetch_pvdaq.py", "--system", "2107"))
 
 
 @validated
-def load_pvdaq_9069(root: DirectoryPath = EXTERNAL_DIR) -> pd.DataFrame:
+def load_pvdaq_9069(root: Path = EXTERNAL_DIR) -> pd.DataFrame:
     """Load the fetched subset of PVDAQ system 9069 (Simon Solar Farm, GA) as string channels in combiner groups.
 
     9069 has 2,522 string-current channels in 207 combiner boxes (9-13 channels each; fixed tilt 20 deg,
@@ -485,7 +534,8 @@ def load_pvdaq_9069(root: DirectoryPath = EXTERNAL_DIR) -> pd.DataFrame:
         (sum of current x hours), not kWh: all channels of a combiner share its bus voltage, so within-combiner
         peer ratios of Ah equal ratios of energy. ``groups="string"`` groups by combiner ("01.02").
     """
-    return _read_pvdaq_daily(root / PVDAQ_DIR / "9069" / PVDAQ_DAILY)
+    path = root / PVDAQ_DIR / "9069" / PVDAQ_DAILY
+    return _read_pvdaq_daily(_fetch(path, root, "fetch_pvdaq.py", "--system", "9069"))
 
 
 def _read_pvdaq_daily(path: Path) -> pd.DataFrame:
@@ -529,9 +579,38 @@ def _hot_unit(station: pd.Series) -> pd.Series:
     return "hot.T" + (station - _HOT_STATION0).astype(int).map("{:02d}".format)
 
 
+HOT_HELDOUT = "heldout_hot_2016"
+"""Directory under ``EXTERNAL_DIR`` holding the held-out Hill of Towie years 2016-2019 (``<this>/hill_of_towie``)."""
+
+HOT_WITHHELD = "heldout_hot_2025"
+"""Directory under ``EXTERNAL_DIR`` holding the withheld validation year 2025 (``<this>/hill_of_towie``)."""
+
+_HOT_ROOT_YEARS = {".": set(range(2020, 2025)), HOT_HELDOUT: set(range(2016, 2020)), HOT_WITHHELD: {2025}}
+"""Hill of Towie years each root under ``EXTERNAL_DIR`` holds; no root is ever fetched a year it does not hold."""
+
+
+def _hot_known(root: Path) -> set[int] | None:
+    try:
+        return _HOT_ROOT_YEARS.get(str(Path(root).resolve().relative_to(EXTERNAL_DIR.resolve())))
+    except ValueError:  # a root outside EXTERNAL_DIR
+        return None
+
+
+def _hot_found(root: Path) -> set[int]:
+    return {int(p.name[6:10]) for p in (root / HOT_DIR).glob("scada_*.csv.gz")}
+
+
 def _hot_years(root: Path, years: list[int] | None) -> list[int]:
-    found = sorted(int(p.name[6:10]) for p in (root / HOT_DIR).glob("scada_*.csv.gz"))
-    years = found if years is None else sorted(years)
+    known = _hot_known(root)
+    wanted = (known or set()) if years is None else set(years)
+    if known is not None:  # the withheld year never lands among the development years, nor the reverse
+        wanted &= known
+    if missing := sorted(wanted - _hot_found(root)):
+        _run_fetch("fetch_hill_of_towie.py", root, "--years", *map(str, missing), exact=True)
+    found = sorted(_hot_found(root))
+    if years is None:  # a known root must hold all its years; any other root, whatever is there
+        years = found if known is None else sorted(known)
+    years = sorted(years)
     if not years or set(years) - set(found):
         raise FileNotFoundError(
             f"Hill of Towie years {sorted(set(years) - set(found)) or years} not in {root / HOT_DIR}"
@@ -632,7 +711,7 @@ def _hot_upgrades(root: Path, last: pd.Timestamp) -> list[dict]:
 @validated
 def load_hill_of_towie(
     years: list[HotYear] | None = None,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
     merge_hours: Annotated[float, Field(ge=1 / 6)] = 1.0,
     dominance: Literal["plurality", "majority"] = "plurality",
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -706,7 +785,7 @@ def load_hill_of_towie(
 
 
 @validated
-def load_hill_of_towie_alarms(years: list[HotYear] | None = None, root: DirectoryPath = EXTERNAL_DIR) -> pd.DataFrame:
+def load_hill_of_towie_alarms(years: list[HotYear] | None = None, root: Path = EXTERNAL_DIR) -> pd.DataFrame:
     """Return the Hill of Towie alarm log (``tblAlarmLog``) of the loaded years.
 
     Columns: unit ("hot.T01".."hot.T21"), code, on, off (NaT = no end logged, ~75 % of rows: momentary events),
@@ -820,7 +899,7 @@ def pvdaq_2107_labels(
     daylight_window: PositiveInt = 31,
     partial_ratio: Fraction = 0.8,
     partial_days: PositiveInt = 14,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> RealLabels:
     """PVDAQ 2107 (24 inverters, 2017-11..2025-12) with objective outage labels and SILVER partial-loss labels.
 
@@ -860,12 +939,19 @@ def pvdaq_2107_labels(
     return RealLabels(X, episodes, _lost_on(episodes, -v.sub(m, axis=0)))
 
 
-HOT_HELDOUT = "heldout_hot_2016"
-"""Directory under ``EXTERNAL_DIR`` holding the held-out Hill of Towie years 2016-2019 (``<this>/hill_of_towie``)."""
+def _hot_pick(root: Path, years: list[int] | None) -> list[int]:
+    """Years of ``years`` (None: all) that ``root`` holds, fetching only those."""
+    known = _hot_known(root)
+    if years is None:
+        return _hot_years(root, None)
+    if known is None:
+        return [y for y in sorted(_hot_found(root)) if y in years]
+    wanted = sorted(set(years) & known)
+    return _hot_years(root, wanted) if wanted else []
 
 
 def _hot_scada_roots(roots: list[Path], years: list[int] | None) -> dict[str, pd.DataFrame]:
-    picks = [(r, [y for y in _hot_years(r, None) if years is None or y in years]) for r in roots]
+    picks = [(r, _hot_pick(r, years)) for r in roots]
     parts = [_hot_scada(r, ys) for r, ys in picks if ys]
     if not parts or (years is not None and set(years) - {y for _, ys in picks for y in ys}):
         raise FileNotFoundError(f"Hill of Towie years {years} not all found in {roots}")
@@ -880,7 +966,7 @@ def _hot_scada_roots(roots: list[Path], years: list[int] | None) -> dict[str, pd
 @validated
 def hill_of_towie_fault_labels(
     years: list[HotYear] | None = None,
-    roots: Annotated[list[DirectoryPath], Field(min_length=1)] | None = None,
+    roots: Annotated[list[Path], Field(min_length=1)] | None = None,
     min_valid: Fraction = 0.8,
     min_hours: Annotated[float, Field(gt=0)] = 24.0,
     merge_hours: Annotated[float, Field(ge=1 / 6)] = 1.0,
@@ -901,7 +987,7 @@ def hill_of_towie_fault_labels(
         boundary stay one run because all years are joined on one 10-min grid first.
     roots : list of directories or None
         ``data/external``-like directories each holding ``hill_of_towie/``. None: ``EXTERNAL_DIR`` (2020-2024)
-        plus ``EXTERNAL_DIR / HOT_HELDOUT`` (2016-2019) when present.
+        plus ``EXTERNAL_DIR / HOT_HELDOUT`` (2016-2019), each fetched on first use.
     min_valid : fraction
         A turbine-day is NaN when fewer than this share of its 144 periods are present in the SCADA file.
     min_hours : float
@@ -920,7 +1006,7 @@ def hill_of_towie_fault_labels(
         ``lost_energy`` = max(fleet median - own, 0) kWh on fault-episode days.
     """
     if roots is None:
-        roots = [EXTERNAL_DIR] + ([EXTERNAL_DIR / HOT_HELDOUT] if (EXTERNAL_DIR / HOT_HELDOUT).is_dir() else [])
+        roots = [EXTERNAL_DIR, EXTERNAL_DIR / HOT_HELDOUT]
     scada = _hot_scada_roots([Path(r) for r in roots], years)
     power = scada["wtc_ActPower_mean"]
     day = pd.Series(power.index).dt.normalize().to_numpy()
@@ -948,7 +1034,7 @@ def _care_status_steps(farm: str, root: Path) -> dict[str, pd.Series]:
     """unit "care<farm>.T<id>" -> 10-min step -> abnormal status code (max over covering windows), -1 = normal."""
     prefix = f"CARE_To_Compare/Wind Farm {farm}/"
     shift = {e: pd.Timedelta(d) for e, d in _CARE_SHIFT[farm].items()}
-    with zipfile.ZipFile(root / CARE_ZIP) as archive:
+    with zipfile.ZipFile(_care_zip(root)) as archive:
         events = pd.read_csv(archive.open(prefix + "event_info.csv"), sep=";").rename(columns={"asset": "asset_id"})
         events = events[~events["event_id"].isin(_CARE_OFF_CLOCK[farm])]
         out = {}
@@ -973,7 +1059,7 @@ def care_status_labels(
     farm: Literal["A", "B", "C"],
     down_share: Fraction = 0.5,
     min_days: PositiveInt = 1,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> RealLabels:
     """CARE farm daily production proxy (``care_peer_fleet``) with objective SCADA status-downtime episodes.
 
@@ -1028,7 +1114,7 @@ def load_lead(
     scale: Literal["raw", "area"] = "area",
     min_valid: Fraction = 0.8,
     min_hours: PositiveInt = 1,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> RealLabels:
     """LEAD1.0 (Gulati and Arjunan 2022): 200 building electricity meters, 2016, with the human per-hour labels.
 
@@ -1058,9 +1144,10 @@ def load_lead(
         meters and is all zero (energy-weighted recall is then NaN).
     """
     lead = Path(root) / LEAD_DIR
-    with zipfile.ZipFile(lead / LEAD_ZIP) as archive:
+    with zipfile.ZipFile(_fetch(lead / LEAD_ZIP, Path(root), "fetch_lead.py")) as archive:
         raw = pd.read_csv(archive.open("lead1.0-small.csv"), parse_dates=["timestamp"])
-    meta = pd.read_csv(lead / LEAD_METADATA, usecols=["building_id_kaggle", "site_id_kaggle", "sqm"])
+    meta_path = _fetch(lead / LEAD_METADATA, Path(root), "fetch_lead.py")
+    meta = pd.read_csv(meta_path, usecols=["building_id_kaggle", "site_id_kaggle", "sqm"])
     meta = meta.dropna(subset=["building_id_kaggle"]).set_index(meta["building_id_kaggle"].dropna().astype(int))
     ids = sorted(raw["building_id"].unique())
     names = {b: f"lead{int(meta.loc[b, 'site_id_kaggle']):02d}.b{b:04d}" for b in ids}
@@ -1101,7 +1188,7 @@ PVDAQ_PEAK, PVDAQ_SLOTS = "daily_peak.csv", "daily_slots.csv"
 
 
 @validated
-def load_pvdaq_fleet(system: Literal["7333", "9068"], root: DirectoryPath = EXTERNAL_DIR) -> pd.DataFrame:
+def load_pvdaq_fleet(system: Literal["7333", "9068"], root: Path = EXTERNAL_DIR) -> pd.DataFrame:
     """Load a fresh PVDAQ fleet (Deline et al. 2021, CC BY 4.0) as daily totals per unit.
 
     - ``"7333"`` Shine On Solar Facility (CA, 257.6 MW DC, multi-Si on single-axis trackers): 112 identical
@@ -1115,7 +1202,9 @@ def load_pvdaq_fleet(system: Literal["7333", "9068"], root: DirectoryPath = EXTE
     Both are integrated with ``daily_energy(freq="15min")`` over the whole fleet (NaN = data in fewer than 80 % of
     the fleet's lit 15-min slots). One peer group per system for ``groups="string"``.
     """
-    return _read_pvdaq_daily(Path(root) / PVDAQ_FRESH[system] / PVDAQ_DAILY)
+    path = Path(root) / PVDAQ_FRESH[system] / PVDAQ_DAILY
+    _fetch(path.with_name(PVDAQ_SLOTS), Path(root), "fetch_pvdaq_fleets.py", "--system", system)  # written last
+    return _read_pvdaq_daily(path)
 
 
 @validated
@@ -1125,7 +1214,7 @@ def pvdaq_fleet_outage_labels(
     daylight_share: Fraction = 0.1,
     daylight_window: PositiveInt = 31,
     min_slots: PositiveInt = 4,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> RealLabels:
     """A fresh PVDAQ fleet (``load_pvdaq_fleet``) with objective zero-output outage labels.
 
@@ -1176,6 +1265,11 @@ operator command even when the availability system books it as forced outage (e.
 
 
 def _cubico_parts(root: Path, farm: str, kind: str, years: list[int] | None) -> pd.DataFrame:
+    source = root / farm / "SOURCE.json"  # "complete" is set by fetch_cubico.py after its last zip
+    if not any((root / farm / "parts").glob("*.csv.gz")) or (
+        source.is_file() and not json.loads(source.read_text()).get("complete")
+    ):
+        _run_fetch("fetch_cubico.py", root, "--farm", farm)
     paths = sorted((root / farm / "parts").glob(f"*.{kind}.csv.gz"))
     if years is not None:
         paths = [p for p in paths if int(p.name.split("_SCADA_")[1][:4]) in years]
@@ -1221,7 +1315,7 @@ def cubico_fault_labels(
     min_valid: Fraction = 0.8,
     exclude_service: tuple[str, ...] = CUBICO_COMMANDED,
     years: list[Annotated[int, Field(ge=2016, le=2024)]] | None = None,
-    root: DirectoryPath = EXTERNAL_DIR,
+    root: Path = EXTERNAL_DIR,
 ) -> RealLabels:
     """Penmanshiel or Kelmarsh daily energy with **forced-outage** stop episodes from the operator's status log.
 

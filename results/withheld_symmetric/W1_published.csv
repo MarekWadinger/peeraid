@@ -1,0 +1,6 @@
+method,mode,scope,bin,fleets_used,n_faults,recall_a,recall_a_lo,recall_a_hi,recall_b,diff_a_minus_b,diff_lo,diff_hi,false_exempt_a,false_exempt_b,false_per_unit_year_a
+ours_1d,published,pooled,all,hot2025,29,0.8620689655172413,0.5516810344827587,1.0,,,,,75.0,,3.7361906710310966
+ours_3d,published,pooled,all,hot2025,29,0.20689655172413793,0.0,0.5,,,,,1.0,,0.04981587561374795
+rule_xy,published,pooled,all,hot2025,29,0.3793103448275862,0.11759049773755666,0.6363636363636364,,,,,88.0,,4.38379705400982
+leloux_pub,published,pooled,all,hot2025,29,0.4827586206896552,0.15618990384615394,0.803984819734345,,,,,36.0,,1.7933715220949265
+papatheou_port,published,pooled,all,hot2025,29,0.3793103448275862,0.10344827586206896,0.6666666666666666,,,,,38.0,,1.8930032733224222

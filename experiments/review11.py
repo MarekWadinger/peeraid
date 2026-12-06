@@ -132,9 +132,7 @@ def cubico_actions(farm: str, root, scored: pd.DataFrame) -> list[dict]:
 
 
 def hot_actions(scored: pd.DataFrame) -> list[dict]:
-    roots = [ds.EXTERNAL_DIR] + (
-        [ds.EXTERNAL_DIR / ds.HOT_HELDOUT] if (ds.EXTERNAL_DIR / ds.HOT_HELDOUT).is_dir() else []
-    )
+    roots = [ds.EXTERNAL_DIR, ds.EXTERNAL_DIR / ds.HOT_HELDOUT]
     scada = ds._hot_scada_roots(roots, None)
     ready, com = scada["wtc_ScReToOp_timeon"], scada["wtc_ScComSto_timeon"]
     merge = round(1.0 * ds._HOT_DOWN_MERGE)

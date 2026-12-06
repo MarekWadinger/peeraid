@@ -1,0 +1,8 @@
+# POST HOC symmetric design on the withheld Hill of Towie 2025 year (history 2024). See withheld_symmetric_prestatement.md.
+seeds = [0]
+history_year = 2024
+scored_year = 2025
+history_root = ""
+scored_root = "heldout_hot_2025"
+budgets_false = [0.5, 1.0, 2.2, 3.3]
+budgets_open = [1.0, 2.0, 4.0]
