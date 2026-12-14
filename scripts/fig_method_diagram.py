@@ -43,8 +43,8 @@ from matplotlib.patches import FancyBboxPatch
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "paper" / "figures"
 
-WIDTH_MM = 190.0  # drawing units (mm); the figure is printed at \textwidth, so 1 unit = TEXT_MM / WIDTH_MM mm
-HEIGHT_MM = 62.0
+WIDTH_MM = 137.0  # drawing units (mm); the figure is printed at \textwidth, so 1 unit = TEXT_MM / WIDTH_MM mm
+HEIGHT_MM = 72.0
 SCALE = figstyle.TEXT_MM / WIDTH_MM
 
 # PeerAID's blocks in its colour across the paper (Okabe-Ito blue), a light tint so the text stays black on it.
@@ -56,16 +56,16 @@ LINE_MM = 3.15  # baseline-to-baseline distance of 7-7.5 pt text in mm
 LW = 0.7
 
 # Columns (mm): inputs, peer median, peer deficit, alarm types, fleet-wide folding, operator actions.
-X_IN = (1.5, 23.5)
-X_MED = (28.0, 56.0)
-X_DEF = (60.0, 82.0)
-X_TYPE = (88.5, 130.5)
-X_FOLD = (135.5, 156.5)
-X_ACT = (161.5, 188.5)
+X_IN = (0.5, 17.5)
+X_MED = (21.0, 40.0)
+X_DEF = (43.5, 63.5)
+X_TYPE = (69.0, 103.0)
+X_FOLD = (106.0, 121.0)
+X_ACT = (124.0, 136.5)
 
 # Row centres and heights (mm) of the alarm types.
-Y_OUT, Y_LAST, Y_SLOW, Y_DATA = 50.0, 37.0, 24.0, 10.0
-H_TYPE = 11.0
+Y_OUT, Y_LAST, Y_SLOW, Y_DATA = 58.0, 44.0, 30.5, 13.0
+H_TYPE = 12.0
 
 
 def block(
@@ -149,13 +149,13 @@ def draw(ax: Axes) -> None:
     """Draw the whole diagram in mm coordinates. Rules in full are in the paper's alarm-type table."""
     header(ax, X_IN, "inputs")
     header(ax, (X_MED[0], X_DEF[1]), "peer comparison")
-    header(ax, X_TYPE, "alarms and alerts (state per unit)")
+    header(ax, X_TYPE, "alarms and alerts")
     header(ax, X_FOLD, "folding")
-    header(ax, X_ACT, "operator action")
+    header(ax, X_ACT, "action")
 
     # Inputs -> peer median -> peer deficit; the low-energy gate marks invalid days.
-    block(ax, X_IN, Y_OUT, 9.0, None, [r"unit energy $E_i(k)$"], ours=False, align="center")
-    block(ax, X_IN, Y_LAST, 9.0, None, [r"peer group $G_i$"], ours=False, align="center")
+    block(ax, X_IN, Y_OUT, 9.0, None, ["unit energy", r"$E_i(k)$"], ours=False, align="center")
+    block(ax, X_IN, Y_LAST, 9.0, None, ["peer group", r"$G_i$"], ours=False, align="center")
     block(ax, X_MED, Y_LAST, 9.0, "peer median", [r"$m(k)$ of $G_i$"], ours=True, align="center")
     def_y0, def_y1 = Y_LAST - 4.5, Y_OUT + 4.5
     block(
@@ -176,9 +176,9 @@ def draw(ax: Axes) -> None:
     link(ax, (X_IN[1], Y_OUT), (X_DEF[0], Y_OUT))
     link(ax, (X_IN[1], Y_LAST), (X_MED[0], Y_LAST))
     link(ax, (X_MED[1], Y_LAST), (X_DEF[0], Y_LAST))
-    block(ax, X_MED, Y_SLOW, 9.0, "low-energy gate", ["dark fleet day: invalid"], ours=True, align="center")
+    block(ax, X_MED, Y_SLOW, 12.5, "low-energy\ngate", ["dark fleet day:", "invalid"], ours=True, align="center")
     med_xc = (X_MED[0] + X_MED[1]) / 2
-    link(ax, (med_xc, Y_LAST - 4.5), (med_xc, Y_SLOW + 4.5))
+    link(ax, (med_xc, Y_LAST - 4.5), (med_xc, Y_SLOW + 6.25))
 
     # Deficit bus to the three deficit-based types; dashed valid-day flag from the gate.
     bus_x = (X_DEF[1] + X_TYPE[0]) / 2
@@ -189,11 +189,11 @@ def draw(ax: Axes) -> None:
     for y in (Y_OUT, Y_LAST, Y_SLOW):
         link(ax, (bus_x, y), (X_TYPE[0], y))
     ax.plot(
-        [X_MED[1], bus_x - 1.0], [Y_SLOW - 2.5, Y_SLOW - 2.5], color=GREY_DARK, lw=LW, ls=(0, (2.0, 1.4)), zorder=0.5
+        [X_MED[1], bus_x - 1.0], [Y_SLOW - 4.5, Y_SLOW - 4.5], color=GREY_DARK, lw=LW, ls=(0, (2.0, 1.4)), zorder=0.5
     )
     ax.text(
         (X_MED[1] + bus_x) / 2,
-        Y_SLOW - 3.3,
+        Y_SLOW - 5.3,
         "valid days only",
         ha="center",
         va="top",
@@ -202,14 +202,14 @@ def draw(ax: Axes) -> None:
     )
 
     # Instrument diagnostic alarm: fed by whether the unit's and its peers' data arrived, not by d.
-    block(ax, X_IN, Y_DATA, 9.0, None, ["data arrival of", "unit and peers"], ours=False, align="center")
+    block(ax, X_IN, Y_DATA, 12.0, None, ["data arrival", "of unit", "and peers"], ours=False, align="center")
     link(ax, (X_IN[1], Y_DATA), (X_TYPE[0], Y_DATA))
 
     types = (
         (
             Y_OUT,
             "(a) Outage alarm",
-            [r"one valid day with $x^{\mathrm{roll}} < -0.5$", "returns to normal when above again"],
+            [r"one valid day with $x^{\mathrm{roll}} < -0.5$", "returns to normal when above"],
             False,
         ),
         (
@@ -218,16 +218,17 @@ def draw(ax: Axes) -> None:
             [r"7-day median of $x^{\mathrm{prot}} < -0.05$", "returns to normal at \u22120.025"],
             False,
         ),
-        (Y_SLOW, "(c) Monthly report", ["monthly: > 3\u2009% below its history"], True),
+        (Y_SLOW, "(c) Monthly report", ["> 3\u2009% below its history"], True),
         (
             Y_DATA,
-            "(d) Instrument diagnostic alarm",
-            ["missing 2 or more days while", "at least half of its peers report"],
+            "(d) Instrument\ndiagnostic alarm",
+            ["missing 2 or more days", "while at least half of", "its peers report"],
             True,
         ),
     )
     for y, title, body, muted in types:
-        block(ax, X_TYPE, y, H_TYPE, title, body, ours=True, muted=muted)
+        h = H_TYPE if y != Y_DATA else 18.0
+        block(ax, X_TYPE, y, h, title, body, ours=True, muted=muted)
 
     # Fleet-wide folding of outage and lasting-loss alarms; a group event goes to a site-wide check.
     fold_y0, fold_y1 = Y_LAST - H_TYPE / 2, Y_OUT + H_TYPE / 2
@@ -237,7 +238,7 @@ def draw(ax: Axes) -> None:
         (fold_y0 + fold_y1) / 2,
         fold_y1 - fold_y0,
         "fleet-wide",
-        [r"$\geq 30\,\%$ of group", "same day:", "one group event"],
+        [r"$\geq 30\,\%$ of", "group on", "one day:", "one group", "event"],
         ours=True,
         muted=True,
         align="center",
@@ -247,10 +248,10 @@ def draw(ax: Axes) -> None:
         link(ax, (X_FOLD[1], y), (X_ACT[0], y))
 
     act: dict[str, Any] = {"ours": False, "align": "center"}
-    block(ax, X_ACT, Y_OUT, 9.0, None, ["dispatch (days)"], **act)
-    block(ax, X_ACT, Y_LAST, 9.0, None, ["plan repair (weeks)"], **act)
-    block(ax, X_ACT, Y_SLOW, 9.0, None, ["plan cleaning"], **act)
-    block(ax, X_ACT, Y_DATA, 9.0, None, ["check data link"], **act)
+    block(ax, X_ACT, Y_OUT, 9.0, None, ["dispatch", "(days)"], **act)
+    block(ax, X_ACT, Y_LAST, 9.0, None, ["plan repair", "(weeks)"], **act)
+    block(ax, X_ACT, Y_SLOW, 9.0, None, ["plan", "cleaning"], **act)
+    block(ax, X_ACT, Y_DATA, 9.0, None, ["check", "data link"], **act)
     for y in (Y_SLOW, Y_DATA):
         link(ax, (X_TYPE[1], y), (X_ACT[0], y))
 

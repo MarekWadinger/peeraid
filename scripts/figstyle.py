@@ -1,7 +1,7 @@
 """Shared figure style: the manuscript's text font at caption size, and the exact print widths.
 
-The manuscript (``paper/journal/main.tex``, elsarticle ``5p``, 10 pt) is set in Computer Modern (T1, cm-super).
-Figures use Latin Modern Roman, its OpenType twin from the TeX tree, so labels match the text. Sizes follow the
+The manuscript (``paper/journal/main.tex``, elsarticle ``preprint,12pt``) is set in Times (mathptmx).
+Figures use TeX Gyre Termes, an OpenType Times from the TeX tree, so labels match the text. Sizes follow the
 caption (``\\footnotesize``, 8 pt) with 7 pt as the floor. A figure is drawn at the width it is printed at, so LaTeX
 does not rescale it and the sizes hold on the page.
 
@@ -23,8 +23,8 @@ from matplotlib import font_manager
 from matplotlib.axes import Axes
 
 MM_PER_INCH = 25.4
-COLUMN_MM = 88.9  # \columnwidth of elsarticle 5p: 252 pt
-TEXT_MM = 184.2  # \textwidth of elsarticle 5p: 522 pt
+COLUMN_MM = 88.9  # single-column figures: 3.5 in, printed at natural width
+TEXT_MM = 137.0  # \textwidth of elsarticle preprint: 390 pt
 FS = 8.0  # \footnotesize at a 10 pt body: the caption size
 FS_SMALL = 7.0  # annotations; nothing smaller
 # Okabe-Ito colour-blind-safe palette; main.tex defines the same colours (cb*) for the caption swatches.
@@ -62,12 +62,17 @@ METHOD_COLOR = {
     "ali": OKABE["black"],
 }
 BASELINE_COLOR = {"rolling": OKABE["blue"], "protected": OKABE["purple"]}
-LM_FILES = ("lmroman10-regular.otf", "lmroman10-bold.otf", "lmroman10-italic.otf", "lmroman10-bolditalic.otf")
+SERIF_FILES = (
+    "texgyretermes-regular.otf",
+    "texgyretermes-bold.otf",
+    "texgyretermes-italic.otf",
+    "texgyretermes-bolditalic.otf",
+)
 
 
-def _register_latin_modern() -> None:
-    """Add Latin Modern Roman from the TeX tree to matplotlib (no-op when kpsewhich or the files are missing)."""
-    for name in LM_FILES:
+def _register_serif() -> None:
+    """Add TeX Gyre Termes from the TeX tree to matplotlib (no-op when kpsewhich or the files are missing)."""
+    for name in SERIF_FILES:
         try:
             path = subprocess.run(["kpsewhich", name], capture_output=True, text=True, check=False).stdout.strip()
         except FileNotFoundError:
@@ -78,12 +83,12 @@ def _register_latin_modern() -> None:
 
 def apply() -> None:
     """Set the font family, math font and sizes; call after a script's own ``rcParams`` and before plotting."""
-    _register_latin_modern()
+    _register_serif()
     mpl.rcParams.update(
         {
             "font.family": "serif",
-            "font.serif": ["Latin Modern Roman", "CMU Serif", "DejaVu Serif"],
-            "mathtext.fontset": "cm",
+            "font.serif": ["TeX Gyre Termes", "Times New Roman", "DejaVu Serif"],
+            "mathtext.fontset": "stix",  # Times-like maths, as mathptmx
             "font.size": FS,
             "axes.titlesize": FS,
             "axes.labelsize": FS,

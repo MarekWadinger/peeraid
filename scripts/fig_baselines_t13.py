@@ -46,7 +46,7 @@ OUT_DIR = ROOT / "paper" / "figures"
 STEM = "baselines_t13"
 
 WIDTH_MM = figstyle.TEXT_MM
-HEIGHT_MM = 74.0
+HEIGHT_MM = 84.0  # two legend rows and two-line panel titles at the 137 mm text width
 
 # Neutrals of scripts/graphical_abstract.py, sizes and baseline colours of scripts/figstyle.py, as in the graphical
 # abstract. The two baselines differ in colour and line style (protected: purple, dashed; rolling: blue, solid), so
@@ -274,7 +274,7 @@ def main() -> None:
     figstyle.apply()
     f = load_fleet()
     fig = plt.figure(figsize=(WIDTH_MM / figstyle.MM_PER_INCH, HEIGHT_MM / figstyle.MM_PER_INCH))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], left=0.115, right=0.985, bottom=0.095, top=0.844, wspace=0.3)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.35, 1.0], left=0.115, right=0.985, bottom=0.085, top=0.76, wspace=0.3)
     rows = (-1.38, -1.72)
     for k, (unit, lo, hi) in enumerate((PANEL_A, PANEL_B)):
         ax = fig.add_subplot(gs[0, k])
@@ -290,7 +290,7 @@ def main() -> None:
             _gap(ax, f, unit, _day("2018-11-01"))
             n_p, f_p = _counts(f, f.outage_protected, unit, lo, hi)
             n_r, f_r = _counts(f, f.outage_rolling, unit, lo, hi)
-            title = f"(a) {name}, {lo:%b}–{hi:%b %Y}: false alarms, protected {f_p}, rolling {f_r}"
+            title = f"(a) {name}, {lo:%b}–{hi:%b %Y}:\nfalse alarms, protected {f_p}, rolling {f_r}"
             ax.set_ylabel("peer deficit $d$", fontsize=FS_MAIN, color=INK)
             print(f"(a) openings protected {n_p} ({f_p} false), rolling {n_r} ({f_r} false)")
         else:
@@ -301,8 +301,8 @@ def main() -> None:
             days = int((longest["end"] - longest["onset"]).days)
             c_r = _closing(f, f.outage_rolling, unit, lo, hi)
             c_p = _closing(f, f.outage_protected, unit, lo, hi)
-            # One line like (a): the closing dates stand at the bar ends, the period gives the year.
-            title = f"(b) {name}, {lo:%b %Y}–{hi:%b %Y}: a long fault stop"
+            # Two lines like (a): the closing dates stand at the bar ends, the period gives the year.
+            title = f"(b) {name}, {lo:%b %Y}–{hi:%b %Y}:\na long fault stop"
             print(f"(b) {days}-day fault; outage alarm closes {c_r.date()} (rolling), {c_p.date()} (protected)")
         ax.text(0.0, 1.03, title, transform=ax.transAxes, fontsize=FS_MAIN, color=INK, ha="left", va="bottom",
                 linespacing=1.15)  # fmt: skip
@@ -321,8 +321,8 @@ def main() -> None:
         "labelled fault",
         "logged non-fault stop",
     ]
-    fig.legend(handles=handles, labels=labels, loc="upper center", ncol=5, frameon=False, fontsize=FS_SMALL,
-               bbox_to_anchor=(0.5, 1.0), handlelength=3.2, columnspacing=1.4, labelcolor=INK,
+    fig.legend(handles=handles, labels=labels, loc="upper center", ncol=3, frameon=False, fontsize=FS_SMALL,
+               bbox_to_anchor=(0.5, 1.0), handlelength=2.6, columnspacing=1.2, labelcolor=INK,
 )  # fmt: skip
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
