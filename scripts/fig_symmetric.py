@@ -85,9 +85,9 @@ def main() -> None:
     diffs = pd.read_csv(RES / "R1_differences.csv")
     fig, axes = plt.subplots(1, 3, figsize=(figstyle.TEXT_MM / figstyle.MM_PER_INCH, 66 / figstyle.MM_PER_INCH),
                              gridspec_kw={"width_ratios": [1.15, 1.0, 1.15]}, constrained_layout=True)  # fmt: skip
-    _curves(axes[0], pooled, "false", "budget, exempt false alarms per turbine-year")
+    _curves(axes[0], pooled, "false", "budget, exempt false alarms\nper turbine-year")
     axes[0].set_ylabel("recall of labelled stops")
-    _curves(axes[1], pooled, "open", "budget, alarms per turbine-year")
+    _curves(axes[1], pooled, "open", "budget, alarms\nper turbine-year")
     axes[1].tick_params(labelleft=False)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(

@@ -111,7 +111,7 @@ journal: ## Build the manuscript (the two raw-data figures are remade only if `m
 submission: journal ## Journal uploads in paper/submission/: title page, highlights, graphical abstract, flat LaTeX source and its PDF
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/titlepage.tex
 	mkdir -p paper/submission
-	sed -n '/\\begin{highlights}/,/\\end{highlights}/s/^\\item /- /p' paper/journal/main.tex \
+	sed -n '/\\begin{highlights}/,/\\end{highlights}/s/^\\item /- /p' paper/journal/highlights.tex \
 		| sed 's/\\%/%/g' > paper/submission/highlights.txt
 	# Renamed: the source folder's graphical_abstract.pdf would share its base name, which Elsevier rejects.
 	cp paper/figures/graphical_abstract.pdf paper/submission/graphical_abstract_upload.pdf

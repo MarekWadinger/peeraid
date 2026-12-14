@@ -64,13 +64,8 @@ def main() -> None:
     axes[1, 0].set_ylim(0, 1.05)
     axes[1, 0].set_ylabel("recall")
     fig.supxlabel("deficit days in the stop", fontsize=figstyle.FS)
-    # The trigger key sits in the x-label line, under the recall row it explains, and costs no height of its own.
-    fig.canvas.draw()
-    x0 = axes[1, 0].get_position().x0
-    fig.set_layout_engine("none")
     handles, labels = axes[1, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower left", bbox_to_anchor=(x0, 0.0), ncol=2, frameon=False, borderpad=0.25,
-               borderaxespad=0, fontsize=figstyle.FS_SMALL)  # fmt: skip
+    fig.legend(handles, labels, loc="outside upper center", ncol=2, frameon=False, fontsize=figstyle.FS_SMALL)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_DIR / "deficit_days.pdf")
     fig.savefig(OUT_DIR / "deficit_days.png", dpi=300)

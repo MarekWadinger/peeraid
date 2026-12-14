@@ -216,8 +216,7 @@ def main() -> None:
     onset = _x(ex.onset)
     for ax in (ax_d, ax_t):
         ax.axvline(onset, color=INK_SOFT, linewidth=0.6, linestyle=(0, (2, 1.5)), zorder=1)
-    top = max(0.6, float(np.nanmax(d.to_numpy())) + 0.1)
-    ax_d.text(onset + 0.5, top - 0.06, f"fault starts {ex.onset.day} {ex.onset:%b}", fontsize=FS_SMALL, color=INK,
+    ax_d.text(onset + 0.5, -0.05, f"fault starts {ex.onset.day} {ex.onset:%b}", fontsize=FS_SMALL, color=INK,
               ha="left", va="top")  # fmt: skip
     ax_t.set_ylim(-0.5, 2.6)
     ax_t.set_yticks(list(rows.values()), list(rows.keys()))
