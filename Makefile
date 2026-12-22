@@ -63,7 +63,9 @@ test-cov: ## Run pytest with coverage report
 
 security: ## Run security scans (bandit + pip-audit)
 	uv run --group security bandit -c pyproject.toml -r src/
-	uv run --group security pip-audit --skip-editable
+	# Pillow's ImageMath integer overflow; no fixed release yet and nothing here imports PIL.
+	# TODO(wadinger): drop the ignore once Pillow ships a fix (https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+	uv run --group security pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
 # ─── Validation ───────────────────────────────────────────
 
