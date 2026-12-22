@@ -3,6 +3,8 @@
 This changelog is maintained automatically by [commitizen](https://commitizen-tools.github.io/commitizen/) on version bumps.
 Entries above `v0.1.0` are generated from [Conventional Commits](https://www.conventionalcommits.org).
 
+## v1.2.0 (2026-12-22)
+
 ## v1.1.0 (2026-12-14)
 
 ### Feat
