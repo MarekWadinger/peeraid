@@ -108,14 +108,12 @@ journal: ## Build the manuscript (the two raw-data figures are remade only if `m
 	uv run python scripts/fig_deficit_days.py
 	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/main.tex
 
-submission: journal ## Journal uploads in paper/submission/: title page, highlights, graphical abstract, flat LaTeX source and its PDF
-	latexmk -pdf -cd -interaction=nonstopmode -halt-on-error paper/journal/titlepage.tex
+submission: journal ## Journal uploads in paper/submission/: highlights, graphical abstract, flat LaTeX source and its PDF
 	mkdir -p paper/submission
-	sed -n '/\\begin{highlights}/,/\\end{highlights}/s/^\\item /- /p' paper/journal/main.tex \
+	sed -n '/\\begin{highlights}/,/\\end{highlights}/s/^\\item /- /p' paper/journal/highlights.tex \
 		| sed 's/\\%/%/g' > paper/submission/highlights.txt
 	# Renamed: the source folder's graphical_abstract.pdf would share its base name, which Elsevier rejects.
 	cp paper/figures/graphical_abstract.pdf paper/submission/graphical_abstract_upload.pdf
-	cp paper/journal/titlepage.pdf paper/submission/titlepage.pdf
 	uv run python scripts/flat_source.py
 	cd paper/submission/source && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex \
 		&& cp main.pdf ../manuscript.pdf && latexmk -c main.tex && rm -f main.pdf main.spl

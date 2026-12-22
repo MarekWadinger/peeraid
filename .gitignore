@@ -198,7 +198,6 @@ safety-report.json
 *.joblib
 
 # Local editor settings
-.claude/settings.local.json
 
 # Experiment runs: commit config/meta/result JSON, keep bulky outputs out of git
 results/**/artifacts/

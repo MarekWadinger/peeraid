@@ -1,6 +1,6 @@
 """Shared figure style: the manuscript's text font at caption size, and the exact print widths.
 
-The manuscript (``paper/journal/main.tex``, elsarticle ``preprint,12pt``) is set in Times (mathptmx).
+The manuscript (``paper/journal/main.tex``, elsarticle ``5p``) is set in Times (mathptmx).
 Figures use TeX Gyre Termes, an OpenType Times from the TeX tree, so labels match the text. Sizes follow the
 caption (``\\footnotesize``, 8 pt) with 7 pt as the floor. A figure is drawn at the width it is printed at, so LaTeX
 does not rescale it and the sizes hold on the page.
@@ -24,7 +24,7 @@ from matplotlib.axes import Axes
 
 MM_PER_INCH = 25.4
 COLUMN_MM = 88.9  # single-column figures: 3.5 in, printed at natural width
-TEXT_MM = 137.0  # \textwidth of elsarticle preprint: 390 pt
+TEXT_MM = 137.0  # wide figures, printed at natural width
 FS = 8.0  # \footnotesize at a 10 pt body: the caption size
 FS_SMALL = 7.0  # annotations; nothing smaller
 # Okabe-Ito colour-blind-safe palette; main.tex defines the same colours (cb*) for the caption swatches.
